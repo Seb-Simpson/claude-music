@@ -1,5 +1,8 @@
-import {Midi} from '@tonejs/midi';
+import * as ToneMidi from '@tonejs/midi';
 import type {Hand, Note, ParsedMidi, PedalEvent} from './types';
+
+// @tonejs/midi is CommonJS: resolve the class under both ESM and bundler interop.
+const Midi: typeof ToneMidi.Midi = ToneMidi.Midi ?? (ToneMidi as unknown as {default: typeof ToneMidi}).default.Midi;
 
 const MIDDLE_C = 60;
 const DRUM_CHANNEL = 9;
