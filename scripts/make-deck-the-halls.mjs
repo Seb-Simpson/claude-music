@@ -70,6 +70,9 @@ const toSec = (beat) => {
 const add = (track, pitch, beat, beats, vel, legato = 0.92) => {
   const time = Math.max(0, toSec(beat) + jitter(0.006));
   const end = toSec(beat + beats * legato);
+  // Never put both hands on the same key at once.
+  const other = track === rh ? lh : rh;
+  if (other.notes.some((n) => n.midi === pitch && n.time < end && n.time + n.duration > time)) return;
   track.addNote({midi: pitch, time, duration: Math.max(0.05, end - time), velocity: Math.min(1, Math.max(0.1, vel + jitter(0.04)))});
 };
 
@@ -96,7 +99,7 @@ for (let verse = 0; verse < 2; verse++) {
   b = base;
   for (const [root, q, beats] of harmony) {
     pedalAt(b);
-    const r = place(PC[root], 41); // bass between F2 and E3
+    const r = place(PC[root], verse === 0 ? 41 : 48); // verse 1: F2–E3; verse 2: C3–B3 with octave below
     const tones = QUAL[q];
     if (verse === 0) {
       for (let k = 0; k < beats; k += 2) {

@@ -27,7 +27,9 @@ Synthesia-style videos) and sound like the song.
 ## Approaches
 1. **Remotion (React) + FluidSynth — chosen.** Code-driven video with official
    Claude Code agent skills, live Studio preview, frame-deterministic render.
-   Audio rendered from the same MIDI by FluidSynth with a grand piano SoundFont.
+   Audio rendered from the same MIDI. (Changed during build: a small numpy sampler
+   over the Salamander Grand Piano samples replaced FluidSynth + General MIDI
+   SoundFont, for a far more realistic piano.)
 2. Pure Python (Skia/numpy → ffmpeg pipe). Faster render, but harder to make
    polished and no live preview. Rejected.
 3. Browser canvas + manual screen capture. Fragile timing. Rejected.
