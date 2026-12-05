@@ -1,6 +1,6 @@
 import type {Note} from './types';
 
-export const MIN_NOTE_PX = 14;
+export const MIN_NOTE_PX = 30;
 
 /** Vertical extent of a falling note at song time `t`; the hit line is at y = hitY. */
 export const noteY = (note: Note, t: number, hitY: number, speed: number) => {

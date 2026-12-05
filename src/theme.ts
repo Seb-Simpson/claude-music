@@ -1,10 +1,13 @@
 import type {Hand} from './lib/types';
 
 export type Theme = {
-  /** Background: top and bottom of the vertical wash, plus a soft glow colour behind the keys. */
+  /** Stage background, top to bottom. */
   bgTop: string;
   bgBottom: string;
-  bgGlow: string;
+  /** Colour of the overhead stage light and the haze it catches. */
+  light: string;
+  /** Out-of-focus lights in the background. */
+  bokeh: string[];
   /** Note colours per hand: [white-key note, black-key note]. */
   hands: Record<Hand, [string, string]>;
   spark: string;
@@ -14,37 +17,40 @@ export type Theme = {
 };
 
 export const THEMES: Record<string, Theme> = {
-  // Midnight blue and frost, cranberry left hand, warm gold sparks.
+  // Candlelit evening: evergreen-black stage, gold right hand, cranberry left hand, fairy lights.
   christmas: {
-    bgTop: '#08111c',
-    bgBottom: '#132235',
-    bgGlow: '#2b4a6b',
-    hands: {R: ['#bfe7ff', '#7cc3ee'], L: ['#ff6b6b', '#d8434f']},
-    spark: '#ffd88a',
-    title: '#f4f8fc',
-    subtitle: '#9fb6cc',
+    bgTop: '#040706',
+    bgBottom: '#0b1512',
+    light: '#ffcf8f',
+    bokeh: ['#ffc56e', '#ff6f5e', '#ffe7bd', '#ffb347', '#e8495a'],
+    hands: {R: ['#ffd27f', '#f0a93c'], L: ['#ff6b6b', '#d93f52']},
+    spark: '#fff0c4',
+    title: '#fff6e6',
+    subtitle: '#d6b27a',
     snow: true,
   },
-  // Deep night with aurora mint and violet.
+  // Northern night: blue-black stage, mint and violet.
   aurora: {
-    bgTop: '#070b16',
-    bgBottom: '#0f1a2b',
-    bgGlow: '#1f4f57',
-    hands: {R: ['#7ff5cf', '#3fcfa6'], L: ['#ae9cff', '#7d68f0']},
-    spark: '#d9fff2',
-    title: '#f2f7f6',
-    subtitle: '#8fb3ad',
+    bgTop: '#03060c',
+    bgBottom: '#0a1220',
+    light: '#9ff5dc',
+    bokeh: ['#5ee6c0', '#8b7bff', '#b8fff0', '#4aa8ff'],
+    hands: {R: ['#7ff5cf', '#34cfa2'], L: ['#b4a3ff', '#7d68f0']},
+    spark: '#e6fff7',
+    title: '#f1fbf8',
+    subtitle: '#86b8ad',
     snow: false,
   },
-  // Warm dusk: amber and rose.
+  // Late-night jazz club: smoky brown-black, amber and rose.
   ember: {
-    bgTop: '#140b0b',
-    bgBottom: '#24130f',
-    bgGlow: '#5a2a18',
+    bgTop: '#080404',
+    bgBottom: '#170c08',
+    light: '#ffb070',
+    bokeh: ['#ff9a4a', '#ff5f7a', '#ffd9a0'],
     hands: {R: ['#ffc46b', '#f29a38'], L: ['#ff7f9c', '#e0537a']},
     spark: '#fff0c8',
-    title: '#fff6ec',
-    subtitle: '#c9a58f',
+    title: '#fff4e8',
+    subtitle: '#c99a78',
     snow: false,
   },
 };

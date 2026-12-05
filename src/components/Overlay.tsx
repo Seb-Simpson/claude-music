@@ -1,30 +1,28 @@
-import {interpolate, spring, useVideoConfig} from 'remotion';
-import {HIT_Y, KEYBOARD_HEIGHT, VIDEO} from '../lib/layout';
+import {interpolate, useVideoConfig} from 'remotion';
+import {Easing} from 'remotion';
 import type {Theme} from '../theme';
-import {FELT_HEIGHT} from './Keyboard';
 
-const MARGIN = 72;
-
+/** Title comes into focus as the video opens: blur to sharp, tracking settling in. */
 export const Title: React.FC<{title: string; artist: string; frame: number; theme: Theme}> = ({title, artist, frame, theme}) => {
   const {fps} = useVideoConfig();
-  const enter = (delay: number) => spring({frame: frame - delay * fps, fps, config: {damping: 200}, durationInFrames: Math.round(fps * 0.9)});
-  const a = enter(0.15);
-  const b = enter(0.35);
-  // Shrink long titles so they stay on one or two lines.
-  const size = Math.max(64, Math.min(104, 1700 / Math.max(8, title.length)));
+  const ease = (from: number, to: number) =>
+    interpolate(frame, [from * fps, to * fps], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp', easing: Easing.out(Easing.cubic)});
+  const a = ease(0.1, 1.4);
+  const b = ease(0.7, 1.7);
+  const size = Math.max(66, Math.min(118, 2000 / Math.max(9, title.length)));
   return (
-    <div style={{position: 'absolute', left: MARGIN, right: MARGIN, top: 190}}>
+    <div style={{position: 'absolute', left: 60, right: 60, top: 170, textAlign: 'center'}}>
       <div
         style={{
-          fontFamily: 'Outfit',
-          fontWeight: 700,
+          fontFamily: 'Fraunces',
+          fontWeight: 600,
           fontSize: size,
-          lineHeight: 1.02,
-          letterSpacing: '-0.02em',
+          lineHeight: 1.0,
+          letterSpacing: `${0.06 * (1 - a) - 0.015}em`,
           color: theme.title,
           opacity: a,
-          transform: `translateY(${(1 - a) * 40}px)`,
-          textShadow: '0 4px 30px rgba(0,0,0,0.45)',
+          filter: `blur(${(1 - a) * 14}px)`,
+          textShadow: `0 0 40px rgba(0,0,0,0.6), 0 0 60px ${theme.subtitle}33`,
         }}
       >
         {title}
@@ -32,46 +30,19 @@ export const Title: React.FC<{title: string; artist: string; frame: number; them
       {artist ? (
         <div
           style={{
-            fontFamily: 'Inter',
-            fontWeight: 500,
+            fontFamily: 'Fraunces',
+            fontStyle: 'italic',
+            fontWeight: 600,
             fontSize: 40,
-            marginTop: 18,
+            marginTop: 20,
             color: theme.subtitle,
             opacity: b,
-            transform: `translateY(${(1 - b) * 24}px)`,
+            transform: `translateY(${(1 - b) * 16}px)`,
           }}
         >
           {artist}
         </div>
       ) : null}
-    </div>
-  );
-};
-
-export const Progress: React.FC<{progress: number; theme: Theme}> = ({progress, theme}) => {
-  const p = interpolate(progress, [0, 1], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
-  const width = VIDEO.width - MARGIN * 2;
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        left: MARGIN,
-        top: HIT_Y + FELT_HEIGHT + KEYBOARD_HEIGHT + 40,
-        width,
-        height: 5,
-        borderRadius: 3,
-        background: 'rgba(255,255,255,0.12)',
-        overflow: 'hidden',
-      }}
-    >
-      <div
-        style={{
-          width: width * p,
-          height: '100%',
-          borderRadius: 3,
-          background: `linear-gradient(to right, ${theme.hands.L[0]}, ${theme.hands.R[0]})`,
-        }}
-      />
     </div>
   );
 };

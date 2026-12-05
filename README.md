@@ -4,6 +4,12 @@ Turn any MIDI file into a vertical (1080×1920, 60 fps) falling-notes piano vide
 Notes fall onto a real-looking keyboard and land on each key at the exact moment it sounds. The audio
 is rendered from the same MIDI with a sampled concert grand, so picture and sound always line up.
 
+What's on screen:
+
+- Each note shows its name (spelled for the song's key, so E♭ songs show B♭, not A♯), and pressed keys show theirs.
+- Every strike throws a burst of sparks, a lens streak and a shock ring off the felt; held keys send up drifting embers.
+- A lit stage: overhead light shafts, slow haze, out-of-focus lights, film grain, and the keys reflected in black lacquer.
+
 ## Quick start
 
 ```bash
@@ -39,7 +45,7 @@ Playwright Chromium is found automatically; set `REMOTION_BROWSER=/path/to/chrom
 | Option | What it does |
 | --- | --- |
 | `--title "…"` / `--artist "…"` | Text at the top of the video (overrides the JSON) |
-| `--theme christmas\|aurora\|ember` | Colour scheme (Christmas adds falling snow) |
+| `--theme christmas\|aurora\|ember` | Look: candlelit gold and cranberry with snow / mint and violet night / amber and rose jazz club |
 | `--speed 430` | How fast notes fall, in pixels per second |
 | `--stills 5,30,60` | Render PNG frames at those seconds only: a fast way to check the look |
 | `--out path.mp4` | Where to write the video |
@@ -63,6 +69,8 @@ design with instant feedback. Run `npm run render` on a song first so its data e
 | Where each note is at a given moment | `src/lib/timeline.ts` |
 | Video (Remotion / React) | `src/PianoShort.tsx`, `src/components/` |
 | Colour themes | `src/theme.ts` |
+| Note names and key detection | `src/lib/noteNames.ts` |
+| Haze and grain textures | `scripts/make-textures.py` → `public/textures/` |
 | Piano audio (sampler, pedal, reverb) | `audio/sampler.py` |
 | Loudness mastering (-14 LUFS for YouTube) | `scripts/lib/audio.ts` |
 | Command line | `scripts/render.ts` |
