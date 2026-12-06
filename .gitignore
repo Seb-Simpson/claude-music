@@ -1,7 +1,3 @@
 node_modules/
-out/
-.cache/
-public/songs/
-songs/private/
-__pycache__/
+dist/
 *.log
