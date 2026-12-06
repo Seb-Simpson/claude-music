@@ -155,8 +155,10 @@ export class World {
     this.rng = new Rng(o.seed ?? 1);
     this.flow = new Flow(o.width, o.height);
     this.food = new Plankton(o.maxFood ?? 1400);
-    this.foodRate = o.foodRate ?? 30;
-    this.maxCreatures = o.maxCreatures ?? 300;
+    // Food and the population cap scale with the sea's area (tuned on 1000 × 1600).
+    const area = (o.width * o.height) / 1.6e6;
+    this.foodRate = o.foodRate ?? 30 * area;
+    this.maxCreatures = o.maxCreatures ?? Math.round(300 * area);
     this.minCreatures = o.minCreatures ?? 10;
     // The sea is seeded from a handful of founding lineages, so species visibly diverge from them.
     this.starters = o.starters?.length
