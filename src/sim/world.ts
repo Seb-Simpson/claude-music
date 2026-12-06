@@ -66,9 +66,9 @@ export type Species = {
 };
 
 export type SimEvent =
-  | {type: 'birth'; x: number; y: number; hue: number; speciesId: number}
-  | {type: 'death'; x: number; y: number; hue: number}
-  | {type: 'kill'; x: number; y: number; hue: number; preyHue: number}
+  | {type: 'birth'; id: number; parentId: number; x: number; y: number; hue: number; speciesId: number}
+  | {type: 'death'; id: number; x: number; y: number; hue: number}
+  | {type: 'kill'; preyId: number; x: number; y: number; hue: number; preyHue: number}
   | {type: 'species'; x: number; y: number; hue: number; speciesId: number; name: string}
   | {type: 'extinct'; speciesId: number; name: string};
 
@@ -495,7 +495,7 @@ export class World {
     if (sp) sp.kills++;
     this.stats.kills++;
     this.stats.deaths++;
-    this.events.push({type: 'kill', x: p.x, y: p.y, hue: c.genome.hue, preyHue: p.genome.hue});
+    this.events.push({type: 'kill', preyId: p.id, x: p.x, y: p.y, hue: c.genome.hue, preyHue: p.genome.hue});
     this.scatter(p, 1);
   }
 
@@ -513,7 +513,7 @@ export class World {
     if (c.energy <= 0 || c.age > c.lifespan) {
       c.alive = false;
       this.stats.deaths++;
-      this.events.push({type: 'death', x: c.x, y: c.y, hue: g.hue});
+      this.events.push({type: 'death', id: c.id, x: c.x, y: c.y, hue: g.hue});
       this.scatter(c, 3);
       return;
     }
@@ -529,7 +529,7 @@ export class World {
       c.children++;
       born.push(kid);
       this.stats.births++;
-      this.events.push({type: 'birth', x: kid.x, y: kid.y, hue: kid.genome.hue, speciesId: kid.speciesId});
+      this.events.push({type: 'birth', id: kid.id, parentId: c.id, x: kid.x, y: kid.y, hue: kid.genome.hue, speciesId: kid.speciesId});
     }
   }
 

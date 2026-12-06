@@ -1,7 +1,8 @@
 import {HID, IN, INPUTS, OUT, OUTPUTS, w1, w2} from '../sim/brain';
 import {LIMITS} from '../sim/genome';
 import type {Creature, World} from '../sim/world';
-import {$, esc, fitCanvas, fmtAge, hueColor} from './util';
+import {glowCss} from '../render/palette';
+import {$, esc, fitCanvas, fmtAge} from './util';
 
 const MINT = [89, 255, 208];
 const CORAL = [255, 122, 107];
@@ -86,13 +87,13 @@ const trait = (label: string, value: number, [a, b]: readonly [number, number], 
   return `<div class="trait ${cls}"><span>${label}</span><span class="track">${inner}</span><output>${shown}</output></div>`;
 };
 
-export const describeDiet = (d: number) => (d < 0.3 ? 'Grazer' : d < 0.55 ? 'Omnivore' : 'Hunter');
+export const describeDiet = (d: number) => (d < 0.3 ? 'Grazer' : d < 0.45 ? 'Omnivore' : 'Hunter');
 
 export const updateInspector = (world: World, c: Creature) => {
   const sp = world.species.get(c.speciesId);
   const parent = sp?.parentSpecies ? world.species.get(sp.parentSpecies) : undefined;
   $('i-species').innerHTML = esc(sp?.name ?? 'Unknown');
-  $('i-species').style.color = hueColor(c.genome.hue, 80, 78);
+  $('i-species').style.color = glowCss(c.genome.hue);
   $('i-sub').textContent =
     `${describeDiet(c.genome.diet)}, generation ${c.generation}` + (parent ? `, a branch of ${parent.name}` : '');
   $('i-energy').style.width = `${Math.round((c.energy / c.maxEnergy) * 100)}%`;

@@ -1,6 +1,7 @@
 import type {World} from '../sim/world';
 import {describeDiet} from './inspector';
-import {$, esc, fitCanvas, fmtAge, hueColor} from './util';
+import {glowCss} from '../render/palette';
+import {$, esc, fitCanvas, fmtAge} from './util';
 
 /** Stacked area chart of each species' population over the last ten minutes. */
 export const drawChart = (canvas: HTMLCanvasElement, world: World) => {
@@ -27,7 +28,7 @@ export const drawChart = (canvas: HTMLCanvasElement, world: World) => {
     top.forEach((v, i) => (i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))));
     for (let i = hist.length - 1; i >= 0; i--) ctx.lineTo(X(i), Y(base[i]));
     ctx.closePath();
-    ctx.fillStyle = hueColor(sp?.hue ?? 0, 70, 55, 0.75);
+    ctx.fillStyle = glowCss(sp?.hue ?? 0, 0.8, 0.8);
     ctx.fill();
     top.forEach((v, i) => (base[i] = v));
   }
@@ -53,11 +54,11 @@ export const updateGuide = (world: World) => {
   $('g-list').innerHTML = [
     ...living.map((s) => {
       const from = parentName(s.parentSpecies);
-      return `<li><span class="dot" style="background:${hueColor(s.hue)}"></span><span><i>${esc(s.name)}</i><small>${describeDiet(s.founder.diet)}${from ? `, branched from ${esc(from)}` : ''}</small></span><span class="n">${s.count}</span></li>`;
+      return `<li><span class="dot" style="background:${glowCss(s.hue)}"></span><span><i>${esc(s.name)}</i><small>${describeDiet(s.founder.diet)}${from ? `, branched from ${esc(from)}` : ''}</small></span><span class="n">${s.count}</span></li>`;
     }),
     ...gone.map(
       (s) =>
-        `<li class="gone"><span class="dot" style="background:${hueColor(s.hue)}"></span><span><i>${esc(s.name)}</i><small>Extinct at ${fmtAge(s.extinctAt!)}, peak ${s.peak}</small></span><span class="n">0</span></li>`,
+        `<li class="gone"><span class="dot" style="background:${glowCss(s.hue)}"></span><span><i>${esc(s.name)}</i><small>Extinct at ${fmtAge(s.extinctAt!)}, peak ${s.peak}</small></span><span class="n">0</span></li>`,
     ),
   ].join('');
 };

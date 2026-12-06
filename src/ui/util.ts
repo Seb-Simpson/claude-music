@@ -1,7 +1,5 @@
 export const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
-/** CSS colour for a species hue (matches the shader's hsl()). */
-export const hueColor = (h: number, s = 85, l = 62, a = 1) => `hsla(${(h * 360).toFixed(1)}, ${s}%, ${l}%, ${a})`;
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
