@@ -1148,13 +1148,18 @@ const AFFIX_ATTEMPTS = 120; // affixes are few, small and must not repeat: searc
 const NEAR = 4; // fallback candidates kept per glyph
 const HARD_MIN = 0.1; // below this a fallback counts as a near-duplicate: search on
 
+/** Affixes are about 26 units across; compare them at root scale. */
+const enlarge = (pts: P[]): P[] => pts.map(([x, y]) => [50 + (x - 50) * AFFIX_SCALE, 50 + (y - 50) * AFFIX_SCALE]);
+const AFFIX_SCALE = 2.8;
+
 /** A simple, always-valid glyph: a stave with a cut whose position depends on `i`. */
 function emergency(i: number, root: boolean): {g: Glyph; s: Sampled} {
   const k = (i * 7) % 5;
   const g = root
     ? [poly([[50, 12], [50, 88]]), poly([[30, 20 + k * 12], [70, 30 + k * 12]])]
     : [poly([[40, 40 + k * 4], [60, 60 - k * 4]])];
-  return {g, s: sampled(g.flatMap((st) => sampleStroke(st)))};
+  const pts = g.flatMap((st) => sampleStroke(st));
+  return {g, s: sampled(root ? pts : enlarge(pts))};
 }
 
 /**
@@ -1168,7 +1173,9 @@ export function generateScript(seed: number, counts: {roots: number; affixes: nu
   const fam = FAMILIES[family];
   const style: ScriptStyle = {family, ...fam.style(sr)};
   const gr = rng.fork(2);
-  const have: Sampled[] = [];
+  // Roots are compared with roots; affixes, which all sit small in the middle of the box, with
+  // each other only, after scaling up about the centre so that their shapes are what is compared.
+  let have: Sampled[] = [];
 
   const make = (n: number, root: boolean): GlyphShape[] => {
     const out: GlyphShape[] = [];
@@ -1190,7 +1197,7 @@ export function generateScript(seed: number, counts: {roots: number; affixes: nu
         if (g.length < lo || g.length > hi) continue;
         const pts = inspect(g, root, fam.loose);
         if (typeof pts === 'string') continue;
-        const s = sampled(pts);
+        const s = sampled(root ? pts : enlarge(pts));
         const thr = Math.max(floorMin, min - RELAX * attempt);
         // `closest` may stop early once a candidate can neither be accepted nor enter `near`.
         const floor = near.length === NEAR ? near[NEAR - 1].score : -1;
@@ -1222,13 +1229,15 @@ export function generateScript(seed: number, counts: {roots: number; affixes: nu
   };
 
   const roots = make(counts.roots, true);
+  have = [];
   const affixes = make(counts.affixes, false);
   return {style, roots, affixes};
 }
 
 /** The dissimilarity of two glyphs as the generator measures it (0 = same ink, 1 = disjoint). */
-export function glyphDissimilarity(a: GlyphShape, b: GlyphShape, mirrored = false): number {
-  return dissim(sampled(glyphPoints(a)), sampled(glyphPoints(b)), mirrored);
+export function glyphDissimilarity(a: GlyphShape, b: GlyphShape, opts: {mirrored?: boolean; affix?: boolean} = {}): number {
+  const prep = (g: GlyphShape) => sampled(opts.affix ? enlarge(glyphPoints(g)) : glyphPoints(g));
+  return dissim(prep(a), prep(b), opts.mirrored);
 }
 
 /** Sample a GlyphShape's paths back into points (parses the M/L/Q/C paths this module emits). */
