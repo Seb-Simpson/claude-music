@@ -35,7 +35,9 @@ export const openModal = (
       setTimeout(done, 200);
     }
     opts.onClose?.();
-    if (back && document.contains(back)) back.focus({preventScroll: true});
+    // Return focus to where it was; if that control was rebuilt meanwhile, to the open panel tab.
+    const target = back && document.contains(back) && back !== document.body ? back : document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    target?.focus({preventScroll: true});
   };
   if (opts.dismissable !== false) scrim.addEventListener('click', close);
   stack.push({el: wrap, close});

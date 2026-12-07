@@ -3,6 +3,7 @@
  * Owns the shared context: engine, sound, settings and stats.
  */
 import type {Engine} from '../core/engine';
+import type {Puzzle} from '../core/types';
 import {closeTopModal, modalOpen} from './modal';
 import {createSound, type Sound} from './ports';
 import {loadSettings, saveSettings, type Settings, watchSettings} from './settings';
@@ -28,7 +29,13 @@ export type Ctx = {
   go: (r: Route) => void;
   /** Today's date; overridable for tests via ?date=YYYY-MM-DD. */
   today: () => Date;
+  /** The puzzle for a mode, generated once and cached (generation takes tens of ms). */
+  puzzle: (mode: Mode) => Puzzle;
+  /** The puzzle most recently requested (the one on screen), for the test hook. */
+  last?: Puzzle;
 };
+
+const modeKey = (m: Mode) => (m.kind === 'daily' ? `d:${m.date.toDateString()}` : m.kind === 'practice' ? `p:${m.tier}:${m.seed}` : `t:${m.n}`);
 
 export const startApp = (root: HTMLElement, engine: Engine) => {
   let settings = loadSettings();
@@ -41,7 +48,19 @@ export const startApp = (root: HTMLElement, engine: Engine) => {
   const today = () => (forcedDate && /^\d{4}-\d\d-\d\d$/.test(forcedDate) ? new Date(forcedDate + 'T12:00:00') : new Date());
 
   let screen: Screen | null = null;
+  const cache = new Map<string, Puzzle>();
   const ctx: Ctx = {
+    puzzle: (m) => {
+      const k = modeKey(m);
+      let p = cache.get(k);
+      if (!p) {
+        p = m.kind === 'daily' ? engine.daily(m.date) : m.kind === 'practice' ? engine.practice(m.tier, m.seed) : engine.tutorial(m.n);
+        if (cache.size > 8) cache.clear();
+        cache.set(k, p);
+      }
+      ctx.last = p;
+      return p;
+    },
     engine,
     sound,
     settings: () => settings,

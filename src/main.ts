@@ -6,11 +6,12 @@ import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/literata/wght-italic.css';
 import './ui/style.css';
 import type {Engine} from './core/engine';
-import {fixtureEngine} from './core/fixture';
+import {generateLanguage} from './lang';
+import {createEngine} from './puzzle';
 import {startApp} from './ui/app';
 import {answerWords} from './ui/state';
 
-const engine: Engine = fixtureEngine;
+const engine: Engine = createEngine(generateLanguage);
 
 const ctx = startApp(document.getElementById('app')!, engine);
 

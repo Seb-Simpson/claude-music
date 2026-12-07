@@ -76,7 +76,7 @@ const coachLine = (n: number, pr: Progress, p: Puzzle, selected: GlyphId | null,
 export const mountPuzzle = (ctx: Ctx, mode: Mode): Screen => {
   let p: Puzzle;
   try {
-    p = mode.kind === 'daily' ? ctx.engine.daily(mode.date) : mode.kind === 'practice' ? ctx.engine.practice(mode.tier, mode.seed) : ctx.engine.tutorial(mode.n);
+    p = ctx.puzzle(mode);
   } catch (err) {
     console.error(err);
     const el = h(
@@ -766,7 +766,15 @@ class PuzzleView {
   draft(d: GlyphId[][]) {
     this.pr.drafts[this.taskIndex()] = d;
     this.taskVerdict = null;
+    // The task pane is rebuilt; keep keyboard focus on the same control.
+    const a = document.activeElement as HTMLElement | null;
+    const sel = !a || !this.paneTask.contains(a) ? null : a.closest('.picker') && a.dataset.g ? `.picker .tile[data-g="${a.dataset.g}"]` : a.closest('.draft-tools') ? `.draft-tools [aria-label="${a.getAttribute('aria-label') ?? ''}"], .draft-tools .check` : '.picker .tile';
     this.renderTask();
+    if (sel) {
+      const el = this.paneTask.querySelector<HTMLElement>(sel);
+      if (el?.matches('.tile')) this.setRoving([...this.paneTask.querySelectorAll<HTMLButtonElement>('.picker .tile')], el as HTMLButtonElement);
+      (el?.matches(':disabled') ? this.paneTask.querySelector<HTMLElement>('.picker .tile') : el)?.focus({preventScroll: true});
+    }
     this.save();
   }
 
@@ -829,7 +837,6 @@ class PuzzleView {
         t.addEventListener('click', () => {
           this.draft(draftAdd(this.draftOf(), g));
           this.ctx.sound.place();
-          this.paneTask.querySelector<HTMLElement>(`.picker .tile[data-g="${g}"]`)?.focus({preventScroll: true});
         });
         list.push(t);
         picker.append(t);
