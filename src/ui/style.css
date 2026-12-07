@@ -758,7 +758,7 @@ span.gx {
   z-index: 2;
   display: flex;
   gap: 4px;
-  background: var(--paper);
+  background: var(--paper) var(--noise);
   border-bottom: 1px solid var(--rule-2);
 }
 .tab {
@@ -1220,7 +1220,7 @@ span.gx {
 }
 .modal {
   position: relative;
-  width: min(560px, 100%);
+  width: min(600px, 100%);
   max-height: calc(100dvh - var(--st) - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1415,9 +1415,9 @@ span.gx {
   background: var(--slab);
 }
 .card-sentence .gl {
-  width: 46px;
-  height: 46px;
-  stroke-width: 6.5;
+  width: 56px;
+  height: 56px;
+  stroke-width: 6;
 }
 .card-reading {
   font-size: 18px;
@@ -1459,7 +1459,7 @@ span.gx {
   word-break: break-all;
 }
 .card-body .row > .btn {
-  flex: 1 1 200px;
+  flex: 1 1 auto;
 }
 .row.quiet {
   margin-top: 10px;
@@ -1567,11 +1567,45 @@ span.gx {
     padding-right: 4px;
     scrollbar-width: thin;
   }
+  /* Wide title: the name stands as a column inscription beside the text, like a stele. */
   .title {
-    max-width: 720px;
+    max-width: 1040px;
   }
   .title-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 64px;
     padding: 40px 0 44px;
+  }
+  .title-main > :not(.name-script) {
+    grid-column: 1;
+  }
+  .name-script {
+    grid-column: 2;
+    grid-row: 1 / span 6;
+    flex-direction: column;
+    align-items: center;
+    align-self: center;
+    gap: 14px;
+    margin: 0;
+    padding: 28px 44px;
+    border-left: 1px solid var(--rule);
+  }
+  .name-glyph .gl {
+    width: 132px;
+    height: 132px;
+    stroke-width: 4.6;
+  }
+  .lang-name {
+    margin-top: 18px;
+    font-size: 76px;
+  }
+  .title-actions {
+    grid-template-columns: 1.3fr 1fr 1fr;
+    max-width: 640px;
+  }
+  .title-actions .row {
+    display: contents;
   }
 }
 

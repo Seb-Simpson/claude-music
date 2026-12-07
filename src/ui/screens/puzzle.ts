@@ -125,6 +125,7 @@ class PuzzleView {
   paneGlyphs = h('div.pane', {role: 'tabpanel', id: 'pane-glyphs', 'aria-labelledby': 'tab-glyphs'});
   paneTask = h('div.pane', {role: 'tabpanel', id: 'pane-task', 'aria-labelledby': 'tab-task'});
   assign = h('div.assign', {hidden: true});
+  allHead = h('h2.pane-h', {hidden: true}, 'All glyphs');
   glossary = h('div.glossary', {role: 'group', 'aria-label': 'Glossary: every glyph'});
   notes = h('div.notes');
   watchPane = h('div.watch-pane', {hidden: true});
@@ -268,7 +269,7 @@ class PuzzleView {
       this.glossary.append(t);
     }
     this.tiles.get(p.glossary[0])!.tabIndex = 0;
-    this.paneGlyphs.append(this.assign, h('h2.pane-h', {}, 'Glossary'), this.glossary, this.notes);
+    this.paneGlyphs.append(this.assign, this.allHead, this.glossary, this.notes);
     const sheetBody = h('div.sheet-body', {}, this.hintBox, this.tabsEl, this.paneGlyphs, this.paneTask, this.watchPane);
     this.panel.append(this.grip, sheetBody);
     this.setupSheet(sheetBody);
@@ -415,6 +416,7 @@ class PuzzleView {
       this.ctx.sound.select();
       if (this.tab !== 'glyphs') this.setTab('glyphs');
       this.raiseSheet();
+      if (g !== prev) this.paneGlyphs.parentElement?.scrollTo({top: 0});
       // The main reasoning aid: every instance lights up; tablets without it step back.
       const has = new Set(this.corpusOrder.filter((b) => b.dataset.g === g).map((b) => Number(b.dataset.s)));
       this.tablets.forEach((t, i) => t.classList.toggle('dim', !has.has(i)));
@@ -461,6 +463,7 @@ class PuzzleView {
   renderAssign() {
     const g = this.selected;
     this.assign.hidden = !g;
+    this.allHead.hidden = !g;
     this.assign.replaceChildren();
     if (!g) return;
     const {p, pr} = this;
@@ -773,8 +776,7 @@ class PuzzleView {
     const task = p.tasks[ti];
     const pane = this.paneTask;
     pane.replaceChildren();
-    const head = h('h2.pane-h', {}, p.tasks.length > 1 ? `Task ${ti + 1} of ${p.tasks.length}` : 'Task');
-    pane.append(head);
+    if (p.tasks.length > 1) pane.append(h('h2.pane-h', {}, `Task ${ti + 1} of ${p.tasks.length}`));
 
     if (task.kind === 'write') {
       const done = pr.tasksDone[ti];
