@@ -71,7 +71,7 @@ type Glyph = Stroke[];
 
 const DEG = Math.PI / 180;
 const DOWN = Math.PI / 2, UP = -Math.PI / 2, RIGHT = 0, LEFT = Math.PI;
-const dist = (a: P, b: P) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const dist = (a: P, b: P) => Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2);
 const lerp = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 
 /** A polyline stroke; with `corner` > 0 each interior corner is rounded by a quadratic. */
@@ -961,11 +961,11 @@ function looksLatin(pts: P[]): boolean {
  * Sample a glyph and check it is well formed. Returns its points, or null for degenerate shapes.
  * Uses a 2-unit occupancy grid of per-stroke bits to test closeness between strokes quickly.
  */
-function inspect(g: Glyph, root: boolean, loose: boolean): P[] | null {
+function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
   const per = g.map((s) => sampleStroke(s));
   const pts = per.flat();
   // Stay inside the box, clear of the edge (round caps need a margin).
-  for (const [x, y] of pts) if (x < 5 || x > 95 || y < 5 || y > 95) return null;
+  for (const [x, y] of pts) if (x < 5 || x > 95 || y < 5 || y > 95) return 'outside';
   const occ = new Uint8Array(GRID * GRID);
   per.forEach((s, i) => {
     for (const [x, y] of s) occ[cellOf(y) * GRID + cellOf(x)] |= 1 << i;
@@ -988,31 +988,31 @@ function inspect(g: Glyph, root: boolean, loose: boolean): P[] | null {
     let close = 0;
     for (const p of s) if (nearOther(p, i)) close++;
     const isDot = s.length <= 3;
-    if (!isDot && close / s.length > 0.34) return null;
-    if (isDot && close > 0) return null; // a dot touching a stroke reads as a blot
+    if (!isDot && close / s.length > 0.34) return 'retrace';
+    if (isDot && close > 0) return 'blot'; // a dot touching a stroke reads as a blot
     // Connected families: every stroke but a dot touches another stroke.
-    if (!loose && per.length > 1 && !isDot && close === 0) return null;
+    if (!loose && per.length > 1 && !isDot && close === 0) return 'disconnected';
     // Nor retrace itself (a stroke doubling back along its own path).
     let self = 0;
     for (let a = 0; a < s.length; a++)
       for (let b = a + 5; b < s.length; b++)
-        if (dist(s[a], s[b]) < 2.6) {
+        if ((s[a][0] - s[b][0]) ** 2 + (s[a][1] - s[b][1]) ** 2 < 6.76) {
           self++;
           break;
         }
-    if (self / s.length > 0.2) return null;
+    if (self / s.length > 0.2) return 'self-retrace';
   }
   const b = bbox(pts);
-  if (!root) return b.w < 40 && b.h < 40 ? pts : null;
-  if (b.h < 52 || b.w < 26) return null;
+  if (!root) return b.w < 40 && b.h < 40 ? pts : 'affix-size';
+  if (b.h < 52 || b.w < 26) return 'cramped';
   // Balanced: the ink's centre of mass sits near the middle of the box.
   let cx = 0, cy = 0;
   for (const [x, y] of pts) (cx += x), (cy += y);
   cx /= pts.length;
   cy /= pts.length;
-  if (Math.abs(cx - 50) > 13 || Math.abs(cy - 50) > 15) return null;
+  if (Math.abs(cx - 50) > 13 || Math.abs(cy - 50) > 15) return 'off-centre';
   // Consistent weight: total ink within a band.
-  if (length < 120 || length > 320) return null;
+  if (length < 120 || length > 320) return length < 120 ? 'light' : 'heavy';
   return pts;
 }
 
@@ -1057,7 +1057,7 @@ export function generateScript(seed: number, counts: {roots: number; affixes: nu
         const g = root ? fam.root(gr, style) : fam.affix(gr, style);
         if (g.length < lo || g.length > hi) continue;
         const pts = inspect(g, root, fam.loose);
-        if (!pts) continue;
+        if (typeof pts === 'string') continue;
         const s = sampled(pts);
         const score = closest(s, have, min);
         if (best && score <= best.score) continue;

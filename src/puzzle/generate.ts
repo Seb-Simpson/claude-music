@@ -201,23 +201,53 @@ type Vocab = {nouns: Noun[]; verbs: Verb[]; adjs: Adjective[]};
 function pickVocab(rng: Rng, tier: Tier, task: Meaning): Vocab {
   const nouns: Noun[] = [task.subj.noun, task.obj!.noun];
   const verbs: Verb[] = [task.verb];
-  // One extra animate noun (so there are doers to vary), sometimes one more of any kind.
-  nouns.push(rng.pick(ANIMATE.filter((n) => !nouns.includes(n))));
-  if (rng.chance([0, 0.25, 0.7, 0.55, 0.6, 0.6][tier])) nouns.push(rng.pick(NOUNS.filter((n) => !nouns.includes(n))));
-  // One extra verb; an intransitive one (sleep, sing) half the time, which makes gentle sentences.
-  const pickVerb = () => {
-    const intr = rng.chance(0.5);
-    const opts = VERBS.filter((v) => !verbs.includes(v) && isIntransitive(v) === intr);
-    verbs.push(rng.pick(opts.length ? opts : VERBS.filter((v) => !verbs.includes(v))));
+  // Extras are picked in proportion to how many usable scenes they open up, so the semantics
+  // table never leaves the corpus with nothing to say.
+  const weighted = <T>(opts: T[], score: (x: T) => number): T | undefined => {
+    const ws = opts.map((x) => score(x) + 0.05);
+    let r = rng.next() * ws.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < opts.length; i++) if ((r -= ws[i]) < 0) return opts[i];
+    return opts[opts.length - 1];
   };
-  pickVerb();
-  if (tier >= 2 && rng.chance(tier === 2 ? 0.4 : 0.35)) pickVerb();
+  const with_ = (ns: Noun[], vs: Verb[]) => baseScenes({nouns: ns, verbs: vs, adjs: []}, task).length;
+  const addNoun = (animate: boolean) => {
+    const n = weighted((animate ? ANIMATE : NOUNS).filter((x) => !nouns.includes(x)), (x) => with_([...nouns, x], verbs));
+    if (n) nouns.push(n);
+  };
+  const addVerb = () => {
+    // An intransitive verb (sleep, sing) half the time: they make gentle sentences.
+    const intr = rng.chance(0.5);
+    let opts = VERBS.filter((v) => !verbs.includes(v) && isIntransitive(v) === intr);
+    if (!opts.length) opts = VERBS.filter((v) => !verbs.includes(v));
+    const v = weighted(opts, (x) => with_(nouns, [...verbs, x]));
+    if (v) verbs.push(v);
+  };
+  addVerb();
+  addNoun(true);
+  if (rng.chance([0, 0.25, 0.7, 0.55, 0.6, 0.6][tier])) addNoun(false);
+  if (tier >= 2 && rng.chance(tier === 2 ? 0.4 : 0.35)) addVerb();
+  // Never too few scenes to choose from.
+  const need = TIERS[tier].sentences[0] + 3;
+  while (with_(nouns, verbs) < need && nouns.length < 6) addNoun(rng.chance(0.7));
   const adjs = [task.subj.adj, task.obj!.adj].filter((a): a is Adjective => !!a);
   if (tier >= 4 && (adjs.length === 0 ? rng.chance(tier === 5 ? 0.3 : 1) : rng.chance(0.3))) {
     const other = ADJECTIVES.filter((a) => !adjs.includes(a));
     if (other.length) adjs.push(rng.pick(other));
   }
   return {nouns, verbs, adjs};
+}
+
+/** Plain scenes (no plurals, adjectives or tense) over a vocabulary, minus any too close to the task. */
+function baseScenes(v: Vocab, task: Meaning): Meaning[] {
+  const out: Meaning[] = [];
+  for (const verb of v.verbs)
+    for (const subj of v.nouns) {
+      if (!canDo(verb, subj)) continue;
+      if (isIntransitive(verb)) out.push({subj: {noun: subj, plural: false}, verb, past: false});
+      else for (const obj of v.nouns) if (objectsFor(verb, subj).includes(obj)) out.push({subj: {noun: subj, plural: false}, verb, obj: {noun: obj, plural: false}, past: false});
+    }
+  // Plain scenes too close to a plain task are kept at higher tiers, where features may separate them.
+  return out.filter((m) => !tooClose(m, task) || task.subj.plural || task.obj?.plural || task.subj.adj || task.obj?.adj || task.past);
 }
 
 /** How many meaning slots differ, and whether any root (noun, verb, adjective identity) does. */
@@ -245,13 +275,7 @@ export const tooClose = (scene: Meaning, task: Meaning) => {
 
 function makePool(rng: Rng, tier: Tier, v: Vocab, task: Meaning, lang: Language): Sentence[] {
   const spec = TIERS[tier];
-  const bases: Meaning[] = [];
-  for (const verb of v.verbs)
-    for (const subj of v.nouns) {
-      if (!canDo(verb, subj)) continue;
-      if (isIntransitive(verb)) bases.push({subj: {noun: subj, plural: false}, verb, past: false});
-      else for (const obj of v.nouns) if (objectsFor(verb, subj).includes(obj)) bases.push({subj: {noun: subj, plural: false}, verb, obj: {noun: obj, plural: false}, past: false});
-    }
+  const bases = baseScenes(v, task);
   const out: Meaning[] = [];
   for (const b of rng.shuffle(bases)) {
     for (let k = 0; k < (tier >= 3 ? 3 : 1); k++) {

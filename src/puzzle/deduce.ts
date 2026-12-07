@@ -258,8 +258,8 @@ const tokensOk = (s: Sent, slots: Slot[][], st: State): boolean => {
 };
 
 type Reading = {byGrammar: Hyp[]; survivors: Hyp[]};
-const readSentence = (s: Sent, st: State): Reading => {
-  const byGrammar = s.hyps.filter((h) => grammarOk(s, h.g, st));
+const readSentence = (s: Sent, st: State, orders?: Set<Order>): Reading => {
+  const byGrammar = s.hyps.filter((h) => grammarOk(s, h.g, st) && (!orders || orders.has(h.g.order)));
   return {byGrammar, survivors: byGrammar.filter((h) => tokensOk(s, h.slots, st))};
 };
 
@@ -607,12 +607,12 @@ const readingOf = (hs: Hyp[]): string => {
   return `must read ${parts.join(', ')}`;
 };
 
-/** Grammar facts (order, adjective position, affix positions) and glyphs placed by reading. */
-function readingSteps(ctx: Ctx, st: State): Cand[] {
-  const out: Cand[] = [];
-  const reads = ctx.sents.map((s) => readSentence(s, st));
-
-  // Glyphs placed by reading one sentence.
+/**
+ * Glyphs placed by reading one sentence: a token whose meaning is the same in every reading that
+ * survives. `lead` (with its evidence) prefixes reasoning the reading relies on, e.g. a partial
+ * word order worked out from other sentences.
+ */
+function placements(ctx: Ctx, st: State, reads: Reading[], out: Cand[], lead?: {text: string; evidence: number[]; relation: string}) {
   ctx.sents.forEach((s, si) => {
     const {byGrammar, survivors} = reads[si];
     if (!survivors.length) return;
@@ -623,28 +623,125 @@ function readingSteps(ctx: Ctx, st: State): Cand[] {
         if (st.g2m.has(g)) continue;
         const slot = survivors[0].slots[w][j];
         if (!survivors.every((h) => h.slots[w][j].k === slot.k)) continue;
-        if (out.some((c) => c.fact.kind === 'glyph' && c.fact.glyph === g && c.evidence[0] === s.i)) continue;
+        if (out.some((c) => c.fact.kind === 'glyph' && c.fact.glyph === g && c.evidence.includes(s.i))) continue;
         const relevantKnown = stateFacts(st).filter(
           (f) => f.kind !== 'glyph' && (f.kind === 'order' || (f.kind === 'adjAfter' ? s.rel.adjAfter : s.rel[f.affix])),
         );
         const lengths = list(s.words.map((ww) => String(ww.length)));
-        const why = relevantKnown.length
-          ? `Since ${list(relevantKnown.map(grammarPhrase))}${usedGlyphs ? ', and given the glyphs already known there' : ''}`
+        const known = [...relevantKnown.map(grammarPhrase), ...(lead ? [lead.relation] : [])];
+        const why = known.length
+          ? `${lead ? 'With' : 'Since'} ${list(known)}${usedGlyphs ? ', and given the glyphs already known there' : ''}`
           : `Going by its word lengths (${lengths} glyphs)${usedGlyphs ? ' and the glyphs already known in it' : ''}`;
-        const text = `${why}, ${S(s.i)} ${readingOf(survivors)}. ${pick(
+        const body = `${why}, ${S(s.i)} ${readingOf(survivors)}. ${pick(
           [`That puts ${G(g)} on ${asMeaning(slot.k)}.`, `So ${G(g)}, as ${SLOT_NAME[slot.role]}, means ${M(slot.k)}.`, `${G(g)} stands for ${SLOT_NAME[slot.role]}: ${M(slot.k)}.`],
           g + slot.k,
         )}`;
         // Named for the grammar that does the work: the order, adjective side or affix side known
         // for this sentence; from word lengths alone it is the shape of affixed words.
-        const technique: Technique = relevantKnown.some((f) => f.kind === 'order')
-          ? 'order'
-          : relevantKnown.some((f) => f.kind === 'adjAfter') && slot.k.startsWith('a:')
-            ? 'adjpos'
-            : 'affixpos';
-        out.push({technique, fact: glyphFact(g, slot.k), evidence: [s.i], text, pref: 1});
+        const technique: Technique =
+          lead || relevantKnown.some((f) => f.kind === 'order')
+            ? 'order'
+            : relevantKnown.some((f) => f.kind === 'adjAfter') && slot.k.startsWith('a:')
+              ? 'adjpos'
+              : 'affixpos';
+        const evidence = lead ? [...new Set([...lead.evidence, s.i])].sort((a, b) => a - b) : [s.i];
+        out.push({technique, fact: glyphFact(g, slot.k), evidence, text: lead ? `${lead.text} ${body}` : body, pref: 1});
       }
   });
+}
+
+/** The orders each sentence still allows, and the fewest sentences that narrow them to `target`. */
+const orderNarrowing = (ctx: Ctx, reads: Reading[], target: Order[]) => {
+  const per = ctx.sents.map((s, si) => ({s, r: reads[si], vals: new Set(reads[si].survivors.map((h) => h.g.order))})).filter((x) => x.r.survivors.length);
+  const chosen: typeof per = [];
+  let left = [...ORDERS];
+  while (left.length > target.length) {
+    let best: (typeof per)[number] | null = null;
+    let bestLeft = left;
+    for (const x of per) {
+      if (chosen.includes(x)) continue;
+      const l = left.filter((v) => x.vals.has(v));
+      if (l.length < bestLeft.length) (best = x), (bestLeft = l);
+    }
+    if (!best) break;
+    chosen.push(best);
+    left = bestLeft;
+  }
+  return chosen.sort((a, b) => a.s.i - b.s.i);
+};
+
+/**
+ * exclude, by position: a glyph's sentences narrow it to a few meanings that share its pattern
+ * exactly, and where it stands in one sentence rules out all but one of them.
+ */
+function positionSteps(ctx: Ctx, st: State, reads: Reading[]): Cand[] {
+  const out: Cand[] = [];
+  const vec = (f: (s: Sent) => number) => ctx.sents.map(f).join(',');
+  for (const g of ctx.glyphs) {
+    if (st.g2m.has(g)) continue;
+    const gv = vec((s) => s.gc.get(g) ?? 0);
+    const mates = ctx.morphs.filter((k) => vec((s) => s.mc.get(k) ?? 0) === gv);
+    const free = mates.filter((k) => !st.m2g.has(k));
+    if (free.length < 2) continue;
+    let best: {s: Sent; dom: MorphemeKey[]; roles: Set<Role>} | null = null;
+    for (const s of ctx.sents) {
+      if (!s.gc.has(g) || !reads[s.i].survivors.length) continue;
+      const w = s.words.findIndex((ww) => ww.includes(g));
+      const j = s.words[w].indexOf(g);
+      const dom = [...new Set(reads[s.i].survivors.map((h) => h.slots[w][j].k))];
+      const inter = free.filter((k) => dom.includes(k));
+      if (inter.length !== 1) continue;
+      if (!best || dom.length < best.dom.length) best = {s, dom, roles: new Set(reads[s.i].survivors.map((h) => h.slots[w][j].role))};
+    }
+    if (!best) continue;
+    const k = free.find((x) => best!.dom.includes(x))!;
+    const support = ctx.sents.filter((s) => s.gc.has(g)).map((s) => s.i);
+    const taken = mates.filter((x) => st.m2g.has(x));
+    const r = [...best.roles];
+    const place = r.every((x) => x === 'S' || x === 'Spl')
+      ? "the subject's word"
+      : r.every((x) => x === 'O' || x === 'Opl' || x === 'obj')
+        ? "the object's word"
+        : r.every((x) => x === 'V' || x === 'past')
+          ? "the verb's word"
+          : 'its place';
+    const takenNote = taken.length ? ` (${list(taken.map((x) => `${M(x)} is already ${G(st.m2g.get(x)!)}`))})` : '';
+    const text =
+      `${G(g)} appears in exactly the same sentences as ${list(free.map(M), 'and')}${takenNote}, so it is one of ${free.length === 2 ? 'the two' : 'those'}. ` +
+      `But in ${S(best.s.i)} it stands in ${place}, which can only hold ${list(best.dom.map(M), 'or')}. So ${G(g)} means ${asMeaning(k)}.`;
+    const evidence = [...new Set([...support, best.s.i])].sort((a, b) => a - b);
+    out.push({technique: 'exclude', fact: glyphFact(g, k), evidence, text, pref: 2});
+  }
+  return out;
+}
+
+/** Grammar facts (order, adjective position, affix positions) and glyphs placed by reading. */
+function readingSteps(ctx: Ctx, st: State): Cand[] {
+  const out: Cand[] = [];
+  const reads = ctx.sents.map((s) => readSentence(s, st));
+  placements(ctx, st, reads, out);
+  out.push(...positionSteps(ctx, st, reads));
+
+  // A partial word order (say, "the subject comes before the verb") can already place glyphs.
+  if (!st.order) {
+    const allowed = ORDERS.filter((o) => reads.every((r) => !r.survivors.length || r.survivors.some((h) => h.g.order === o)));
+    if (allowed.length > 1 && allowed.length < ORDERS.length) {
+      const narrowed = ctx.sents.map((s) => readSentence(s, st, new Set(allowed)));
+      const extra: Cand[] = [];
+      placements(ctx, st, narrowed, extra, {text: '', evidence: [], relation: ''});
+      const fresh = extra.filter((c) => !out.some((o) => o.fact.kind === 'glyph' && c.fact.kind === 'glyph' && o.fact.glyph === c.fact.glyph));
+      if (fresh.length) {
+        const chosen = orderNarrowing(ctx, reads, allowed);
+        const rel = relations(allowed, true);
+        const relation = list(rel);
+        const lines = chosen.map((x) => grammarEvidence(x.s, st, 'order', x.r.survivors, x.r.survivors.length < x.r.byGrammar.length));
+        const lead = {text: `${lines.join(' ')} So the order puts ${relation}.`, evidence: chosen.map((x) => x.s.i), relation: relation};
+        const again: Cand[] = [];
+        placements(ctx, st, narrowed, again, lead);
+        out.push(...again.filter((c) => fresh.some((f) => factKey(f.fact) === factKey(c.fact))));
+      }
+    }
+  }
 
   // Grammar dimensions: intersect what each sentence allows.
   const dims: Dim[] = ['order', 'adjAfter', 'plural', 'past', 'obj'];

@@ -48,7 +48,9 @@ describe('generateLanguage (with the real script)', () => {
 
 describe('assembly', () => {
   it('is deterministic for arbitrary seeds (property)', () => {
-    fc.assert(fc.property(fc.integer({min: -(2 ** 31), max: 2 ** 32 - 1}), (s) => expect(lang(s)).toEqual(lang(s))), {numRuns: 100, seed: 42});
+    fc.assert(fc.property(fc.integer({min: -(2 ** 31), max: 2 ** 32 - 1}), (s) => {
+      expect(lang(s)).toEqual(lang(s));
+    }), {numRuns: 100, seed: 42});
   });
 
   it('glyphOf/morphemeOf are inverse bijections over g0..g28, roots get root glyphs, affixes affix glyphs', () => {
@@ -175,7 +177,7 @@ describe('sounds', () => {
   it('"small" sounds small and "big" sounds big (front vs open vowels)', () => {
     for (const s of SEEDS) {
       const L = lang(s);
-      expect(plain(L.sound['a:small']).replace(/[^aeiou]/g, '')).toMatch(/^[ieu]*[ie][ieu]*$/);
+      expect(plain(L.sound['a:small']).replace(/[^aeiou]/g, '')).toMatch(/^[ie]+$/);
       expect(plain(L.sound['a:big']).replace(/[^aeiou]/g, '')).toMatch(/^[aou]+$/);
     }
   });
@@ -192,7 +194,8 @@ describe('sounds', () => {
     expect(syllabify('astra')).toEqual(['as', 'tra']);
     expect(syllabify('tursaa')).toEqual(['tur', 'saa']);
     expect(syllabify('ngarrinyu')).toEqual(['nga', 'rri', 'nyu']);
-    expect(syllabify('tàngó')).toEqual(['tàn', 'gó']);
+    expect(syllabify('tàngó')).toEqual(['tà', 'ngó']); // ng is one sound
+    expect(syllabify('tàmgó')).toEqual(['tàm', 'gó']);
     expect(syllabify('-n')).toEqual(['n']);
   });
 });

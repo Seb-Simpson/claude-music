@@ -15,7 +15,7 @@ import type {Affix, Grammar} from '../core/types';
 import {distance, hyphenate, isEnglish, isOffensive, makeAffixBody, makeWord, type Phonology, skeleton} from './phonology';
 import {AFFIX_KEYS, ROOT_KEYS, type RootKey, weighted} from './util';
 
-const SMALL_VOWELS = ['i', 'e', 'ü'];
+const SMALL_VOWELS = ['i', 'e'];
 const BIG_VOWELS = ['a', 'o', 'u'];
 
 /** Generation is bounded: these are attempt budgets, far above what any seed needs (see tests). */
