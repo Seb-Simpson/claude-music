@@ -16,6 +16,8 @@
  * them inside a ring so the player learns "ring = the action".
  *
  * Every fragment uses only fills (no strokes), so a scene can dilate it for overlap knock-outs.
+ * Non-zero paths are wound clockwise throughout (helpers enforce it; hand-written sub-paths were
+ * checked), so overlapping parts of one path never cancel into accidental holes.
  */
 import {NOUNS, VERBS, type Noun, type Verb} from '../core/types';
 
@@ -29,8 +31,11 @@ export type Pictogram = {
   span: [number, number];
   /** Top of the drawing in box units. */
   top: number;
-  /** Where the head (eye or mouth) is, for animate nouns: sight lines and song start here. */
-  head?: [number, number];
+  /**
+   * How plural copies step back, as fractions of [figure width, unit size]. Default [0.42, 0.1];
+   * the coiled snake and the fish step up more so their three heads stay countable.
+   */
+  stack?: [number, number];
 };
 
 // ---- tiny path helpers (numbers are box units) ----------------------------------------------
@@ -82,7 +87,10 @@ const band = (w: number, x0: number, y0: number, x1: number, y1: number, x2: num
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const u = 1 - t;
-    pts.push(u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3, u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3);
+    pts.push(
+      u * u * u * x0 + 3 * u * u * t * x1 + 3 * u * t * t * x2 + t * t * t * x3,
+      u * u * u * y0 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y3,
+    );
   }
   return limb(w, ...pts.map(f));
 };
@@ -105,7 +113,6 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
     ),
     span: [4, 95],
     top: 26,
-    head: [72, 37],
   },
   // Fish: lens body with a knocked-out eye, forked tail, dorsal fin. Swims just above the ground.
   fish: {
@@ -114,7 +121,7 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
       P(poly(6, 36, 31, 58, 6, 80, 14, 58) + poly(44, 41, 58, 26, 68, 38)),
     span: [6, 94],
     top: 26,
-    head: [82, 56],
+    stack: [0.4, 0.24],
   },
   // Cat SITTING upright: haunch, straight chest, round head with two tall pointed ears, tail
   // curling up off the ground behind it.
@@ -130,7 +137,6 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
     ),
     span: [2, 78],
     top: 9,
-    head: [70, 37],
   },
   // Dog STANDING: level body, four legs, head up with a long blunt snout, floppy ear, tail up.
   dog: {
@@ -143,12 +149,11 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
         poly(57, 52, 65, 28, 80, 32, 73, 58) +
         ell(73, 30, 11, 10) +
         rr(76, 27, 20, 12, 5) +
-        `M64 21C59 22 56 32 59 45C63 47 67 42 68 34Z` +
+        `M68 34C67 42 63 47 59 45C56 32 59 22 64 21Z` +
         band(6, 23, 50, 14, 46, 10, 34, 15, 23),
     ),
     span: [10, 96],
     top: 20,
-    head: [86, 30],
   },
   // Horse: tall legs, long arched neck with a jagged mane, long head angled down, hanging tail.
   horse: {
@@ -162,34 +167,33 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
         `M68 10L80 8L96 29C97 34 94 37 89 36L74 28Z` +
         poly(70, 11, 72, 1, 78, 9) +
         poly(68, 10, 60, 17, 64, 19, 56, 27, 60, 29, 52, 38, 56, 40, 50, 48, 58, 46) +
-        `M18 43C6 47 3 64 7 84C10 74 14 62 22 53Z`,
+        `M22 53C14 62 10 74 7 84C3 64 6 47 18 43Z`,
     ),
     span: [3, 96],
     top: 1,
-    head: [86, 24],
   },
-  // Snake: a coil lying on the ground, neck raised, head facing right, forked tongue.
+  // Snake: coiled on the ground in two layers, body rearing up in an S, head right, forked tongue.
   snake: {
     body: P(
-      limb(10, 8, 88, 56, 88) +
-        band(10, 56, 88, 84, 88, 84, 62, 58, 62) +
-        limb(10, 58, 62, 44, 62) +
-        band(10, 44, 62, 24, 62, 24, 40, 46, 40) +
-        limb(10, 46, 40, 68, 40) +
-        ell(74, 39, 12, 8) +
-        limb(2, 84, 41, 92, 41, 97, 37) +
-        limb(2, 92, 41, 97, 45),
+      limb(11, 86, 88.5, 36, 88.5) +
+        band(11, 36, 88.5, 14, 88.5, 14, 68, 36, 68) +
+        limb(11, 36, 68, 56, 68) +
+        band(11, 56, 68, 80, 68, 80, 44, 56, 44) +
+        band(10, 56, 44, 36, 44, 38, 24, 58, 24) +
+        ell(64, 24, 12, 8.5) +
+        limb(2.2, 75, 26, 84, 26, 89, 22) +
+        limb(2.2, 84, 26, 89, 30),
     ),
-    span: [3, 98],
-    top: 31,
-    head: [80, 38],
+    span: [14, 90],
+    top: 15,
+    stack: [0.4, 0.14],
   },
-  // Child, frontal: large head with two bunches, short tunic, stubby arms and legs.
+  // Child, frontal: large head with hair bunches tied out at the sides, short tunic, stubby arms and legs.
   child: {
     body: P(
       circ(50, 25, 14) +
-        circ(34, 17, 6.5) +
-        circ(66, 17, 6.5) +
+        `M37 27C34 30 30 31 26 30C25 22 30 18 37 21Z` +
+        `M63 21C70 18 75 22 74 30C70 31 66 30 63 27Z` +
         `M38 41H62Q67 41 67 46L69 70H31L33 46Q33 41 38 41Z` +
         limb(7.5, 31, 46, 25, 64) +
         limb(7.5, 69, 46, 75, 64) +
@@ -198,7 +202,6 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
     ),
     span: [21, 79],
     top: 10,
-    head: [50, 25],
   },
   // Woman, frontal: small head with a bun, slim neck, long A-line dress, arms along the dress.
   woman: {
@@ -214,21 +217,19 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
     ),
     span: [23, 77],
     top: 0,
-    head: [50, 17],
   },
   // Frog crouching: low back, big thigh, bulging eye on top, front leg braced, wide flat feet.
   frog: {
     body: P(
-      `M12 88C14 68 40 50 66 47C82 45 94 53 95 63C95 71 85 75 74 75L30 90Z` +
-        circ(67, 43, 9.5) +
-        ell(34, 76, 22, 14) +
-        rr(8, 87, 44, 7, 3.5) +
-        limb(8, 74, 66, 80, 90) +
-        rr(70, 87, 22, 7, 3.5),
+      `M14 86C12 66 34 46 60 40C78 36 92 44 95 56C97 66 88 72 76 72L34 90Z` +
+        circ(64, 36, 11) +
+        ell(36, 72, 21, 15) +
+        rr(10, 87, 46, 7, 3.5) +
+        limb(8, 72, 62, 78, 90) +
+        rr(68, 87, 24, 7, 3.5),
     ),
-    span: [8, 95],
-    top: 33,
-    head: [72, 44],
+    span: [10, 96],
+    top: 25,
   },
   // Bear: one heavy hump, head held low and forward, small round ear, short snout, thick legs.
   bear: {
@@ -244,27 +245,22 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
     ),
     span: [8, 96],
     top: 32,
-    head: [86, 54],
   },
   // Tree: round crown of four lobes on a short, flared trunk.
   tree: {
-    body: P(
-      circ(50, 28, 22) +
-        circ(31, 43, 18) +
-        circ(69, 43, 18) +
-        circ(50, 51, 19) +
-        `M45 60H55L56 86Q57 92 63 94H37Q43 92 44 86Z`,
-    ),
+    body: P(circ(50, 28, 22) + circ(31, 43, 18) + circ(69, 43, 18) + circ(50, 51, 19) + `M45 60H55L56 86Q57 92 63 94H37Q43 92 44 86Z`),
     span: [13, 87],
     top: 6,
   },
   // Flower: a daisy (six petals round an open centre and a dot) on a stem with two leaves.
   flower: {
     body: P(
-      [0, 1, 2, 3, 4, 5].map((i) => circ(50 + 15 * Math.cos((i * Math.PI) / 3 - Math.PI / 2), 30 + 15 * Math.sin((i * Math.PI) / 3 - Math.PI / 2), 8.6)).join('') +
+      [0, 1, 2, 3, 4, 5]
+        .map((i) => circ(50 + 15 * Math.cos((i * Math.PI) / 3 - Math.PI / 2), 30 + 15 * Math.sin((i * Math.PI) / 3 - Math.PI / 2), 8.6))
+        .join('') +
         circ(50, 30, 5) +
         rr(48, 45, 4, 49, 2) +
-        `M50 80C42 66 28 66 20 70C28 80 40 82 50 80Z` +
+        `M50 80C40 82 28 80 20 70C28 66 42 66 50 80Z` +
         `M50 70C58 56 72 56 80 60C72 70 60 72 50 70Z`,
     ),
     span: [20, 80],
@@ -273,7 +269,7 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
   // Apple: two-lobed fruit with a dimple, short stem, one leaf.
   apple: {
     body: P(
-      `M50 36C40 26 16 28 16 56C16 80 34 96 50 90C66 96 84 80 84 56C84 28 60 26 50 36Z` +
+      `M50 36C60 26 84 28 84 56C84 80 66 96 50 90C34 96 16 80 16 56C16 28 40 26 50 36Z` +
         limb(4.5, 50, 36, 54, 18) +
         `M55 24C62 11 76 12 82 16C75 26 63 28 55 24Z`,
     ),
@@ -282,26 +278,36 @@ export const NOUN_ART: Record<Noun, Pictogram> = {
   },
   // Egg: smooth upright oval, narrower on top, with a gloss knock-out to tell it from a stone.
   egg: {
-    body: P(`M50 14C70 14 80 48 80 66C80 83 67 94 50 94C33 94 20 83 20 66C20 48 30 14 50 14Z` + `M35 46C37 36 41 30 45 27C42 34 40 41 39 50Z`, true),
+    body: P(
+      `M50 14C70 14 80 48 80 66C80 83 67 94 50 94C33 94 20 83 20 66C20 48 30 14 50 14Z` + `M35 46C37 36 41 30 45 27C42 34 40 41 39 50Z`,
+      true,
+    ),
     span: [20, 80],
     top: 14,
   },
   // Stone: a broad faceted boulder with two crack knock-outs.
   stone: {
-    body: P(poly(6, 94, 10, 70, 24, 52, 48, 40, 74, 44, 90, 60, 95, 94) + poly(47, 43, 51, 43, 45, 64, 55, 92, 51, 92, 41, 64) + poly(72, 47, 75, 47, 70, 62, 79, 72, 76, 73, 67, 62), true),
+    body: P(
+      poly(6, 94, 10, 70, 24, 52, 48, 40, 74, 44, 90, 60, 95, 94) +
+        poly(47, 43, 51, 43, 45, 64, 55, 92, 51, 92, 41, 64) +
+        poly(72, 47, 75, 47, 70, 62, 79, 72, 76, 73, 67, 62),
+      true,
+    ),
     span: [6, 95],
     top: 40,
   },
   // Boat: sailing boat, two triangular sails on a mast over a deep hull.
   boat: {
-    body: P(`M4 70H96L82 92Q80 94 76 94H24Q20 94 18 92Z` + rr(47.5, 6, 5, 64, 1.5) + poly(55, 10, 55, 64, 88, 64) + poly(45, 20, 45, 64, 16, 64)),
+    body: P(
+      `M4 70H96L82 92Q80 94 76 94H24Q20 94 18 92Z` + rr(47.5, 6, 5, 64, 1.5) + poly(55, 10, 55, 64, 88, 64) + poly(45, 20, 45, 64, 16, 64),
+    ),
     span: [4, 96],
     top: 6,
   },
   // House: pitched roof with eaves and chimney; door and two windows knocked out of the walls.
   house: {
     body:
-      P(poly(4, 50, 50, 10, 96, 50, 88, 50, 50, 20, 12, 50) + poly(12, 50, 50, 20, 88, 50) + rr(66, 16, 10, 26, 1)) +
+      P(poly(4, 52, 50, 10, 96, 52) + rr(66, 16, 10, 26, 1)) +
       P(`M16 48H84V94H16Z` + rr(42, 64, 16, 30, 0) + rr(23, 58, 12, 12, 0) + rr(65, 58, 12, 12, 0), true),
     span: [4, 96],
     top: 10,
@@ -349,25 +355,19 @@ export const VERB_ART: Record<Verb, {body: string}> = {
         limb(11, 64, 22, 88, 50, 64, 78),
     ),
   },
-  // A load held up on an open hand: box above a flat palm with a raised thumb.
+  // A load to carry: a case with a handle, lifted (motion ticks underneath).
   carry: {
-    body: P(rr(28, 10, 44, 38, 4) + `M8 64H72Q86 64 88 56L92 44Q96 40 98 46L96 62Q92 80 74 80H8Z` + rr(2, 60, 12, 30, 3)),
+    body:
+      P(rr(10, 30, 80, 50, 7) + `M32 32V20Q32 10 42 10H58Q68 10 68 20V32H59V20H41V32Z`) +
+      P(limb(7, 22, 92, 34, 92) + limb(7, 44, 92, 56, 92) + limb(7, 66, 92, 78, 92)),
   },
   // Sleep: a large Z and a small z rising.
   sleep: {
-    body: P(
-      `M8 44H52V54L24 86H52V96H8V86L36 54H8Z` + `M58 8H92V16L71 40H92V48H58V40L79 16H58Z`,
-    ),
+    body: P(`M8 44H52V54L24 86H52V96H8V86L36 54H8Z` + `M58 8H92V16L71 40H92V48H58V40L79 16H58Z`),
   },
   // Song: two beamed eighth notes.
   sing: {
-    body: P(
-      ell(26, 78, 15, 11) +
-        ell(74, 70, 15, 11) +
-        rr(34, 16, 7, 62, 2) +
-        rr(82, 8, 7, 62, 2) +
-        `M34 16L89 6V22L34 32Z`,
-    ),
+    body: P(ell(26, 78, 15, 11) + ell(74, 70, 15, 11) + rr(34, 16, 7, 62, 2) + rr(82, 8, 7, 62, 2) + `M34 16L89 6V22L34 32Z`),
   },
 };
 

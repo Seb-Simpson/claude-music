@@ -48,8 +48,8 @@ plain English. This is the showcase: a mind working, transparently.
 
 ## Content
 - 18 nouns (10 animate), 6 verbs (2 intransitive), 2 adjectives, 3 affixes (plural, past, object).
-- Scenes are drawn in an **Isotype** style (Otto Neurath's pictorial language): one monoline
-  pictogram per thing, plurals shown by repetition (three of it), big/small by scale, past by a
+- Scenes are drawn in an **Isotype** style (Otto Neurath's pictorial language): one solid
+  silhouette pictogram per thing (solid, so pictures never look like the stroke-drawn script), plurals shown by repetition (three of it), big/small by scale, past by a
   marker, the verb as a clear icon between subject and object.
 - Tiers: 1 roots only, SVO; 2 any word order; 3 plurals; 4 adjectives; 5 past tense and object
   marking (see `TIERS` in `src/core/types.ts`).

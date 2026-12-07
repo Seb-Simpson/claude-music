@@ -312,20 +312,20 @@ const makeGraph = (ctx: AudioContext, enabled: boolean): Graph => {
 
   // Glue: gentle, slow compression that only touches the loudest moments (stacked chimes).
   const glue = ctx.createDynamicsCompressor();
-  glue.threshold.value = -18;
+  glue.threshold.value = -12;
   glue.knee.value = 12;
-  glue.ratio.value = 2.5;
+  glue.ratio.value = 2;
   glue.attack.value = 0.012;
   glue.release.value = 0.25;
   // Peak limiter. Chromium's compressor has ~6 ms look-ahead, and adds make-up gain, which the trim takes back.
   const limiter = ctx.createDynamicsCompressor();
-  limiter.threshold.value = -6;
+  limiter.threshold.value = -3;
   limiter.knee.value = 0;
   limiter.ratio.value = 20;
   limiter.attack.value = 0.002;
   limiter.release.value = 0.1;
   const trim = ctx.createGain();
-  trim.gain.value = 0.7;
+  trim.gain.value = 0.6;
   // Safety: a soft clip that is linear to 0.6 and saturates smoothly to 0.89 (-1 dBFS), never beyond.
   const safety = ctx.createWaveShaper();
   const n = 1025;
@@ -472,7 +472,7 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
     const t = ctx.currentTime;
     const out = ctx.createGain();
     out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(0.14, t + 5);
+    out.gain.linearRampToValueAtTime(0.11, t + 5);
     out.connect(g.ambience);
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
@@ -617,17 +617,17 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
       if (strokeEnds.length >= 2) return; // several glyphs drawing at once still sound like one pen
       if (!admit(g, 'stroke', 0.02, dur + 0.1)) return;
       strokeEnds.push(now + dur);
-      const v = new Voice(g, g.ui, 0.5 * varyDb(1.5));
+      const v = new Voice(g, g.ui, 0.27 * varyDb(1.5));
       const t = now + 0.005;
       const end = t + dur + 0.08;
       // Paper grain: noise through a band around 2-3 kHz, its loudness wobbling irregularly.
-      const amp = v.gain(0, v.filter('lowpass', 5200, 0.5, v.out));
+      const amp = v.gain(0, v.filter('lowpass', 4200, 0.6, v.filter('lowpass', 4200, 0.6, v.out))); // 24 dB/oct: no hiss
       amp.gain.setValueAtTime(0, t);
       amp.gain.linearRampToValueAtTime(0.5, t + 0.018);
       amp.gain.setValueAtTime(0.5, t + dur);
       amp.gain.linearRampToValueAtTime(0, t + dur + 0.06);
       const grain = v.gain(0.7, amp);
-      const bp = v.filter('bandpass', 2400 * vary(2), 0.9, grain);
+      const bp = v.filter('bandpass', 2100 * vary(2), 0.9, grain);
       bp.frequency.setValueAtTime(bp.frequency.value, t);
       bp.frequency.linearRampToValueAtTime(bp.frequency.value * vary(4), t + dur);
       v.noise(t, end, bp);
@@ -642,7 +642,7 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
     select: safe(() => {
       const g = ready();
       if (!g || !admit(g, 'select', 0.03, 0.08)) return;
-      const v = new Voice(g, g.ui, 0.55 * varyDb(2));
+      const v = new Voice(g, g.ui, 0.9 * varyDb(2));
       const t = g.ctx.currentTime + 0.003;
       const f = 1250 * vary(1.5);
       // A small soft knock: a damped sine with a breath of paper noise.
@@ -665,7 +665,7 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
       if (k === lastTockVariant) k = (k + 1) % VARIANTS.length;
       lastTockVariant = k;
       const f = VARIANTS[k] * vary(0.4);
-      const v = new Voice(g, g.ui, 0.9 * varyDb(1.5));
+      const v = new Voice(g, g.ui, 1.05 * varyDb(1.5));
       const t = g.ctx.currentTime + 0.003;
       const lp = v.filter('lowpass', 4200, 0.6, v.out);
       // Wood-block modes (roughly a free bar's), each damped faster than the last.
@@ -696,7 +696,7 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
       if (!admit(g, 'decipher', 0, t - now + 2.5)) return;
       lastChimeAt = t;
       const step = decipherStep(n);
-      const v = new Voice(g, g.music, 0.42 * varyDb(1) * (1 - step * 0.025));
+      const v = new Voice(g, g.music, 0.47 * varyDb(1) * (1 - step * 0.025));
       chime(v, noteHz(step), t, 0.6);
       // A soft octave-below sine warms the glass without adding brightness.
       const [wg, we] = v.env(v.out, t, 0.01, 0.12, 1.2);
@@ -706,7 +706,7 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
     refuse: safe(() => {
       const g = ready();
       if (!g || !admit(g, 'refuse', 0.25, 0.8)) return;
-      const v = new Voice(g, g.ui, 0.75);
+      const v = new Voice(g, g.ui, 0.73);
       const t = g.ctx.currentTime + 0.005;
       const lp = v.filter('lowpass', 850, 0.4, v.out);
       // "Hm-mm": the root, then the scale step below it. Felt on wood, not a buzzer.
@@ -729,7 +729,7 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
     hint: safe(() => {
       const g = ready();
       if (!g || !admit(g, 'hint', 0.3, 0.8)) return;
-      const v = new Voice(g, g.ui, 0.8 * varyDb(1));
+      const v = new Voice(g, g.ui, 1.0 * varyDb(1));
       const t = g.ctx.currentTime + 0.005;
       const dur = 0.5;
       // A page lifting and settling: a band of noise that swells and sweeps up then back.
@@ -754,7 +754,7 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
     solve: safe(() => {
       const g = ready();
       if (!g || !admit(g, 'solve', 1, 3.5)) return;
-      const v = new Voice(g, g.music, 0.32);
+      const v = new Voice(g, g.music, 0.4);
       const t = g.ctx.currentTime + 0.02;
       // Two rolled chords: a suspended one from the scale, resolving to the tonic with its fifth.
       const A = [1, 4, 6];
@@ -791,7 +791,7 @@ export function createSound(options: CreateSoundOptions = {}): Sound {
           const gap = clamp(Number.isFinite(gapMs) ? gapMs : 70, 0, 600) / 1000;
           live.push(ctx.currentTime + 1); // counts once against the budget
 
-          const v = new Voice(g, g.music, 0.9);
+          const v = new Voice(g, g.music, 0.31 * Math.pow(10, (-6 * (tu.voiceMidi - 43)) / 14 / 20)); // higher voices read louder
           const out = v.out;
           const t0 = ctx.currentTime + 0.05;
 
