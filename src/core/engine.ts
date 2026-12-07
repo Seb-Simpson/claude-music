@@ -1,4 +1,4 @@
-import type {GlyphId, MorphemeKey, Order, Puzzle, Step, Word} from './types';
+import type {Fact, GlyphId, MorphemeKey, Order, Puzzle, Step, Word} from './types';
 import type {Language} from './types';
 
 /** Builds a language from a seed. Constraints let early tiers force simple grammar. */
@@ -18,7 +18,8 @@ export interface Engine {
   /** Full human-style deduction, in order, from nothing known to everything the tasks need. */
   solveSteps(p: Puzzle): Step[];
   /** The easiest next deduction given what the player has confirmed, or null if nothing is left. */
-  nextHint(p: Puzzle, confirmed: Partial<Record<GlyphId, MorphemeKey>>): Step | null;
+  /** `noted`: grammar facts the player has already been shown by earlier hints, so they are not repeated. */
+  nextHint(p: Puzzle, confirmed: Partial<Record<GlyphId, MorphemeKey>>, noted?: Fact[]): Step | null;
   /** Is this glyph this morpheme? If not, an honest, specific reason grounded in the corpus. */
   checkGuess(p: Puzzle, glyph: GlyphId, morpheme: MorphemeKey): Verdict;
   /** Check a task answer: glyph words for 'write', a choice index for 'read'. */

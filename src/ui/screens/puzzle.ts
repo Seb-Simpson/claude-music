@@ -6,7 +6,7 @@
  * (refreshGlyph), so ink animations are not interrupted by re-renders.
  */
 import {english} from '../../core/realize';
-import type {GlyphId, MorphemeKey, Puzzle, Step, Technique, Word} from '../../core/types';
+import type {GlyphId, Meaning, MorphemeKey, Puzzle, Step, Technique, Word} from '../../core/types';
 import type {Ctx, Mode, Screen} from '../app';
 import {announce, fromHTML, h, icon, wait} from '../dom';
 import {drawDuration, glyphSvg, redraw} from '../glyph';
@@ -14,7 +14,7 @@ import {openModal} from '../modal';
 import {morphemeSvg, sceneSvg} from '../ports';
 import {reducedMotion} from '../settings';
 import {dateKey, plural, recordDaily} from '../share';
-import {load, save} from '../storage';
+import {load, remove, save} from '../storage';
 import {
   addFact,
   answerWords,
@@ -38,6 +38,7 @@ import {
 } from '../state';
 import {renderProse, type TextCtx} from '../text';
 import {plainText} from '../tokens';
+import {framed, sceneFrame, type Frame} from '../sceneframe';
 import {openSettings} from './settings';
 import {openSolved} from './solved';
 
@@ -111,6 +112,9 @@ class PuzzleView {
   runningSince = 0;
   timers: number[] = [];
   disposers: (() => void)[] = [];
+  frame!: Frame;
+  /** A scene in this puzzle's shared frame (same scale in every tablet). */
+  scene = (m: Meaning, title = false) => framed(sceneSvg(m, {title}), this.frame);
 
   el = h('section.screen.puzzle');
   head = h('header.pz-head');
@@ -126,6 +130,8 @@ class PuzzleView {
   paneTask = h('div.pane', {role: 'tabpanel', id: 'pane-task', 'aria-labelledby': 'tab-task'});
   assign = h('div.assign', {hidden: true});
   allHead = h('h2.pane-h', {hidden: true}, 'All glyphs');
+  /** Wide screens: the goal stays in view under the glossary. */
+  peek = h('div.task-peek');
   glossary = h('div.glossary', {role: 'group', 'aria-label': 'Glossary: every glyph'});
   notes = h('div.notes');
   watchPane = h('div.watch-pane', {hidden: true});
@@ -143,6 +149,7 @@ class PuzzleView {
     ctx.sound.setLanguageKey(p.lang.seed);
     this.el.style.setProperty('--hue', String(p.lang.hue));
     if (this.pr.solved) this.revealAll = true;
+    this.frame = sceneFrame([...p.corpus.map((s) => s.meaning), ...p.tasks.flatMap((t) => (t.kind === 'write' ? [t.meaning] : t.choices))]);
     this.build();
   }
 
@@ -163,6 +170,13 @@ class PuzzleView {
   save() {
     this.tick();
     save(`p:${this.p.id}`, this.pr);
+    if (this.p.id.startsWith('practice-')) {
+      // Keep progress for the last few practice puzzles only, so storage never grows without bound.
+      const recent = (load<string[]>('practice-recent') ?? []).filter((id) => id !== this.p.id);
+      recent.unshift(this.p.id);
+      for (const old of recent.splice(12)) remove(`p:${old}`);
+      save('practice-recent', recent);
+    }
   }
   /** Fold running time into elapsedMs. The clock runs only while visible and unsolved. */
   tick() {
@@ -243,7 +257,7 @@ class PuzzleView {
         });
         insc.append(word);
       });
-      const scene = h('figure.scene', {html: sceneSvg(s.meaning, {title: true})});
+      const scene = h('figure.scene', {html: this.scene(s.meaning, true)});
       const tablet = h('article.tablet', {'data-s': si, 'aria-label': `Sentence ${si + 1}`}, h('span.snum', {'aria-hidden': 'true'}, String(si + 1)), h('div.slab', {}, scene, insc));
       this.tablets.push(tablet);
       this.corpus.append(tablet);
@@ -269,7 +283,7 @@ class PuzzleView {
       this.glossary.append(t);
     }
     this.tiles.get(p.glossary[0])!.tabIndex = 0;
-    this.paneGlyphs.append(this.assign, this.allHead, this.glossary, this.notes);
+    this.paneGlyphs.append(this.assign, this.allHead, this.glossary, this.notes, this.peek);
     const sheetBody = h('div.sheet-body', {}, this.hintBox, this.tabsEl, this.paneGlyphs, this.paneTask, this.watchPane);
     this.panel.append(this.grip, sheetBody);
     this.setupSheet(sheetBody);
@@ -282,6 +296,7 @@ class PuzzleView {
     this.renderStatus();
     this.renderAssign();
     this.renderNotes();
+    this.renderPeek();
 
     // Clock and saving.
     this.runningSince = document.hidden || this.pr.solved ? 0 : performance.now();
@@ -524,7 +539,7 @@ class PuzzleView {
             onclick: () => !refused && this.guess(g, c.key, chip),
           },
           h('span.pict', {html: morphemeSvg(c.key)}),
-          d.grammatical ? h('span.gloss.gram', {}, spokenGloss(c.key).replace(' marker', '')) : h('em.gloss', {}, d.text),
+          d.grammatical ? h('span.gloss.gram', {}, c.key === 'obj' ? 'object' : c.key) : h('em.gloss', {}, d.text),
           idx && idx <= 9 ? h('kbd.key', {'aria-hidden': 'true'}, String(idx)) : null,
         );
         if (refused) chip.classList.add('refused');
@@ -629,6 +644,24 @@ class PuzzleView {
     if (pr.blots > 5) this.blotsEl.append(h('span.blot-more', {'aria-hidden': 'true'}, `+${pr.blots - 5}`));
   }
 
+  renderPeek() {
+    const {p, pr} = this;
+    this.peek.replaceChildren();
+    if (pr.solved) return;
+    const ti = this.taskIndex();
+    const t = p.tasks[ti];
+    const preview =
+      t.kind === 'write'
+        ? h('figure.scene', {html: this.scene(t.meaning)})
+        : h('div.inscription.peek-insc', {}, ...t.words.map((w) => h('span.word', {}, ...w.glyphs.map((g) => fromHTML(glyphSvg(p.lang.script[g], 'gl', p.lang.scriptStyle))))));
+    this.peek.append(
+      h('h2.pane-h', {}, p.tasks.length > 1 ? `Task ${ti + 1} of ${p.tasks.length}` : 'Your task'),
+      h('p.peek-ask', {}, t.kind === 'write' ? `Write this scene in ${p.lang.name}.` : 'Read this inscription and pick its scene.'),
+      preview,
+      h('button.btn.small', {type: 'button', onclick: () => this.setTab('task')}, t.kind === 'write' ? 'Start writing' : 'Start reading'),
+    );
+  }
+
   renderNotes() {
     const facts = (this.watch ? this.watch.facts : this.pr.facts).map(describeFact).filter(Boolean) as string[];
     this.notes.replaceChildren();
@@ -679,7 +712,7 @@ class PuzzleView {
     const {ctx, p, pr} = this;
     if (this.watch || pr.solved) return;
     if (!this.hint) {
-      const step = ctx.engine.nextHint(p, pr.confirmed);
+      const step = ctx.engine.nextHint(p, pr.confirmed, pr.facts);
       if (!step) {
         this.showHint(null);
         return;
@@ -790,7 +823,7 @@ class PuzzleView {
       const done = pr.tasksDone[ti];
       pane.append(
         h('p.task-ask', {}, done ? 'Written.' : `Write this scene in ${p.lang.name}.`),
-        h('figure.scene.task-scene', {html: sceneSvg(task.meaning, {title: true})}),
+        h('figure.scene.task-scene', {html: this.scene(task.meaning, true)}),
       );
       const words = done ? answerWords(p, ti).map((w) => w.glyphs) : this.draftOf();
       const draftEl = h('div.draft', {role: 'group', 'aria-label': 'Your sentence'});
@@ -860,7 +893,7 @@ class PuzzleView {
           'button.choice',
           {type: 'button', 'aria-label': `Scene ${ci + 1}: ${english(m)}`, disabled: done, onclick: () => this.checkRead(ci)},
           h('span.choice-n', {'aria-hidden': 'true'}, String(ci + 1)),
-          h('span.scene', {html: sceneSvg(m)}),
+          h('span.scene', {html: this.scene(m)}),
         );
         if (done && ci === task.answer) b.classList.add('right');
         choices.append(b);
@@ -890,6 +923,7 @@ class PuzzleView {
         announce('Correct. On to the next task.');
         this.renderTask();
         this.renderStatus();
+        this.renderPeek();
       }
     } else {
       const fresh = attempt !== this.lastAttempt;

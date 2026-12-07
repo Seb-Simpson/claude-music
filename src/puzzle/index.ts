@@ -39,7 +39,7 @@ export const createEngine = (makeLanguage: LanguageFactory): Engine => {
       return tutorialPuzzle(n, makeLanguage);
     },
     solveSteps: (p) => trace(p),
-    nextHint: (p, confirmed) => nextHint(p, confirmed),
+    nextHint: (p, confirmed, noted) => nextHint(p, confirmed, noted),
     checkGuess(p, glyph, morpheme): Verdict {
       return p.lang.morphemeOf[glyph] === morpheme ? {ok: true} : {ok: false, reason: explainWrongGuess(p, glyph, morpheme)};
     },

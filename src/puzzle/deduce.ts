@@ -963,10 +963,13 @@ export function solveSteps(p: Puzzle, known?: Known): {steps: Step[]; complete: 
  * the player confirms, so a glyph step that relies on grammar worked out along the way carries that
  * reasoning in front of its own. When every glyph is known, the next grammar step the tasks need.
  */
-export function nextHint(p: Puzzle, confirmed: Partial<Record<GlyphId, MorphemeKey>>): Step | null {
+export function nextHint(p: Puzzle, confirmed: Partial<Record<GlyphId, MorphemeKey>>, noted: Fact[] = []): Step | null {
   const {steps} = solveSteps(p, confirmed);
   const i = steps.findIndex((s) => s.fact.kind === 'glyph');
-  if (i < 0) return steps[0] ?? null;
+  if (i < 0) {
+    const seen = new Set(noted.map((f) => JSON.stringify(f)));
+    return steps.find((s) => !seen.has(JSON.stringify(s.fact))) ?? null;
+  }
   const step = steps[i];
   if (step.technique !== 'order' && step.technique !== 'adjpos' && step.technique !== 'affixpos') return step;
   // A placement by reading: prepend the grammar it relies on (worked out earlier in this run).

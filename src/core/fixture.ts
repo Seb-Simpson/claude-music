@@ -86,7 +86,7 @@ export const fixtureEngine: Engine = {
       evidence: [i % p.corpus.length],
       text: `[[g:${g}]] appears in [[s:${i % p.corpus.length}]], whose scene shows [[m:${p.lang.morphemeOf[g]}]].`,
     })),
-  nextHint: (p, confirmed) => fixtureEngine.solveSteps(p).find((s) => s.fact.kind === 'glyph' && !confirmed[s.fact.glyph]) ?? null,
+  nextHint: (p, confirmed, _noted) => fixtureEngine.solveSteps(p).find((s) => s.fact.kind === 'glyph' && !confirmed[s.fact.glyph]) ?? null,
   checkGuess: (p, g, k) => (p.lang.morphemeOf[g] === k ? {ok: true} : {ok: false, reason: `[[s:0]] contains [[g:${g}]] but its scene has no [[m:${k}]].`}),
   checkTask: (p, i, answer) => {
     const t = p.tasks[i];

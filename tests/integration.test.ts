@@ -34,3 +34,22 @@ describe('real language + real puzzle engine', () => {
     for (const n of [1, 2, 3] as const) expect(verifyPuzzle(engine.tutorial(n)).ok).toBe(true);
   }, 60_000);
 });
+
+describe('hints', () => {
+  it('never repeat a grammar step the player has already noted', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const p = engine.practice(5, seed);
+      const confirmed = {...p.lang.morphemeOf};
+      const noted: import('../src/core/types').Fact[] = [];
+      const seen = new Set<string>();
+      for (let k = 0; k < 10; k++) {
+        const s = engine.nextHint(p, confirmed, noted);
+        if (!s) break;
+        const key = JSON.stringify(s.fact);
+        expect(seen.has(key)).toBe(false);
+        seen.add(key);
+        noted.push(s.fact);
+      }
+    }
+  }, 60_000);
+});

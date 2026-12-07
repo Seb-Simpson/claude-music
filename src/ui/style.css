@@ -306,14 +306,10 @@ span.gx {
   letter-spacing: 0.06em;
   font-weight: 560;
 }
-/* An unknown glyph's gloss is a blank waiting to be filled. */
-.gx:not(.known) .ig::before {
-  content: '';
-  display: block;
-  width: 14px;
-  height: 1px;
-  margin: 0.65em auto 0;
-  background: var(--rule);
+/* Interlinear lines appear only once a glyph is read; the tablet grows as you decipher. */
+.gx:not(.known) .ro,
+.gx:not(.known) .ig {
+  display: none;
 }
 .gx.sel {
   background: var(--sel);
@@ -660,7 +656,7 @@ span.gx {
   display: block;
   width: 100%;
   height: auto;
-  max-height: 132px;
+  max-height: 200px;
 }
 .inscription {
   display: flex;
@@ -838,7 +834,7 @@ span.gx {
   gap: 6px;
 }
 .tile {
-  justify-content: flex-start;
+  justify-content: center;
   min-height: 82px;
   padding: 8px 2px 6px;
   border: 1px solid var(--rule-2);
@@ -905,7 +901,7 @@ span.gx {
 .where .sref {
   font-weight: 600;
   color: var(--ink);
-  padding: 0 3px;
+  padding: 0 1px;
 }
 .assign-close {
   align-self: flex-start;
@@ -1503,7 +1499,7 @@ span.gx {
   }
   .pz-body {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 470px);
     gap: 40px;
     max-width: 1400px;
     margin: 0 auto;
@@ -1540,11 +1536,50 @@ span.gx {
     align-content: center;
   }
   .gl {
-    width: 50px;
-    height: 50px;
+    width: 58px;
+    height: 58px;
   }
   .gx {
-    min-width: 54px;
+    min-width: 64px;
+  }
+  .glossary {
+    grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+    gap: 8px;
+  }
+  .tile {
+    min-height: 96px;
+  }
+  .tile .gl {
+    width: 46px;
+    height: 46px;
+  }
+  .slab {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .task-peek {
+    display: block;
+    margin-top: 28px;
+    padding-top: 4px;
+    border-top: 1px solid var(--rule-2);
+  }
+  .peek-ask {
+    margin-bottom: 10px;
+    color: var(--ink-2);
+  }
+  .task-peek figure.scene,
+  .peek-insc {
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--slab);
+    box-shadow: 0 0 0 1px var(--rule-2);
+  }
+  .peek-insc {
+    border-top: 0;
+  }
+  .peek-insc .gl {
+    width: 40px;
+    height: 40px;
   }
   .panel {
     position: sticky;
@@ -1665,4 +1700,10 @@ span.gx {
 }
 .lang-name {
   min-height: 1em;
+}
+
+@media (max-width: 959px) {
+  .task-peek {
+    display: none;
+  }
 }
