@@ -30,8 +30,12 @@ const list = (ix: number[]) => (ix.length <= 1 ? ix.map(S).join('') : ix.slice(0
 export function checkWrite(p: Puzzle, meaning: Meaning, answer: Word[], steps: Step[]): Verdict {
   const truth = realize(p.lang, meaning);
   if (sameWords(answer, truth)) return {ok: true};
+  // Where words break follows from the glyphs and the grammar (each root is a word; marks join the
+  // root they belong to), so the right glyphs in the right order are right however they are spaced.
+  const flat = (ws: Word[]) => ws.flatMap((w) => w.glyphs).join(' ');
+  if (flat(answer) === flat(truth)) return {ok: true};
   const {morphemeOf, glyphOf, grammar} = p.lang;
-  const words = answer.filter((w) => w.glyphs.length);
+  const words = answer.filter((w) => w.glyphs.length).flatMap((w) => splitRuns(w, p.lang));
   if (!words.length) return {ok: false, reason: 'Your sentence is empty: tap glyphs into it to write the scene.'};
 
   // 1. Glyphs the corpus never shows (nothing proves their meaning) or that don't exist.
@@ -166,4 +170,31 @@ export function checkRead(p: Puzzle, choices: Meaning[], answerIx: number, picke
   }
   if (got.past !== want.past) return {ok: false, reason: `Look at the action word: it ${want.past ? 'carries the' : 'has no'} past mark${seen('past')}.`};
   return {ok: false, reason: 'Not that one: compare the inscription with the corpus word by word.'};
+}
+
+/**
+ * A typed word holding several roots is split the way the language would write it, so spacing
+ * alone is never the reason an answer is refused: prefix marks wait for the next root, suffix
+ * marks join the root before them (or, with none before, the next one).
+ */
+function splitRuns(w: Word, lang: Puzzle['lang']): Word[] {
+  const {morphemeOf, grammar} = lang;
+  const roots = w.glyphs.filter((g) => !isAffix(morphemeOf[g]));
+  if (roots.length <= 1) return [w];
+  const side = (a: Affix) => (a === 'obj' ? grammar.obj ?? 'suffix' : grammar[a]);
+  const out: Word[] = [];
+  let pending: GlyphId[] = [];
+  for (const g of w.glyphs) {
+    const k = morphemeOf[g];
+    if (!isAffix(k)) {
+      out.push({glyphs: [...pending, g]});
+      pending = [];
+    } else if (side(k as Affix) === 'suffix' && out.length && !pending.length) out[out.length - 1].glyphs.push(g);
+    else pending.push(g);
+  }
+  if (pending.length) {
+    if (out.length) out[out.length - 1].glyphs.push(...pending);
+    else out.push({glyphs: pending});
+  }
+  return out;
 }

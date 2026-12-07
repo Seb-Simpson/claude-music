@@ -53,3 +53,39 @@ describe('hints', () => {
     }
   }, 60_000);
 });
+
+describe('write answers are judged on glyphs, not spacing', () => {
+  it('accepts the right glyphs in the right order however they are split into words', async () => {
+    const {realize} = await import('../src/core/realize');
+    for (const tier of [1, 2, 3, 4, 5] as const)
+      for (let seed = 1; seed <= 20; seed++) {
+        const p = engine.practice(tier, seed);
+        const ti = p.tasks.findIndex((t) => t.kind === 'write');
+        const task = p.tasks[ti];
+        if (task.kind !== 'write') continue;
+        const flat = realize(p.lang, task.meaning).flatMap((w) => w.glyphs);
+        expect(engine.checkTask(p, ti, [{glyphs: flat}])).toEqual({ok: true});
+        expect(engine.checkTask(p, ti, flat.map((g) => ({glyphs: [g]})))).toEqual({ok: true});
+      }
+  }, 60_000);
+
+  it('gives the real reason, not a spacing complaint, for a wrong answer typed as one word', async () => {
+    const {realize} = await import('../src/core/realize');
+    let checked = 0;
+    for (const tier of [2, 3, 4, 5] as const)
+      for (let seed = 1; seed <= 20; seed++) {
+        const p = engine.practice(tier, seed);
+        const ti = p.tasks.findIndex((t) => t.kind === 'write');
+        const task = p.tasks[ti];
+        if (task.kind !== 'write' || !task.meaning.obj) continue;
+        const truth = realize(p.lang, task.meaning);
+        const swapped = [...truth].reverse();
+        if (swapped.flatMap((w) => w.glyphs).join() === truth.flatMap((w) => w.glyphs).join()) continue;
+        const v = engine.checkTask(p, ti, [{glyphs: swapped.flatMap((w) => w.glyphs)}]);
+        expect(v.ok).toBe(false);
+        if (!v.ok) expect(v.reason).not.toMatch(/runs .* together|never a word by itself/);
+        checked++;
+      }
+    expect(checked).toBeGreaterThan(20);
+  }, 60_000);
+});
