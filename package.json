@@ -1,21 +1,24 @@
 {
-  "name": "lumen",
+  "name": "glossa",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Lumen: a living, evolving bioluminescent ecosystem. Every creature has its own neural network brain.",
+  "description": "Glossa: a new language every day. Decipher it by reasoning; watch Claude work it out.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
-    "evolve": "tsx scripts/evolve.ts"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
-    "tsx": "^4.23.15",
+    "fast-check": "^4.11.0",
     "typescript": "^5.9.3",
     "vite": "^6.4.6",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/literata": "^5.3.1"
   }
 }
