@@ -147,7 +147,7 @@ class PuzzleView {
 
   // ---------------------------------------------------------------------------------- helpers
   known = (g: GlyphId): MorphemeKey | undefined => {
-    if (this.watch) return this.watch.known[g] ?? this.pr.confirmed[g];
+    if (this.watch) return this.watch.known[g];
     if (this.revealAll) return this.p.lang.morphemeOf[g];
     return this.pr.confirmed[g];
   };
@@ -224,7 +224,7 @@ class PuzzleView {
     const tierText = this.mode.kind === 'tutorial' ? `First contact, ${this.mode.n} of 3` : `Tier ${p.tier}, ${p.difficulty.label.toLowerCase()}`;
     this.head.append(
       back,
-      h('div.pz-title', {}, h('h1', {}, p.lang.name), h('p.pz-sub', {}, h('span', {}, tierText), this.progressEl, this.blotsEl)),
+      h('div.pz-title', {}, h('h1', {}, p.lang.name), h('p.pz-sub', {}, h('span.tier-text', {}, tierText), this.progressEl, this.blotsEl)),
       this.hintBtn,
       more,
     );
@@ -581,7 +581,7 @@ class PuzzleView {
   }
 
   /** The deciphered glyph inks in everywhere, in the language's colour, stroke by stroke. */
-  inkIn(g: GlyphId, stagger = true) {
+  inkIn(g: GlyphId, stagger = true, withSound = true) {
     this.refreshGlyph(g);
     const shape = this.p.lang.script[g];
     if (!this.motion()) return;
@@ -592,7 +592,7 @@ class PuzzleView {
       void el.offsetWidth;
       el.classList.add('just-inked');
     }
-    this.ctx.sound.stroke(drawDuration(shape));
+    if (withSound) this.ctx.sound.stroke(drawDuration(shape));
   }
 
   afterProgress() {
@@ -614,7 +614,7 @@ class PuzzleView {
     this.progressEl.textContent = `${k} of ${p.glossary.length} glyphs`;
     this.tabGlyphs.replaceChildren(h('span', {}, 'Glossary'), h('span.count', {}, `${k}/${p.glossary.length}`));
     const done = pr.tasksDone.filter(Boolean).length;
-    this.tabTask.replaceChildren(h('span', {}, p.tasks.length > 1 ? 'Tasks' : 'Task'), pr.solved ? h('span.count', {}, icon('check', 'icon tiny')) : p.tasks.length > 1 ? h('span.count', {}, `${done}/${p.tasks.length}`) : null);
+    this.tabTask.replaceChildren(h('span', {}, p.tasks.length > 1 ? 'Tasks' : 'Task'), pr.solved ? h('span.count', {}, icon('check', 'icon tiny')) : p.tasks.length > 1 ? h('span.count', {}, `${done}/${p.tasks.length}`) : '');
     this.blotsEl.replaceChildren();
     this.blotsEl.setAttribute('aria-label', plural(pr.blots, 'blot'));
     this.blotsEl.hidden = pr.blots === 0;
@@ -691,6 +691,7 @@ class PuzzleView {
   }
 
   showHint(hint: {step: Step; level: 1 | 2 | 3} | null) {
+    if (this.selected) this.select(null);
     const box = this.hintBox;
     box.replaceChildren();
     box.hidden = false;
@@ -724,7 +725,8 @@ class PuzzleView {
       action = null;
       this.later(() => this.closeHint(), 1400);
     }
-    box.append(h('div.hint-row', {}, steps, close), body, action);
+    box.append(h('div.hint-row', {}, steps, close), body);
+    if (action) box.append(action);
     announce(level === 1 ? body.textContent ?? '' : this.plain(step.text));
     (action ?? close).focus({preventScroll: true});
   }
@@ -909,16 +911,16 @@ class PuzzleView {
     const task = p.tasks[ti];
     announce(`Solved. ${english(task.kind === 'write' ? task.meaning : task.choices[task.answer])}.`);
     if (this.motion()) {
-      unknown.forEach((g, i) => this.later(() => this.inkIn(g, false), i * 90));
+      unknown.forEach((g, i) => this.later(() => this.inkIn(g, false, false), i * 90));
       // The answer glows word by word as the language speaks it.
       const cells = [...this.paneTask.querySelectorAll<HTMLElement>('.draft .gx, .task-insc .gx')];
       const words = answerWords(p, ti);
-      const speaking = ctx.sound.speak(syllablesOf(p, words), 140);
+      const speaking = ctx.sound.speak(syllablesOf(p, words), 110);
       cells.forEach((c, i) => this.later(() => c.classList.add('spoken'), 350 + i * 260));
       await Promise.race([speaking, wait(Math.max(1600, cells.length * 260 + 900))]);
     } else {
       unknown.forEach((g) => this.refreshGlyph(g));
-      await ctx.sound.speak(syllablesOf(p, answerWords(p, ti)), 140).catch(() => {});
+      await ctx.sound.speak(syllablesOf(p, answerWords(p, ti)), 110).catch(() => {});
     }
     this.refreshAllGlyphs();
     this.openCard();
@@ -939,7 +941,12 @@ class PuzzleView {
     const items = h(
       'div.menu',
       {},
-      h('div.sheet-head', {}, h('h2', {}, this.p.lang.name), h('button.icon-btn', {type: 'button', 'aria-label': 'Close menu', onclick: () => close()}, icon('close'))),
+      h(
+        'div.sheet-head',
+        {},
+        h('div', {}, h('h2', {}, this.p.lang.name), h('p.mi-sub', {}, this.mode.kind === 'tutorial' ? `First contact, ${this.mode.n} of 3` : `Tier ${this.p.tier} of 5, ${this.p.difficulty.label.toLowerCase()}`)),
+        h('button.icon-btn', {type: 'button', 'aria-label': 'Close menu', onclick: () => close()}, icon('close')),
+      ),
       h(
         'button.menu-item',
         {type: 'button', onclick: () => (close(), this.pr.solved ? this.startWatch() : this.confirmWatch())},

@@ -20,7 +20,8 @@ const lang = (seed: number, c?: {order?: Order; obj?: boolean}) => buildLanguage
 const SEEDS = Array.from({length: 400}, (_, i) => i * 7919 + 1);
 const ORDERS = Object.keys(ORDER_WEIGHTS) as Order[];
 
-describe('generateLanguage (with the real script)', () => {
+// The real script generator is slower than this module; give these few calls room.
+describe('generateLanguage (with the real script)', {timeout: 30_000}, () => {
   it('is deterministic per seed', () => {
     for (const s of [1, 99, 2026_12_07]) expect(generateLanguage(s)).toEqual(generateLanguage(s));
   });

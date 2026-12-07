@@ -381,7 +381,7 @@ const seal: Family = {
     }
     const want = r.int(2, 4);
     for (let tries = 0; paths.length < want && tries < 40; tries++) {
-      const start: Q = nodes.length && r.chance(0.75) ? r.pick(nodes) : [r.int(0, m), r.int(0, m)];
+      const start: Q = nodes.length ? r.pick(nodes) : [r.int(0, m), r.int(0, m)];
       let cur = start;
       let dir = r.int(0, 3);
       const path: Q[] = [cur];
@@ -464,7 +464,6 @@ const hanging: Family = {
     const free = new Set([0, 1, 2, 3]);
     const terminal = s.motifs[s.motifs.length - 1];
     const body: Glyph = [];
-    const has = (m: string) => s.motifs.includes(m);
     const takeSlot = (cands: number[]) => {
       const c = cands.filter((i) => free.has(i));
       if (!c.length) return -1;
@@ -475,11 +474,12 @@ const hanging: Family = {
     const n = r.int(1, 3);
     for (let tries = 0; body.length < n && tries < 10; tries++) {
       const m = r.pick(s.motifs.slice(0, -1));
+      const deep = body.length === 0; // the first form reaches the bottom, so glyphs share a height
       if (m === 'drop') {
         const i = takeSlot([0, 1, 2, 3]);
         if (i < 0) continue;
         const x = slots[i];
-        const depth = room * r.pick([0.5, 0.75, 1]);
+        const depth = room * (deep ? r.pick([0.85, 1]) : r.pick([0.5, 0.75, 1]));
         const curl = terminal !== 'plain' && r.chance(s.lean);
         const outward = x < 50 ? -1 : 1;
         if (!curl) body.push(poly([[x, by], [x, by + depth]]));
@@ -497,7 +497,7 @@ const hanging: Family = {
         const j = r.pick(b);
         free.delete(j);
         const xa = slots[a], xb = slots[j];
-        const d = Math.min(room, (xb - xa) * r.pick([0.7, 1, 1.4])) * 1.33;
+        const d = Math.min(room, Math.max(deep ? room * 0.8 : 0, (xb - xa) * r.pick([0.7, 1, 1.4]))) * 1.33;
         body.push({m: [xa, by], segs: [{k: 'C', a: [xa, by + d], b: [xb, by + d], p: [xb, by]}]});
       } else if (m === 'tail') {
         const i = takeSlot([0, 1, 2]);
@@ -508,14 +508,14 @@ const hanging: Family = {
         // A closed teardrop hung from one point of the headline.
         const i = takeSlot([1, 2]);
         if (i < 0) continue;
-        const x = slots[i], d = room * r.pick([0.55, 0.8]);
+        const x = slots[i], d = room * (deep ? 0.85 : r.pick([0.55, 0.8]));
         const w = s.width * 0.22 * (r.chance(0.5) ? 1 : -1);
         body.push({m: [x, by], segs: [{k: 'C', a: [x - w * 1.4, by + d * 0.8], b: [x - w * 0.6, by + d * 1.3], p: [x, by + d]}, {k: 'C', a: [x + w * 0.6, by + d * 1.3 - d * 0.6], b: [x + w * 0.2, by + d * 0.4], p: [x, by]}]});
       } else if (m === 'fork') {
         // A drop that splits: a second stroke branches off it diagonally.
         const i = takeSlot([1, 2]);
         if (i < 0) continue;
-        const x = slots[i], d = room * r.pick([0.75, 1]);
+        const x = slots[i], d = room * (deep ? 1 : r.pick([0.75, 1]));
         body.push(poly([[x, by], [x, by + d]]));
         const dir = r.chance(0.5) ? 1 : -1, y = by + d * r.pick([0.35, 0.55]);
         body.push(poly([[x, y], [x + dir * s.width * 0.3, y + s.width * 0.3]]));
@@ -657,7 +657,7 @@ const BRUSH: Record<string, (r: Rng, hook: boolean) => Stroke> = {
 };
 type Slot = [number, number, number, number];
 const brush: Family = {
-  loose: true,
+  loose: false,
   style: (r) => ({
     ...base(r),
     width: r.range(66, 74),
@@ -668,13 +668,14 @@ const brush: Family = {
     strokeWidth: 7.5,
   }),
   root(r, s) {
+    // Component slots overlap, so the strokes meet and cross like parts of one figure.
     const layouts: Slot[][] = [
-      [[0, 0, 100, 100], [30, 30, 70, 70]],
-      [[0, 0, 100, 42], [0, 54, 100, 100]],
-      [[0, 0, 42, 100], [54, 0, 100, 100]],
-      [[0, 0, 40, 100], [52, 0, 100, 44], [52, 56, 100, 100]],
-      [[0, 0, 100, 38], [0, 50, 44, 100], [56, 50, 100, 100]],
-      [[0, 0, 100, 100], [0, 44, 100, 56]],
+      [[0, 0, 100, 100], [25, 25, 75, 75]],
+      [[0, 0, 100, 56], [0, 40, 100, 100]],
+      [[0, 0, 58, 100], [42, 0, 100, 100]],
+      [[0, 0, 48, 100], [36, 0, 100, 56], [36, 44, 100, 100]],
+      [[0, 0, 100, 48], [0, 36, 56, 100], [44, 36, 100, 100]],
+      [[0, 0, 100, 100], [0, 42, 100, 58]],
     ];
     const lay = r.pick(layouts);
     const g: Glyph = [];
@@ -709,86 +710,90 @@ const brush: Family = {
   },
 };
 
-/** Orbital: compass-drawn rings and arcs of one radius, joined by ruled lines. */
+/**
+ * Orbital: a compass-drawn ring or arc of one radius per script, a ruled spine that gives the
+ * glyph its height, and sometimes one more mark (a crossbar, a spoke, a dot or a small bulb).
+ */
 const orbital: Family = {
   loose: false,
   style: (r) => ({
     ...base(r),
-    width: r.range(58, 70),
+    width: r.range(58, 68),
     curvature: 0.6,
     lean: r.next(),
-    motifs: ['ring', ...subset(r, ['half', 'three-quarter', 'twin-ring', 'dot'], 2), ...subset(r, ['stem', 'tangent', 'spoke', 'rule'], 3)],
+    motifs: ['ring', ...subset(r, ['half', 'three-quarter'], r.int(1, 2)), 'stem', ...subset(r, ['tangent', 'rule', 'spoke', 'dot', 'bulb', 'twin'], 3)],
     strokeWidth: 6.5,
   }),
   root(r, s) {
-    const R = 12 + s.lean * 6;
-    const W = s.width, L = 50 - W / 2, Rt = 50 + W / 2;
+    const R = 15 + s.lean * 5;
     const top = 12, bot = 88;
     const has = (m: string) => s.motifs.includes(m);
     const start = s.lean > 0.5 ? -90 : 180; // every ring in a script starts at the same place
-    const g: Glyph = [];
-    const circles: {cx: number; cy: number; open: number | null}[] = [];
-    const twin = has('twin-ring') && r.chance(0.3);
-    if (twin) {
-      const cx = 50;
-      circles.push({cx, cy: 50 - R, open: null}, {cx, cy: 50 + R, open: r.chance(0.5) ? null : r.pick([0, 180])});
+    const pos = r.pick(['top', 'mid', 'bot']);
+    const cy = pos === 'top' ? top + R : pos === 'bot' ? bot - R : 50;
+    const cx = 50;
+    const kind = r.pick(['ring', 'half', 'three-quarter'].filter(has));
+    const open = r.pick([0, 90, 180, 270]); // direction of the arc's mouth (0 = right, 90 = down)
+    const gap = kind === 'ring' ? 0 : kind === 'half' ? 90 : 45; // half-width of the mouth
+    /** Does the arc cover the direction `a` (degrees)? */
+    const covers = (a: number) => gap === 0 || Math.abs((((a - open) % 360) + 540) % 360 - 180) > gap + 1;
+    const arc = kind === 'ring' ? ring(cx, cy, R, start, 1) : ring(cx, cy, R, open + gap, 1, 360 - 2 * gap);
+    const lines: Stroke[] = [];
+    // The spine: down from a top ring, up from a bottom ring, or through a middle one.
+    const far = pos === 'bot' ? top : bot;
+    const away = pos === 'bot' ? 270 : 90;
+    let spineX = cx, spineEnd: P;
+    if (pos !== 'mid' && has('tangent') && r.chance(0.35)) {
+      const side = r.pick([0, 180].filter(covers));
+      if (side === undefined) return [];
+      spineX = cx + (side === 0 ? R : -R);
+      lines.push(poly([[spineX, cy], [spineX, far]]));
+    } else if (pos === 'mid') {
+      lines.push(poly([[cx, top], [cx, bot]]));
     } else {
-      const cy = r.pick([top + R, 50, bot - R]);
-      const cx = r.pick([50, 50, L + R, Rt - R]);
-      const kinds = ['ring', ...['half', 'three-quarter'].filter(has)];
-      const k = r.pick(kinds);
-      const open = k === 'ring' ? null : r.pick([0, 90, 180, 270]);
-      circles.push({cx, cy, open: k === 'half' ? open : k === 'three-quarter' ? (open ?? 0) + 1000 : null});
+      const from = covers(away) ? cy + (away === 90 ? R : -R) : cy - (away === 90 ? R : -R);
+      lines.push(poly([[cx, from], [cx, far]]));
     }
-    for (const c of circles) {
-      if (c.open === null) g.push(ring(c.cx, c.cy, R, start, 1));
-      else if (c.open >= 1000) g.push(ring(c.cx, c.cy, R, c.open - 1000 + 45, 1, 270));
-      else g.push(ring(c.cx, c.cy, R, c.open + 90, 1, 180));
-    }
-    const c0 = circles[0];
-    const lines = r.int(1, twin ? 1 : 2);
-    const usedLines = new Set<string>();
-    for (let tries = 0; g.length < circles.length + lines && tries < 10; tries++) {
-      const m = r.pick(s.motifs.filter((x) => ['stem', 'tangent', 'spoke', 'rule', 'dot'].includes(x)));
-      const c = r.pick(circles);
-      let st: Stroke | null = null;
-      let key = m;
-      if (m === 'stem') {
-        // A vertical through the centre, from the circle to the far edge (or right through).
-        const through = r.chance(0.4);
-        const up = c.cy > 50;
-        st = through ? poly([[c.cx, top], [c.cx, bot]]) : up ? poly([[c.cx, top], [c.cx, c.cy - R]]) : poly([[c.cx, c.cy + R], [c.cx, bot]]);
-        if (!through && Math.abs((up ? c.cy - R : bot) - (up ? top : c.cy + R)) < 14) st = null;
-      } else if (m === 'tangent') {
-        const side = r.pick([-1, 1]);
-        key = `t${side}`;
-        const x = c.cx + side * R;
-        if (x < L - 1 || x > Rt + 1) continue;
-        st = poly([[x, top], [x, bot]]);
-      } else if (m === 'rule') {
-        const side = r.pick([-1, 1]);
-        key = `r${side}`;
-        const y = c.cy + side * R;
-        if (y < top - 1 || y > bot + 1) continue;
-        st = poly([[L, y], [Rt, y]]);
+    spineEnd = [spineX, far];
+    // One more mark, sometimes.
+    const extras: Stroke[] = [];
+    if (r.chance(0.6)) {
+      const m = r.pick(s.motifs.filter((x) => ['rule', 'spoke', 'dot', 'bulb', 'twin'].includes(x)));
+      if (m === 'rule') {
+        const y = pos === 'mid' ? r.pick([top + 6, bot - 6]) : (cy + far) / 2 + (far > cy ? 8 : -8);
+        const w = R * r.pick([0.9, 1.3]);
+        lines.push(poly([[spineX - w, y], [spineX + w, y]]));
       } else if (m === 'spoke') {
-        const a = r.pick([45, 135, -45, -135]) * DEG;
-        key = `s${a}`;
-        const ux = Math.cos(a), uy = Math.sin(a);
-        let len = 30;
-        while (len > 8 && !(c.cx + ux * (R + len) > L - 2 && c.cx + ux * (R + len) < Rt + 2 && c.cy + uy * (R + len) > top - 2 && c.cy + uy * (R + len) < bot + 2)) len -= 2;
-        if (len <= 8) continue;
-        st = poly([[c.cx + ux * R, c.cy + uy * R], [c.cx + ux * (R + len), c.cy + uy * (R + len)]]);
-      } else if (m === 'dot') {
-        st = dot(c.cx, c.cy);
+        const a = r.pick([45, 135, 225, 315].filter(covers));
+        if (a !== undefined) {
+          const ux = Math.cos(a * DEG), uy = Math.sin(a * DEG), len = r.range(14, 20);
+          lines.push(poly([[cx + ux * R, cy + uy * R], [cx + ux * (R + len), cy + uy * (R + len)]]));
+        }
+      } else if (m === 'twin' && pos !== 'mid') {
+        // A second, smaller arc at the far end of the spine; the spine runs into its mouth or
+        // stops at its rim.
+        const R2 = R * 0.75, down = far > cy;
+        const c2y = far + (down ? -R2 : R2);
+        const open2 = r.pick([0, 90, 180, 270]);
+        const facing = down ? 270 : 90;
+        const covered = Math.abs((((facing - open2) % 360) + 540) % 360 - 180) > 91;
+        const endY = covered ? c2y + (down ? -R2 : R2) : c2y;
+        lines[0] = poly([[spineX, lines[0].m[1]], [spineX, endY]]);
+        extras.push(ring(spineX, c2y, R2, open2 + 90, 1, 180));
+      } else if (m === 'dot' && kind !== 'half') extras.push(dot(cx, cy));
+      else if (m === 'bulb' && pos !== 'mid') {
+        const rb = R * 0.42;
+        const by = spineEnd[1] + (far > cy ? -rb : rb);
+        lines[0] = poly([[spineX, lines[0].m[1]], [spineX, by + (far > cy ? -rb : rb)]]);
+        extras.push(ring(spineX, by, rb, start, 1));
       }
-      if (!st || usedLines.has(key)) continue;
-      usedLines.add(key);
-      g.push(st);
     }
-    // Ruled lines are drawn first, then rings, then dots: lines set out the figure.
-    void c0;
-    return [...g.filter((x) => x.segs.length === 1 && x.segs[0].k === 'L' && dist(x.m, x.segs[0].p) > 3), ...g.filter((x) => x.segs.some((q) => q.k === 'C')), ...g.filter((x) => x.segs.length === 1 && x.segs[0].k === 'L' && dist(x.m, x.segs[0].p) <= 3)];
+    // Ruled lines set out the figure, then the compass work, then dots.
+    const g = [...lines, arc, ...extras];
+    // Centre horizontally (a tangent spine shifts the figure sideways).
+    const b = glyphBox(g);
+    const dx = 50 - (b.x0 + b.x1) / 2;
+    return mapGlyph(g, ([x, y]) => [x + dx, y]);
   },
   affix(r, s) {
     const R = 6 + s.lean * 2;
@@ -797,7 +802,7 @@ const orbital: Family = {
       case 0:
         return [ring(50, 50, R, start, 1)];
       case 1:
-        return [poly([[50, 38], [50, 62]]), ring(50, 50, R, start, 1)];
+        return [poly([[50, 36], [50, 64]]), ring(50, 50, R, start, 1)];
       case 2:
         return [ring(50, 46, R + 3, 0, 1, 180)];
       default:
@@ -810,60 +815,58 @@ const FAMILIES: Record<ScriptFamily, Family> = {incised, seal, hanging, looped, 
 const FAMILY_NAMES = Object.keys(FAMILIES) as ScriptFamily[];
 
 // ---------------------------------------------------------------------------------------------
-// Quality control: point samples, a coarse distance field, dissimilarity and Latin look-alikes.
+// Quality control: point samples, a tolerance mask, dissimilarity and Latin look-alikes.
 
-const GRID = 50; // distance-field cells per side over the 0..100 box
+const GRID = 50; // mask cells per side over the 0..100 box (2 units each)
 const CELL = 100 / GRID;
-const TOL = 7; // ink within this many units counts as "the same ink"
-const SQ2 = Math.SQRT2;
+const TOL = 6; // ink within this many units of other ink counts as "the same ink"
 
-type Sampled = {pts: P[]; field: Float32Array};
+/**
+ * A glyph prepared for comparison: the grid cells of its (sparse) ink points, the same cells
+ * mirrored left-right, and a mask of every cell within TOL of its ink.
+ */
+type Sampled = {cells: Int32Array; mirror: Int32Array; mask: Uint8Array};
 
 const cellOf = (v: number) => Math.min(GRID - 1, Math.max(0, Math.floor(v / CELL)));
 
-/** Distance (in box units) from each grid cell to the nearest ink: a two-pass chamfer transform. */
-function distanceField(pts: P[]): Float32Array {
-  const G = GRID, f = new Float32Array(G * G).fill(1e6);
-  for (const [x, y] of pts) f[cellOf(y) * G + cellOf(x)] = 0;
-  for (let j = 0; j < G; j++)
-    for (let i = 0; i < G; i++) {
-      let v = f[j * G + i];
-      if (i > 0) v = Math.min(v, f[j * G + i - 1] + 1);
-      if (j > 0) {
-        v = Math.min(v, f[(j - 1) * G + i] + 1);
-        if (i > 0) v = Math.min(v, f[(j - 1) * G + i - 1] + SQ2);
-        if (i < G - 1) v = Math.min(v, f[(j - 1) * G + i + 1] + SQ2);
-      }
-      f[j * G + i] = v;
+/** Cell offsets of a disc of radius TOL (in cells), stamped around every ink point. */
+const DISC: number[] = (() => {
+  const r = TOL / CELL, c = Math.ceil(r), out: number[] = [];
+  for (let dj = -c; dj <= c; dj++) for (let di = -c; di <= c; di++) if (di * di + dj * dj <= r * r) out.push(di, dj);
+  return out;
+})();
+
+/** Thin dense samples (2.5 units apart) to every other point, then index and mask them. */
+function sampled(pts: P[]): Sampled {
+  const n = Math.ceil(pts.length / 2);
+  const cells = new Int32Array(n), mirror = new Int32Array(n), mask = new Uint8Array(GRID * GRID);
+  for (let k = 0; k < n; k++) {
+    const [x, y] = pts[k * 2];
+    const ci = cellOf(x), cj = cellOf(y);
+    cells[k] = cj * GRID + ci;
+    mirror[k] = cj * GRID + cellOf(100 - x);
+    for (let d = 0; d < DISC.length; d += 2) {
+      const i = ci + DISC[d], j = cj + DISC[d + 1];
+      if (i >= 0 && j >= 0 && i < GRID && j < GRID) mask[j * GRID + i] = 1;
     }
-  for (let j = G - 1; j >= 0; j--)
-    for (let i = G - 1; i >= 0; i--) {
-      let v = f[j * G + i];
-      if (i < G - 1) v = Math.min(v, f[j * G + i + 1] + 1);
-      if (j < G - 1) {
-        v = Math.min(v, f[(j + 1) * G + i] + 1);
-        if (i < G - 1) v = Math.min(v, f[(j + 1) * G + i + 1] + SQ2);
-        if (i > 0) v = Math.min(v, f[(j + 1) * G + i - 1] + SQ2);
-      }
-      f[j * G + i] = v;
-    }
-  for (let k = 0; k < f.length; k++) f[k] *= CELL;
-  return f;
+  }
+  return {cells, mirror, mask};
 }
 
-/** Fraction of A's ink with no B ink within TOL (B optionally mirrored left-right). */
-function unmatched(a: P[], b: Float32Array, mirrorB = false) {
+/** Fraction of the given ink cells that fall outside the other glyph's tolerance mask. */
+function unmatched(cells: Int32Array, mask: Uint8Array) {
   let n = 0;
-  for (const [x, y] of a) if (b[cellOf(y) * GRID + cellOf(mirrorB ? 100 - x : x)] > TOL) n++;
-  return n / a.length;
+  for (let k = 0; k < cells.length; k++) if (!mask[cells[k]]) n++;
+  return n / cells.length;
 }
 
-/** Dissimilarity in 0..1: the share of ink, in the less-covered glyph, the other glyph lacks. */
+/**
+ * Dissimilarity in 0..1: the share of ink, in the less-covered glyph, that the other glyph lacks.
+ * With `mirrored`, B is compared flipped left-right.
+ */
 function dissim(a: Sampled, b: Sampled, mirrored = false) {
-  return Math.max(unmatched(a.pts, b.field, mirrored), unmatched(b.pts, a.field, mirrored));
+  return Math.max(unmatched(mirrored ? a.mirror : a.cells, b.mask), unmatched(mirrored ? b.mirror : b.cells, a.mask));
 }
-
-const sampled = (pts: P[]): Sampled => ({pts, field: distanceField(pts)});
 
 /**
  * Normalise points into an 80-unit square around (50, 50) for shape-only comparison. Each axis is
@@ -943,17 +946,23 @@ const LATIN: P[][][] = [
   [[...arcPts(3, 7, 3, 3, -30, -330, 12)], [[6, 4], [6, 10]]], // a
   [[[0, 0], [3, 6]], [[6, 0], [1, 12]]], // y
   [[[0, 4], [0, 8], ...arcPts(3, 8, 3, 2, 180, 0, 8), [6, 4]], [[6, 4], [6, 10]]], // u
+  [[...arcPts(3, 3, 3, 3, 180, 450, 12), [3, 7.5]], [[3, 9.8], [3, 10]]], // ?
+  [[[3, 3.5], [3, 10]], [[3, 0], [3, 0.2]]], // i
+  [[[3, 0], [3, 7]], [[3, 9.8], [3, 10]]], // !
+  [[[4, 3.5], [4, 9], ...arcPts(2, 9, 2, 2, 0, 150, 6)], [[4, 0], [4, 0.2]]], // j
 ].map((strokes) => strokes.map((s) => s.map(([x, y]) => [x * 10, y * 10] as P)));
 
 let latinCache: Sampled[] | null = null;
 function latinTemplates(): Sampled[] {
-  latinCache ??= LATIN.map((strokes) => sampled(normalise(strokes.flatMap((s) => sampleStroke(poly(s))))));
+  latinCache ??= LATIN.map((strokes) => sampled(normalise(strokes.flatMap((s) => sampleStroke(poly(s), 1.25)))));
   return latinCache;
 }
 
 const LATIN_MIN = 0.26;
-function looksLatin(pts: P[]): boolean {
-  const s = sampled(normalise(pts));
+/** Does the glyph (with its script's slant undone: italics are still letters) look Latin? */
+function looksLatin(pts: P[], slant: number): boolean {
+  const t = Math.tan(slant * DEG);
+  const s = sampled(normalise(t ? pts.map(([x, y]) => [x - (50 - y) * t, y] as P) : pts));
   return latinTemplates().some((t) => dissim(s, t) < LATIN_MIN);
 }
 
@@ -961,6 +970,11 @@ function looksLatin(pts: P[]): boolean {
  * Sample a glyph and check it is well formed. Returns its points, or null for degenerate shapes.
  * Uses a 2-unit occupancy grid of per-stroke bits to test closeness between strokes quickly.
  */
+// Scratch grids for inspect's self-retrace test (a stamp avoids clearing them per stroke).
+const seenAt = new Uint32Array(GRID * GRID);
+const firstIdx = new Int32Array(GRID * GRID);
+let stamp = 0;
+
 function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
   const per = g.map((s) => sampleStroke(s));
   const pts = per.flat();
@@ -992,14 +1006,30 @@ function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
     if (isDot && close > 0) return 'blot'; // a dot touching a stroke reads as a blot
     // Connected families: every stroke but a dot touches another stroke.
     if (!loose && per.length > 1 && !isDot && close === 0) return 'disconnected';
-    // Nor retrace itself (a stroke doubling back along its own path).
+    // Nor retrace itself (a stroke doubling back along its own path): count points that land
+    // next to ink the same stroke laid down more than a few samples earlier.
     let self = 0;
-    for (let a = 0; a < s.length; a++)
-      for (let b = a + 5; b < s.length; b++)
-        if ((s[a][0] - s[b][0]) ** 2 + (s[a][1] - s[b][1]) ** 2 < 6.76) {
-          self++;
-          break;
+    stamp++;
+    for (let k = 0; k < s.length; k++) {
+      const ci = cellOf(s[k][0]), cj = cellOf(s[k][1]);
+      let hit = false;
+      for (let dj = -1; dj <= 1 && !hit; dj++)
+        for (let di = -1; di <= 1; di++) {
+          const a = ci + di, b = cj + dj;
+          if (a < 0 || b < 0 || a >= GRID || b >= GRID) continue;
+          const c = b * GRID + a;
+          if (seenAt[c] === stamp && k - firstIdx[c] > 5) {
+            hit = true;
+            break;
+          }
         }
+      if (hit) self++;
+      const c = cj * GRID + ci;
+      if (seenAt[c] !== stamp) {
+        seenAt[c] = stamp;
+        firstIdx[c] = k;
+      }
+    }
     if (self / s.length > 0.2) return 'self-retrace';
   }
   const b = bbox(pts);
@@ -1010,13 +1040,13 @@ function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
   for (const [x, y] of pts) (cx += x), (cy += y);
   cx /= pts.length;
   cy /= pts.length;
-  if (Math.abs(cx - 50) > 13 || Math.abs(cy - 50) > 15) return 'off-centre';
+  if (Math.abs(cx - 50) > 13 || Math.abs(cy - 50) > 18) return 'off-centre';
   // Consistent weight: total ink within a band.
   if (length < 120 || length > 320) return length < 120 ? 'light' : 'heavy';
   return pts;
 }
 
-const MIN_DISSIM = 0.3; // at least 30% of one glyph's ink has no counterpart in the other
+const MIN_DISSIM = 0.25; // at least 25% of one glyph's ink has no counterpart in the other
 const MIN_MIRROR = 0.18; // and no glyph is merely another one flipped
 const MIN_AFFIX = 0.3;
 
@@ -1053,22 +1083,26 @@ export function generateScript(seed: number, counts: {roots: number; affixes: nu
     const [lo, hi] = root ? [2, 4] : [1, 2];
     for (let i = 0; i < n; i++) {
       let best: {g: Glyph; s: Sampled; score: number} | null = null;
-      for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+      let spare: {g: Glyph; s: Sampled} | null = null;
+      // Keep drawing until a candidate is distinct enough; after ATTEMPTS, settle for the most
+      // distinct well-formed one (or, failing even that, any well-formed one).
+      for (let attempt = 0; attempt < ATTEMPTS || (!best && !spare && attempt < 50 * ATTEMPTS); attempt++) {
         const g = root ? fam.root(gr, style) : fam.affix(gr, style);
         if (g.length < lo || g.length > hi) continue;
         const pts = inspect(g, root, fam.loose);
         if (typeof pts === 'string') continue;
         const s = sampled(pts);
+        spare ??= {g, s};
         const score = closest(s, have, min);
         if (best && score <= best.score) continue;
-        if (root && looksLatin(pts)) continue;
+        if (looksLatin(pts, style.slant)) continue;
         best = {g, s, score};
         if (score >= min) break;
       }
-      // Fallback (rare): the most distinct well-formed candidate seen.
-      if (!best) throw new Error(`script: could not build a ${root ? 'root' : 'affix'} glyph for seed ${seed}`);
-      have.push(best.s);
-      out.push({strokes: best.g.map(toPath)});
+      const chosen = best ?? spare;
+      if (!chosen) throw new Error(`script: no well-formed ${root ? 'root' : 'affix'} glyph for seed ${seed}`);
+      have.push(chosen.s);
+      out.push({strokes: chosen.g.map(toPath)});
     }
     return out;
   };

@@ -49,7 +49,10 @@ export const startApp = (root: HTMLElement, engine: Engine) => {
       settings = {...settings, ...s};
       saveSettings(settings);
       applySettings();
-      if (unlocked) sound.setEnabled(settings.sound);
+      if (unlocked) {
+        sound.setEnabled(settings.sound);
+        sound.setAmbience(settings.sound && settings.ambience);
+      }
     },
     stats: () => stats,
     setStats: (s) => {
@@ -69,11 +72,16 @@ export const startApp = (root: HTMLElement, engine: Engine) => {
 
   // Audio only after a user gesture: the first tap or key unlocks it, with the player's setting.
   let unlocked = false;
+  // unlock() is cheap and idempotent, so every gesture calls it (iOS may suspend the context).
   const unlock = () => {
-    if (unlocked) return;
-    unlocked = true;
-    void Promise.resolve(sound.unlock()).catch(() => {});
-    sound.setEnabled(settings.sound);
+    void Promise.resolve(sound.unlock())
+      .then(() => {
+        if (unlocked) return;
+        unlocked = true;
+        sound.setEnabled(settings.sound);
+        sound.setAmbience(settings.sound && settings.ambience);
+      })
+      .catch(() => {});
   };
   document.addEventListener('pointerdown', unlock, {capture: true});
   document.addEventListener('keydown', unlock, {capture: true});

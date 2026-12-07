@@ -5,9 +5,9 @@
 import {load, save} from './storage';
 
 export type Tri<T extends string> = 'auto' | T;
-export type Settings = {v: 1; sound: boolean; motion: Tri<'reduce' | 'full'>; theme: Tri<'light' | 'dark'>};
+export type Settings = {v: 1; sound: boolean; ambience: boolean; motion: Tri<'reduce' | 'full'>; theme: Tri<'light' | 'dark'>};
 
-export const DEFAULT_SETTINGS: Settings = {v: 1, sound: true, motion: 'auto', theme: 'auto'};
+export const DEFAULT_SETTINGS: Settings = {v: 1, sound: true, ambience: false, motion: 'auto', theme: 'auto'};
 
 export const loadSettings = (): Settings => {
   const s = load<Partial<Settings>>('settings');
@@ -15,6 +15,7 @@ export const loadSettings = (): Settings => {
   return {
     v: 1,
     sound: typeof s?.sound === 'boolean' ? s.sound : DEFAULT_SETTINGS.sound,
+    ambience: s?.ambience === true,
     motion: ok(s?.motion, ['auto', 'reduce', 'full'] as const, 'auto'),
     theme: ok(s?.theme, ['auto', 'light', 'dark'] as const, 'auto'),
   };

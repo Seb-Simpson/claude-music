@@ -18,7 +18,7 @@ export const mountPractice = (ctx: Ctx): Screen => {
       'button.tier',
       {type: 'button', onclick: () => ctx.go({name: 'puzzle', mode: {kind: 'practice', tier: t, seed: (Math.random() * 2 ** 31) >>> 0}})},
       h('span.tier-n', {'aria-hidden': 'true'}, String(t)),
-      h('span.tier-text', {}, h('span.tier-name', {}, `Tier ${t}: ${TIER_INFO[t].name}`), h('span.tier-adds', {}, TIER_INFO[t].adds)),
+      h('span.tier-text', {}, h('span.tier-name', {}, h('span.sr-only', {}, `Tier ${t}: `), TIER_INFO[t].name), h('span.tier-adds', {}, TIER_INFO[t].adds)),
     );
     buttons.push(b);
     list.append(h('li', {}, b));
@@ -26,7 +26,7 @@ export const mountPractice = (ctx: Ctx): Screen => {
   const el = h(
     'section.screen.practice',
     {'aria-labelledby': 'practice-h'},
-    h('header.bar', {}, h('button.icon-btn', {type: 'button', 'aria-label': 'Back to title', onclick: () => ctx.go({name: 'title'})}, icon('back')), h('h1#practice-h', {}, 'Practice')),
+    h('header.bar', {}, h('button.icon-btn', {type: 'button', 'aria-label': 'Back to title', onclick: () => ctx.go({name: 'title'})}, icon('back')), h('h1', {id: 'practice-h'}, 'Practice')),
     h('p.lede', {}, 'A fresh language each time. Each tier adds one idea to the last.'),
     list,
   );

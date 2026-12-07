@@ -72,6 +72,8 @@ export type Language = {
   script: Record<GlyphId, GlyphShape>;
   /** Accent hue for this language's visual identity, 0..360. */
   hue: number;
+  /** How the script is written: pen width in glyph-box units (about 6-8) and slant in degrees. */
+  scriptStyle?: {strokeWidth: number; slant: number};
 };
 
 export type Word = {glyphs: GlyphId[]};

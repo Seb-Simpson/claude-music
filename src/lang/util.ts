@@ -16,7 +16,7 @@ export const ALL_KEYS: readonly MorphemeKey[] = [...ROOT_KEYS, ...AFFIX_KEYS];
  * Each generation stage draws from its own stream derived from the seed, so stages never disturb
  * each other: forcing a word order (a tier constraint) leaves a language's sounds and roots alone.
  */
-export const STAGE = {grammar: 1, phonology: 2, roots: 3, affixes: 4, names: 5, glyphIds: 6, hue: 7} as const;
+export const STAGE = {grammar: 1, phonology: 2, roots: 3, affixes: 4, names: 5, glyphIds: 6, hue: 7, glyphShapes: 8} as const;
 
 export const streamFor = (seed: number, stage: number): Rng => {
   let h = (seed ^ Math.imul(stage, 0x9e3779b1)) >>> 0;

@@ -27,15 +27,23 @@ export const openSettings = (ctx: Ctx) => {
       if (on) ctx.sound.place();
     },
   });
+  const roomBox = h('input', {
+    type: 'checkbox',
+    role: 'switch',
+    id: 'set-room',
+    checked: s.ambience,
+    onchange: (e: Event) => ctx.setSettings({ambience: (e.target as HTMLInputElement).checked}),
+  });
   let close = () => {};
   const body = h(
     'div.settings',
     {},
     h('div.sheet-head', {}, h('h2', {}, 'Settings'), h('button.icon-btn', {type: 'button', 'aria-label': 'Close settings', onclick: () => close()}, icon('close'))),
     h('div.setting', {}, h('label.setting-label', {for: 'set-sound'}, 'Sound'), h('span.switch', {}, soundBox, h('span.switch-track', {'aria-hidden': 'true'}))),
+    h('div.setting', {}, h('label.setting-label', {for: 'set-room'}, 'Room tone', h('span.setting-sub', {}, 'A quiet drone in the language\u2019s key')), h('span.switch', {}, roomBox, h('span.switch-track', {'aria-hidden': 'true'}))),
     segmented<Settings['motion']>('motion', 'Motion', s.motion, [['auto', 'Auto'], ['reduce', 'Reduced'], ['full', 'Full']], (v) => ctx.setSettings({motion: v})),
     segmented<Settings['theme']>('theme', 'Dark mode', s.theme, [['auto', 'Auto'], ['dark', 'On'], ['light', 'Off']], (v) => ctx.setSettings({theme: v})),
-    h('p.fine', {}, 'No sound on iPhone? Check the silent switch.'),
+    matchMedia('(pointer: coarse)').matches ? h('p.fine', {}, 'No sound? Check the silent switch.') : null,
   );
   close = openModal(body, {label: 'Settings', kind: 'sheet'});
 };

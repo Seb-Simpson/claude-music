@@ -8,10 +8,11 @@ import './ui/style.css';
 import type {Engine} from './core/engine';
 import {fixtureEngine} from './core/fixture';
 import {startApp} from './ui/app';
+import {answerWords} from './ui/state';
 
 const engine: Engine = fixtureEngine;
 
 const ctx = startApp(document.getElementById('app')!, engine);
 
 // Automation hook for end-to-end tests and debugging (read-only access to the engine and context).
-(window as unknown as {__glossa: unknown}).__glossa = {engine, ctx};
+(window as unknown as {__glossa: unknown}).__glossa = {engine, ctx, answerWords};

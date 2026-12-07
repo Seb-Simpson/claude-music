@@ -162,6 +162,9 @@ type Ctx = {
   morphs: MorphemeKey[];
   /** Whether objects carry a marker, read from glyph counts; null if no sentence has an object. */
   objMarked: boolean | null;
+  /** Per-sentence occurrence counts as a string key: equal keys mean "exactly the same places". */
+  gv: Map<GlyphId, string>;
+  mv: Map<MorphemeKey, string>;
 };
 
 const analyze = (p: Puzzle): Ctx => {
@@ -204,7 +207,9 @@ const analyze = (p: Puzzle): Ctx => {
   const seen = new Set(sents.flatMap((s) => s.words.flat()));
   const glyphs = [...p.glossary.filter((g) => seen.has(g)), ...[...seen].filter((g) => !p.glossary.includes(g))];
   const morphs = [...new Set(sents.flatMap((s) => [...s.mc.keys()]))];
-  return {p, sents, glyphs, morphs, objMarked};
+  const gv = new Map(glyphs.map((g) => [g, sents.map((s) => s.gc.get(g) ?? 0).join(',')]));
+  const mv = new Map(morphs.map((k) => [k, sents.map((s) => s.mc.get(k) ?? 0).join(',')]));
+  return {p, sents, glyphs, morphs, objMarked, gv, mv};
 };
 
 // ---------------------------------------------------------------------------------------------
@@ -275,7 +280,8 @@ const stateFacts = (st: State): Fact[] => [
 // Candidate steps
 // ---------------------------------------------------------------------------------------------
 
-type Cand = Step & {pref: number};
+/** A candidate step. Costly prose is built only for the step actually taken (`make`). */
+type Cand = Step & {pref: number; make?: () => string};
 const factKey = (f: Fact) =>
   f.kind === 'glyph' ? `g:${f.glyph}` : f.kind === 'order' ? 'order' : f.kind === 'adjAfter' ? 'adjAfter' : `pos:${f.affix}`;
 
@@ -288,7 +294,7 @@ const loneThing = (m: Meaning, k: MorphemeKey) => {
     return `the plural (more than one ${list(ns, 'and more than one')})`;
   }
   if (k === 'past') return 'the past tense';
-  if (k === 'obj') return `the marking of the object, ${m.obj ? M(`n:${m.obj.noun}`) : ''}`;
+  if (k === 'obj') return m.obj ? `the object marker (on ${M(`n:${m.obj.noun}`)})` : 'the object marker';
   return thing(k);
 };
 
@@ -350,6 +356,12 @@ function coverProof(ctx: Ctx, st: State, side: Side, x: string, t: string, allow
       rest = rest.filter((u) => !kills[bi].has(u));
     }
     if (rest.length) continue;
+    // Drop any sentence the others make redundant, keeping at least one that contains x.
+    const covers = (set: number[]) => items.every((u) => (allowTaken && isTaken(u)) || set.some((i) => kills[i].has(u)));
+    for (const i of [...chosen]) {
+      const without = chosen.filter((j) => j !== i);
+      if (without.some((j) => cntX(ctx.sents[j]) > 0) && covers(without)) chosen.splice(chosen.indexOf(i), 1);
+    }
     const taken = items.filter((u) => isTaken(u) && !chosen.some((i) => kills[i].has(u)));
     if (!best || chosen.length < best.chosen.length || (chosen.length === best.chosen.length && taken.length < best.taken.length)) best = {chosen, taken};
   }
@@ -371,6 +383,15 @@ function coverText(ctx: Ctx, st: State, side: Side, x: string, t: string, proof:
   const key = x + t;
   const parts: string[] = [];
 
+  // One sentence where x occurs more than once, and only t matches that count.
+  if (base.length === 1 && proof.chosen.length === 1 && cntX(sent(base[0])) > 1 && rivals.every((u) => cntI(sent(base[0]), u) !== cntX(sent(base[0])))) {
+    const i = base[0];
+    const n = times(cntX(sent(i)));
+    return side === 'g'
+      ? `${G(x)} appears ${n} in ${S(i)}, and the only thing its scene has ${n} is ${thing(t as MorphemeKey)}. So ${G(x)} means ${asMeaning(t as MorphemeKey)}.`
+      : `${S(i)} shows ${thing(x as MorphemeKey)} ${n}, and ${G(t)} is the only glyph that appears ${n} in it. So ${G(t)} means ${asMeaning(x as MorphemeKey)}.`;
+  }
+
   // Opening: where x is, and what those sentences have in common.
   if (side === 'g') {
     const where = base.length === 1 ? `${G(x)} appears in ${S(base[0])}` : `${G(x)} appears in ${listS(base)}`;
@@ -380,9 +401,12 @@ function coverText(ctx: Ctx, st: State, side: Side, x: string, t: string, proof:
   } else {
     const all = ctx.sents.filter((s) => cntX(s) > 0).length === base.length;
     const what = thing(x as MorphemeKey);
+    const tw = base.length === 1 && cntX(sent(base[0])) > 1 ? ` ${times(cntX(sent(base[0])))}` : '';
     const where = all
-      ? `Only ${listS(base)} ${base.length === 1 ? 'shows' : 'show'} ${what}`
-      : `${listS(base)} ${base.length === 2 ? 'both show' : 'all show'} ${what}`;
+      ? `Only ${listS(base)} ${base.length === 1 ? 'shows' : 'show'} ${what}${tw}`
+      : base.length === 1
+        ? `${S(base[0])} shows ${what}${tw}`
+        : `${listS(base)} ${base.length === 2 ? 'both show' : 'all show'} ${what}`;
     if (!rivals.length) parts.push(`${where}, and the only glyph ${base.length === 1 ? 'there' : 'they share'} is ${G(t)}.`);
     else if (base.length === 1) parts.push(`${where}; its glyphs are ${list(shared.map(G))}.`);
     else parts.push(`${where}; the glyphs they share are ${list(shared.map(G))}.`);
@@ -404,10 +428,13 @@ function coverText(ctx: Ctx, st: State, side: Side, x: string, t: string, proof:
       if (side === 'g') parts.push(`${S(i)} shows ${list(absent.map(name))} but has no ${G(x)}.`);
       else parts.push(`${list(absent.map(G))} also ${absent.length === 1 ? 'appears' : 'appear'} in ${S(i)}, which has ${noThing(x as MorphemeKey)}.`);
     }
-    for (const u of counted) {
-      const [a, b] = side === 'g' ? [cntX(s), cntI(s, u)] : [cntI(s, u), cntX(s)];
-      const [gl, mk] = side === 'g' ? [G(x), bare(u)] : [G(u), M(x as MorphemeKey)];
-      parts.push(`In ${S(i)}, ${gl} appears ${times(a)} but ${mk} is there ${times(b)}.`);
+    // Count mismatches, grouped by count: "[[m:a:big]] is there twice, but [[g:a]] and [[g:b]] only once".
+    const byCount = new Map<number, string[]>();
+    for (const u of counted) byCount.set(cntI(s, u), [...(byCount.get(cntI(s, u)) ?? []), u]);
+    for (const [c, us2] of byCount) {
+      const one = us2.length === 1;
+      if (side === 'g') parts.push(`In ${S(i)}, ${G(x)} appears ${times(cntX(s))}, but ${list(us2.map(bare))} ${one ? 'is' : 'are each'} there only ${times(c)}.`);
+      else parts.push(`In ${S(i)}, ${M(x as MorphemeKey)} is there ${times(cntX(s))}, but ${list(us2.map(G))} ${one ? 'appears' : 'each appear'} ${times(c)}.`);
     }
   }
   if (taken.length) {
@@ -460,10 +487,7 @@ function patternText(ctx: Ctx, st: State, k: MorphemeKey, g: GlyphId, takenMates
 /** cooccur / affix / exclude candidates from presence, absence and counts. */
 function patternSteps(ctx: Ctx, st: State): Cand[] {
   const out: Cand[] = [];
-  const vecG = (g: GlyphId) => ctx.sents.map((s) => s.gc.get(g) ?? 0).join(',');
-  const vecM = (k: MorphemeKey) => ctx.sents.map((s) => s.mc.get(k) ?? 0).join(',');
-  const mv = new Map(ctx.morphs.map((k) => [k, vecM(k)]));
-  const gv = new Map(ctx.glyphs.map((g) => [g, vecG(g)]));
+  const {gv, mv} = ctx;
   for (const g of ctx.glyphs) {
     if (st.g2m.has(g)) continue;
     const mates = ctx.morphs.filter((k) => mv.get(k) === gv.get(g));
@@ -477,7 +501,7 @@ function patternSteps(ctx: Ctx, st: State): Cand[] {
       const [x, t] = side === 'g' ? [g, k] : [k, g];
       const proof = coverProof(ctx, st, side, x, t, !pure);
       if (!proof) continue;
-      out.push({technique: proof.taken.length ? 'exclude' : tech === 'exclude' ? 'exclude' : tech, fact, evidence: proof.chosen, text: coverText(ctx, st, side, x, t, proof), pref: isAffix(k) ? 2 : side === 'm' ? 0 : 1});
+      out.push({technique: proof.taken.length ? 'exclude' : tech === 'exclude' ? 'exclude' : tech, fact, evidence: proof.chosen, text: '', make: () => coverText(ctx, st, side, x, t, proof), pref: isAffix(k) ? 2 : side === 'm' ? 0 : 1});
     }
     // The exact-pattern explanation, from the morpheme's side.
     const gMates = ctx.glyphs.filter((h) => h !== g && gv.get(h) === mv.get(k));
@@ -501,13 +525,18 @@ const dimKnown = (d: Dim, st: State) => (d === 'order' ? st.order !== null : d =
 /** Pairwise constituent relations shared by a set of orders: "the subject before the verb". */
 const relations = (orders: Order[], transitive: boolean): string[] => {
   const pairs: ['S' | 'V' | 'O', 'S' | 'V' | 'O'][] = transitive ? [['S', 'V'], ['S', 'O'], ['V', 'O']] : [['S', 'V']];
-  const out: string[] = [];
+  const rel: ['S' | 'V' | 'O', 'S' | 'V' | 'O'][] = [];
   for (const [a, b] of pairs) {
     const before = orders.map((o) => orderOf(o, transitive).indexOf(a) < orderOf(o, transitive).indexOf(b));
-    if (before.every(Boolean)) out.push(`the ${ROLE_NAME[a]} before the ${ROLE_NAME[b]}`);
-    else if (before.every((x) => !x)) out.push(`the ${ROLE_NAME[b]} before the ${ROLE_NAME[a]}`);
+    if (before.every(Boolean)) rel.push([a, b]);
+    else if (before.every((x) => !x)) rel.push([b, a]);
   }
-  return out;
+  // Two relations sharing an end read better as "first" or "last".
+  if (transitive && rel.length === 2) {
+    if (rel[0][0] === rel[1][0]) return [`the ${ROLE_NAME[rel[0][0]]} first`];
+    if (rel[0][1] === rel[1][1]) return [`the ${ROLE_NAME[rel[0][1]]} last`];
+  }
+  return rel.map(([a, b]) => `the ${ROLE_NAME[a]} before the ${ROLE_NAME[b]}`);
 };
 
 /** The word index holding a known glyph for morpheme k in a sentence, if it is in exactly one word. */
@@ -518,10 +547,57 @@ const wordOf = (s: Sent, st: State, k: MorphemeKey): number | null => {
   return ws.length === 1 ? ws[0] : null;
 };
 
+const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth'];
+const NUMBER = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+/** Where the known root words of a sentence stand: "the subject [[m:n:horse]] is the third of four words". */
+const locatedPhrase = (s: Sent, st: State): string => {
+  const m = s.meaning;
+  const items: {k: MorphemeKey; role: string}[] = [{k: `n:${m.subj.noun}`, role: 'the subject'}, {k: `v:${m.verb}`, role: 'the verb'}];
+  if (m.obj) items.push({k: `n:${m.obj.noun}`, role: 'the object'});
+  if (m.subj.adj && m.subj.adj !== m.obj?.adj) items.push({k: `a:${m.subj.adj}`, role: "the subject's adjective"});
+  if (m.obj?.adj && m.obj.adj !== m.subj.adj) items.push({k: `a:${m.obj.adj}`, role: "the object's adjective"});
+  const found = items
+    .map((x) => ({...x, w: s.mc.get(x.k) === 1 ? wordOf(s, st, x.k) : null}))
+    .filter((x): x is {k: MorphemeKey; role: string; w: number} => x.w !== null)
+    .sort((a, b) => a.w - b.w);
+  if (!found.length) return '';
+  const n = s.words.length;
+  const parts = found.map((x, i) => (i === 0 ? `${x.role} ${M(x.k)} is the ${ORDINAL[x.w]} of ${NUMBER[n]} words` : `${x.role} ${M(x.k)} the ${ORDINAL[x.w]}`));
+  return list(parts);
+};
+
+/**
+ * What a sentence's word lengths give away: "its two-glyph word can only be the subject,
+ * [[m:n:cat]] with its plural marker". Only words whose part is the same in every reading.
+ */
+const shapeHint = (s: Sent, survivors: Hyp[]): string => {
+  const hints: string[] = [];
+  const lens = s.words.map((w) => w.length);
+  s.words.forEach((w, i) => {
+    if (w.length < 2) return;
+    const roots = new Set(survivors.map((h) => h.slots[i].find((x) => x.role === 'S' || x.role === 'V' || x.role === 'O')?.role ?? '-'));
+    if (roots.size !== 1) return;
+    const role = [...roots][0] as 'S' | 'V' | 'O' | '-';
+    if (role === '-') return;
+    const root = survivors[0].slots[i].find((x) => x.role === role)!.k;
+    const marks = survivors[0].slots[i].filter((x) => x.role !== role).map((x) => (x.k === 'plural' ? 'plural' : x.k === 'past' ? 'past' : 'object'));
+    const which = lens.filter((n) => n === w.length).length === 1 ? `its ${NUMBER[w.length]}-glyph word` : `its ${ORDINAL[i]} word`;
+    hints.push(`${which} can only be the ${ROLE_NAME[role]}, ${M(root)} with its ${list(marks)} marker${marks.length > 1 ? 's' : ''}`);
+  });
+  return list(hints);
+};
+
 /** Describe what one sentence says about a grammar dimension. */
 function grammarEvidence(s: Sent, st: State, d: Dim, survivors: Hyp[], usedGlyphs: boolean): string {
   const m = s.meaning;
-  const fallback = (what: string) => `In ${S(s.i)}, the word lengths${usedGlyphs ? ' and the glyphs we know' : ''} only fit ${what}.`;
+  const fallback = (what: string) => {
+    const known = usedGlyphs ? locatedPhrase(s, st) : '';
+    const shape = shapeHint(s, survivors);
+    const facts = [known, shape].filter(Boolean);
+    if (facts.length) return `In ${S(s.i)}, ${list(facts)}; that only fits ${what}.`;
+    return `In ${S(s.i)}, the word lengths${usedGlyphs ? ' and the glyphs we know' : ''} only fit ${what}.`;
+  };
   if (d === 'order') {
     const allowed = [...new Set(survivors.map((h) => h.g.order))];
     const transitive = !!m.obj;
@@ -545,7 +621,8 @@ function grammarEvidence(s: Sent, st: State, d: Dim, survivors: Hyp[], usedGlyph
     const seen = located.length === 2 ? `In ${S(s.i)}, ${names[0]} comes before ${names[1]}` : `In ${S(s.i)}, ${list(names)} come in that order`;
     if (located.length >= 2 && sameSet) return `${seen}.`;
     const rel = relations(allowed, transitive);
-    const fit = allowed.length === 1 && transitive ? 'one order' : list(rel);
+    const dash = (o: Order) => [...orderOf(o, transitive)].map((r) => ROLE_NAME[r as 'S' | 'V' | 'O']).join('–');
+    const fit = allowed.length === 1 && transitive ? 'one order' : rel.length ? list(rel) : list([...new Set(allowed.map(dash))], 'or');
     if (located.length >= 2) return `${seen}, and its word lengths only fit ${fit}.`;
     return fallback(fit);
   }
@@ -581,30 +658,16 @@ function grammarEvidence(s: Sent, st: State, d: Dim, survivors: Hyp[], usedGlyph
  * [[m:n:bird]], [[m:v:see]]". A word whose content is fixed but whose inner order is not yet known
  * is shown as "[[m:plural]] and [[m:n:dog]] (in some order)"; an undetermined word as "?".
  */
-const readingOf = (hs: Hyp[]): string => {
+const readingOf = (hs: Hyp[]): string | null => {
   const h0 = hs[0].slots;
   const key = (ws: Slot[]) => ws.map((x) => x.k).sort().join(' ');
-  const exact = (a: number) => hs.every((h) => h.slots[a].every((x, b) => x.k === h0[a][b].k));
   const parts: string[] = [];
   for (let a = 0; a < h0.length; a++) {
-    if (exact(a)) {
-      parts.push(h0[a].map((x) => M(x.k)).join('-'));
-      continue;
-    }
-    if (hs.every((h) => key(h.slots[a]) === key(h0[a]))) {
-      parts.push(`${list(h0[a].map((x) => M(x.k)))} (in some order)`);
-      continue;
-    }
-    // A run of words whose combined content is fixed, e.g. a noun and its adjective.
-    let b = a + 1;
-    const runKey = (h: Hyp, end: number) => h.slots.slice(a, end).flat().map((x) => x.k).sort().join(' ');
-    while (b < h0.length && !hs.every((h) => runKey(h, b) === runKey(hs[0], b))) b++;
-    if (b < h0.length || hs.every((h) => runKey(h, b) === runKey(hs[0], b))) {
-      parts.push(`${list(h0.slice(a, b).flat().map((x) => M(x.k)))} (in some order)`);
-      a = b - 1;
-    } else parts.push('?');
+    if (hs.every((h) => h.slots[a].every((x, b) => x.k === h0[a][b].k))) parts.push(h0[a].map((x) => M(x.k)).join('-'));
+    else if (hs.every((h) => key(h.slots[a]) === key(h0[a]))) parts.push(`${list(h0[a].map((x) => M(x.k)))} (in some order)`);
+    else return null;
   }
-  return `must read ${parts.join(', ')}`;
+  return parts.join(', ');
 };
 
 /**
@@ -613,6 +676,7 @@ const readingOf = (hs: Hyp[]): string => {
  * word order worked out from other sentences.
  */
 function placements(ctx: Ctx, st: State, reads: Reading[], out: Cand[], lead?: {text: string; evidence: number[]; relation: string}) {
+  const grammarKnown = stateFacts(st).filter((f) => f.kind !== 'glyph');
   ctx.sents.forEach((s, si) => {
     const {byGrammar, survivors} = reads[si];
     if (!survivors.length) return;
@@ -624,18 +688,22 @@ function placements(ctx: Ctx, st: State, reads: Reading[], out: Cand[], lead?: {
         const slot = survivors[0].slots[w][j];
         if (!survivors.every((h) => h.slots[w][j].k === slot.k)) continue;
         if (out.some((c) => c.fact.kind === 'glyph' && c.fact.glyph === g && c.evidence.includes(s.i))) continue;
-        const relevantKnown = stateFacts(st).filter(
-          (f) => f.kind !== 'glyph' && (f.kind === 'order' || (f.kind === 'adjAfter' ? s.rel.adjAfter : s.rel[f.affix])),
-        );
+        const relevantKnown = grammarKnown.filter((f) => f.kind === 'order' || (f.kind === 'adjAfter' ? s.rel.adjAfter : f.kind === 'affixPos' && s.rel[f.affix]));
         const lengths = list(s.words.map((ww) => String(ww.length)));
-        const known = [...relevantKnown.map(grammarPhrase), ...(lead ? [lead.relation] : [])];
-        const why = known.length
-          ? `${lead ? 'With' : 'Since'} ${list(known)}${usedGlyphs ? ', and given the glyphs already known there' : ''}`
-          : `Going by its word lengths (${lengths} glyphs)${usedGlyphs ? ' and the glyphs already known in it' : ''}`;
-        const body = `${why}, ${S(s.i)} ${readingOf(survivors)}. ${pick(
-          [`That puts ${G(g)} on ${asMeaning(slot.k)}.`, `So ${G(g)}, as ${SLOT_NAME[slot.role]}, means ${M(slot.k)}.`, `${G(g)} stands for ${SLOT_NAME[slot.role]}: ${M(slot.k)}.`],
-          g + slot.k,
-        )}`;
+        const known = relevantKnown.map(grammarPhrase);
+        const glyphsToo = usedGlyphs ? ', and given the glyphs already known there' : '';
+        const why = lead
+          ? `With that${known.length ? `, and since ${list(known)}` : ''}${glyphsToo}`
+          : known.length
+            ? `${pick(['Since', 'Because', 'Knowing that'], g + s.i)} ${list(known)}${glyphsToo}`
+            : `Going by its word lengths (${lengths} glyphs)${usedGlyphs ? ' and the glyphs already known in it' : ''}`;
+        const reading = readingOf(survivors);
+        const body = reading
+          ? `${why}, ${S(s.i)} must read ${reading}. ${pick(
+              [`That puts ${G(g)} on ${asMeaning(slot.k)}.`, `So ${G(g)}, as ${SLOT_NAME[slot.role]}, means ${M(slot.k)}.`, `${G(g)} stands for ${SLOT_NAME[slot.role]}: ${M(slot.k)}.`],
+              g + slot.k,
+            )}`
+          : `${why}, ${S(s.i)} can only be read with ${G(g)} as ${SLOT_NAME[slot.role]}. So ${G(g)} means ${M(slot.k)}.`;
         // Named for the grammar that does the work: the order, adjective side or affix side known
         // for this sentence; from word lengths alone it is the shape of affixed words.
         const technique: Technique =
@@ -676,11 +744,9 @@ const orderNarrowing = (ctx: Ctx, reads: Reading[], target: Order[]) => {
  */
 function positionSteps(ctx: Ctx, st: State, reads: Reading[]): Cand[] {
   const out: Cand[] = [];
-  const vec = (f: (s: Sent) => number) => ctx.sents.map(f).join(',');
   for (const g of ctx.glyphs) {
     if (st.g2m.has(g)) continue;
-    const gv = vec((s) => s.gc.get(g) ?? 0);
-    const mates = ctx.morphs.filter((k) => vec((s) => s.mc.get(k) ?? 0) === gv);
+    const mates = ctx.morphs.filter((k) => ctx.mv.get(k) === ctx.gv.get(g));
     const free = mates.filter((k) => !st.m2g.has(k));
     if (free.length < 2) continue;
     let best: {s: Sent; dom: MorphemeKey[]; roles: Set<Role>} | null = null;
@@ -707,7 +773,7 @@ function positionSteps(ctx: Ctx, st: State, reads: Reading[]): Cand[] {
           : 'its place';
     const takenNote = taken.length ? ` (${list(taken.map((x) => `${M(x)} is already ${G(st.m2g.get(x)!)}`))})` : '';
     const text =
-      `${G(g)} appears in exactly the same sentences as ${list(free.map(M), 'and')}${takenNote}, so it is one of ${free.length === 2 ? 'the two' : 'those'}. ` +
+      `${G(g)} appears in exactly the same sentences as ${list(free.map(M), 'and')} (${listS(support)})${takenNote}, so it is one of ${free.length === 2 ? 'the two' : 'those'}. ` +
       `But in ${S(best.s.i)} it stands in ${place}, which can only hold ${list(best.dom.map(M), 'or')}. So ${G(g)} means ${asMeaning(k)}.`;
     const evidence = [...new Set([...support, best.s.i])].sort((a, b) => a - b);
     out.push({technique: 'exclude', fact: glyphFact(g, k), evidence, text, pref: 2});
@@ -735,7 +801,7 @@ function readingSteps(ctx: Ctx, st: State): Cand[] {
         const rel = relations(allowed, true);
         const relation = list(rel);
         const lines = chosen.map((x) => grammarEvidence(x.s, st, 'order', x.r.survivors, x.r.survivors.length < x.r.byGrammar.length));
-        const lead = {text: `${lines.join(' ')} So the order puts ${relation}.`, evidence: chosen.map((x) => x.s.i), relation: relation};
+        const lead = {text: `${lines.join(' ')} So the language puts ${relation}.`, evidence: chosen.map((x) => x.s.i), relation: relation};
         const again: Cand[] = [];
         placements(ctx, st, narrowed, again, lead);
         out.push(...again.filter((c) => fresh.some((f) => factKey(f.fact) === factKey(c.fact))));
@@ -849,8 +915,7 @@ const better = (a: Cand, b: Cand) =>
   TECHNIQUE_RANK[a.technique] - TECHNIQUE_RANK[b.technique] ||
   a.evidence.length - b.evidence.length ||
   (a.fact.kind === 'glyph' ? 0 : 1) - (b.fact.kind === 'glyph' ? 0 : 1) ||
-  a.pref - b.pref ||
-  a.text.length - b.text.length;
+  a.pref - b.pref;
 
 type Known = Fact[] | Partial<Record<GlyphId, MorphemeKey>>;
 const toFacts = (k: Known | undefined): Fact[] =>
@@ -873,8 +938,7 @@ export function solveSteps(p: Puzzle, known?: Known): {steps: Step[]; complete: 
     if (!cands.length) break;
     let best = cands[0];
     for (const c of cands) if (better(c, best) < 0 || (better(c, best) === 0 && factKey(c.fact) < factKey(best.fact))) best = c;
-    const {pref: _pref, ...step} = best;
-    void _pref;
+    const step: Step = {technique: best.technique, fact: best.fact, evidence: best.evidence, text: best.make ? best.make() : best.text};
     steps.push(step);
     learn(st, step.fact);
   }
@@ -930,15 +994,19 @@ export function explainWrongGuess(p: Puzzle, glyph: GlyphId, morpheme: MorphemeK
   }
   const off = has.find((s) => s.gc.get(glyph) !== s.mc.get(morpheme));
   if (off) return `In ${S(off.i)}, ${G(glyph)} appears ${times(off.gc.get(glyph)!)}, but ${M(morpheme)} is there ${times(off.mc.get(morpheme)!)}.`;
-  // Same pattern everywhere: the difference is in where it stands. Use the reasoning itself.
+  // Same pattern everywhere: only position tells them apart. Explain the grammar that decides it,
+  // without giving away what the glyph does mean.
+  const lead = `${G(glyph)} appears in exactly the sentences that show ${thing(morpheme)}, the same number of times, so only where it stands can tell.`;
   const {steps} = solveSteps(p);
   const owner = p.lang.glyphOf[morpheme];
   const ix = steps.findIndex((s) => s.fact.kind === 'glyph' && (s.fact.glyph === glyph || s.fact.glyph === owner));
-  if (ix >= 0) {
-    const s = steps[ix];
-    const grammar = steps.slice(0, ix).filter((x) => x.fact.kind !== 'glyph' && (s.technique === 'order' || s.technique === 'adjpos' || s.technique === 'affixpos'));
-    const lead = `${G(glyph)} turns up in exactly the same places as ${M(morpheme)}, so the difference lies in where it stands.`;
-    return [lead, ...grammar.map((x) => x.text), s.text].join(' ');
+  const step = steps[ix];
+  if (step && (step.technique === 'order' || step.technique === 'adjpos' || step.technique === 'affixpos')) {
+    const grammar = steps.slice(0, ix).filter((x) => x.fact.kind !== 'glyph');
+    const where = step.evidence[step.evidence.length - 1];
+    const read = grammar.length ? `${grammar.map((x) => x.text).join(' ')} Read ${S(where)} that way` : `Read ${S(where)} closely`;
+    return `${lead} ${read}: ${G(glyph)} is not in the place where ${M(morpheme)} goes.`;
   }
-  return `${G(glyph)} turns up in exactly the same places as ${M(morpheme)}, so only its position can tell them apart, and the sentences don't settle that yet. It means something else.`;
+  const where = ctx.sents.find((s) => s.gc.has(glyph));
+  return `${lead} Work out the word order${where ? `, then look at ${S(where.i)}` : ''}: ${G(glyph)} is not in the place where ${M(morpheme)} goes.`;
 }

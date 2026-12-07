@@ -76,7 +76,7 @@ export const mountTitle = (ctx: Ctx): Screen => {
     {},
     h('p.date', {}, longDate(today)),
     script,
-    h('h1#title-lang.lang-name', {}, p?.lang.name ?? 'Glossa'),
+    h('h1.lang-name', {id: 'title-lang'}, p?.lang.name ?? 'Glossa'),
     p ? h('p.endonym', {}, h('span.sr-only', {}, 'In its own words: '), h('em', {}, p.lang.endonym)) : null,
     h('p.pitch', {}, 'A language that did not exist yesterday. Read its sentences, work out its glyphs, then write something new in it.'),
     p ? h('p.level', {}, `Tier ${p.tier} of 5, ${p.difficulty.label.toLowerCase()}`) : h('p.level', {}, 'Today’s language could not be made. Try practice.'),

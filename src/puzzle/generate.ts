@@ -48,6 +48,7 @@ export type Tier = 1 | 2 | 3 | 4 | 5;
 export type MakePuzzleOpts = {id: string; seed: number; tier: Tier; makeLanguage: LanguageFactory; order?: Order};
 
 const MAX_ATTEMPTS = 40;
+const REPAIR_SHORTLIST = 6;
 /** Canonical morpheme order for the candidate chips (fixed, so it leaks nothing). */
 const CANON: MorphemeKey[] = [...NOUNS.map((n) => `n:${n}` as const), ...VERBS.map((v) => `v:${v}` as const), ...ADJECTIVES.map((a) => `a:${a}` as const), 'plural', 'past', 'obj'];
 
@@ -81,7 +82,10 @@ export function makePuzzle(opts: MakePuzzleOpts): Puzzle {
 export function puzzleFromScenes(id: string, seed: number, tier: Tier, lang: Language, scenes: Meaning[], tasks: Task[]): Puzzle | null {
   const corpus = scenes.map((meaning) => ({meaning, words: realize(lang, meaning)}));
   const p = assemble(id, seed, tier, lang, corpus, tasks);
-  return judge(p) ? finish(p) : null;
+  const steps = judged(p);
+  if (!steps) return null;
+  p.difficulty = grade(steps, p.corpus.length);
+  return p;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -126,8 +130,14 @@ function attemptPuzzle({id, seed, tier}: MakePuzzleOpts, lang: Language, rng: Rn
   const tasksNow = (c: Sentence[]) => assemble(id, seed, tier, lang, c, [writeTask]);
   while (!judge(tasksNow(corpus))) {
     if (corpus.length >= cap) return 'cap reached';
-    const ranked = pool.filter((s) => !corpus.includes(s)).map((s) => ({s, left: realLeft(tasksNow([...corpus, s])) + rng.next() * 0.5}));
-    if (!ranked.length) return 'pool exhausted';
+    // The real reasoner is costly, so only the proxy's best few candidates are tried with it.
+    const shortlist = pool
+      .filter((s) => !corpus.includes(s))
+      .map((s) => ({s, proxy: proxyLeft([...corpus, s]) + variety(corpus, s) + rng.next() * 0.5}))
+      .sort((a, b) => a.proxy - b.proxy)
+      .slice(0, REPAIR_SHORTLIST);
+    if (!shortlist.length) return 'pool exhausted';
+    const ranked = shortlist.map(({s}) => ({s, left: realLeft(tasksNow([...corpus, s])) + rng.next() * 0.5}));
     ranked.sort((a, b) => a.left - b.left);
     corpus.push(ranked[0].s);
   }
@@ -158,15 +168,18 @@ function attemptPuzzle({id, seed, tier}: MakePuzzleOpts, lang: Language, rng: Rn
 
   // --- Optional read task (tiers 2+), offered as a warm-up before the write task.
   let p = tasksNow(corpus);
-  if (!judge(p)) return 'final judge';
+  let steps = judged(p);
+  if (!steps) return 'final judge';
   if (tier >= 2 && rng.chance(0.3)) {
     const read = makeReadTask(rng, tier, corpus, task, lang);
     if (read) {
       const withRead = assemble(id, seed, tier, lang, corpus, [read, writeTask]);
-      if (judge(withRead)) p = withRead;
+      const readSteps = judged(withRead);
+      if (readSteps) (p = withRead), (steps = readSteps);
     }
   }
-  return finish(p);
+  p.difficulty = grade(steps, p.corpus.length);
+  return p;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -401,7 +414,14 @@ function assemble(id: string, seed: number, tier: Tier, lang: Language, corpus: 
 }
 
 /** Sound (exactly one answer) and fair (the human-style reasoner gets there without guessing). */
-export const judge = (p: Puzzle) => verifyPuzzle(p).ok && solveSteps(p).complete;
+export const judge = (p: Puzzle) => judged(p) !== null;
+
+/** As `judge`, returning the reasoning trace of a puzzle that passes (null if it doesn't). */
+function judged(p: Puzzle): Step[] | null {
+  if (!verifyPuzzle(p).ok) return null;
+  const r = solveSteps(p);
+  return r.complete ? r.steps : null;
+}
 
 /** How far from done a corpus is, by the real judges: readings left plus facts unproven. */
 function realLeft(p: Puzzle): number {
@@ -410,10 +430,6 @@ function realLeft(p: Puzzle): number {
   return Math.max(0, hs - 1) * 0.5 + (r.complete ? 0 : p.glossary.length + 3 - r.facts.length);
 }
 
-function finish(p: Puzzle): Puzzle {
-  p.difficulty = grade(solveSteps(p).steps, p.corpus.length);
-  return p;
-}
 
 /**
  * Difficulty from the reasoning trace. Each step costs its technique's rank (lone 1 … exclude 4);
@@ -433,9 +449,9 @@ export function grade(steps: Step[], corpusSize: number): Puzzle['difficulty'] {
 }
 
 export const LABEL_THRESHOLDS: [number, DifficultyLabel][] = [
-  [30, 'Gentle'],
-  [50, 'Steady'],
-  [72, 'Tricky'],
+  [31, 'Gentle'],
+  [47, 'Steady'],
+  [70, 'Tricky'],
   [Infinity, 'Fiendish'],
 ];
 const labelFor = (score: number): DifficultyLabel => LABEL_THRESHOLDS.find(([t]) => score < t)![1];

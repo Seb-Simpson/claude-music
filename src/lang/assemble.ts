@@ -31,7 +31,11 @@ export function buildLanguage(seed: number, constraints: GrammarConstraints | un
 
   // Glyph ids are shuffled independently of morpheme order, so "g0" says nothing about meaning.
   const ids = streamFor(seed, STAGE.glyphIds).shuffle(ALL_KEYS.map((_, i) => `g${i}`));
-  const shapes = script(seed, {roots: ROOT_KEYS.length, affixes: AFFIX_KEYS.length});
+  const drawn = script(seed, {roots: ROOT_KEYS.length, affixes: AFFIX_KEYS.length});
+  // The script builds glyphs one after another (later ones must differ from more predecessors),
+  // so shuffle which morpheme gets which shape: no part of speech gets systematically later glyphs.
+  const shapeRng = streamFor(seed, STAGE.glyphShapes);
+  const shapes = {roots: shapeRng.shuffle([...drawn.roots]), affixes: shapeRng.shuffle([...drawn.affixes])};
   const glyphOf = {} as Record<MorphemeKey, string>;
   const morphemeOf: Record<string, MorphemeKey> = {};
   const glyphs: Record<string, GlyphShape> = {};
