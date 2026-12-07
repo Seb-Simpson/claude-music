@@ -39,7 +39,7 @@ import {
   VERBS,
 } from '../core/types';
 import {quickNeeded, quickReason, quickRemaining, sceneMorphemes} from './quick';
-import {solveSteps} from './reasoner';
+import {solveSteps} from './deduce';
 import {canDo, isIntransitive, objectsFor, sensible} from './semantics';
 import {consistentHypotheses, verifyPuzzle} from './verify';
 

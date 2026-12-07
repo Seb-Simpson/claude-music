@@ -179,7 +179,7 @@ class PuzzleView {
   /** A glyph cell with interlinear lines (pronunciation, gloss), registered for updates. */
   glyphCell(g: GlyphId, tag: 'button' | 'span', cls: string, attrs: Record<string, string | number> = {}) {
     const el = h(tag === 'button' ? 'button' : 'span', {class: `gx ${cls}`, 'data-g': g, ...(tag === 'button' ? {type: 'button'} : {role: 'img'}), ...attrs});
-    el.append(fromHTML(glyphSvg(this.p.lang.script[g])), h('span.ro', {'aria-hidden': 'true'}), h('span.ig', {'aria-hidden': 'true'}));
+    el.append(fromHTML(glyphSvg(this.p.lang.script[g], 'gl', this.p.lang.scriptStyle)), h('span.ro', {'aria-hidden': 'true'}), h('span.ig', {'aria-hidden': 'true'}));
     this.register(g, el);
     this.paintGlyph(g, el);
     return el;

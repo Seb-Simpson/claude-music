@@ -4,6 +4,7 @@
  * corpus?"), so it avoids allocation-heavy work. It is a proxy only: every puzzle is finally
  * judged by the real reasoner (deduce.ts) and the exact proof (verify.ts).
  *
+ * It records facts only (no prose); the player-facing reasoning comes from deduce.ts.
  * Techniques, applied one step at a time, easiest first:
  *  - lone:     a sentence with one unexplained glyph and one unexplained morpheme pairs them.
  *  - cooccur / affix: a glyph's set of sentences equals exactly one unexplained morpheme's set of
@@ -13,12 +14,12 @@
  * Every step is sound given the game's rules (one glyph per morpheme, realize.ts grammar).
  */
 import {morphemesOf, orderOf} from '../core/realize';
-import type {Affix, AffixPos, Fact, GlyphId, Meaning, MorphemeKey, NP, Order, Sentence, Step, Task, Technique} from '../core/types';
+import type {Affix, AffixPos, Fact, GlyphId, Meaning, MorphemeKey, NP, Order, Sentence, Task} from '../core/types';
 
 export type Known = Partial<Record<GlyphId, MorphemeKey>>;
 
 export type QuickResult = {
-  steps: Step[];
+  steps: number;
   glyph: Map<GlyphId, MorphemeKey>;
   order?: Order;
   adjAfter?: boolean;
@@ -26,13 +27,6 @@ export type QuickResult = {
 };
 
 const isAffix = (k: MorphemeKey): k is Affix => !k.includes(':');
-const tok = {g: (g: GlyphId) => `[[g:${g}]]`, s: (i: number) => `[[s:${i}]]`, m: (k: MorphemeKey) => `[[m:${k}]]`};
-const listS = (ix: number[]) => (ix.length === 1 ? tok.s(ix[0]) : ix.slice(0, -1).map(tok.s).join(', ') + ' and ' + tok.s(ix[ix.length - 1]));
-const bits = (mask: number) => {
-  const out: number[] = [];
-  for (let i = 0; mask; i++, mask >>>= 1) if (mask & 1) out.push(i);
-  return out;
-};
 
 /** The morphemes a scene shows, as the player sees them ('obj' only if the candidates include it). */
 export const sceneMorphemes = (m: Meaning, objMarked: boolean): MorphemeKey[] => morphemesOf(m).filter((k) => k !== 'obj' || objMarked);
@@ -54,9 +48,9 @@ export function quickReason(corpus: Sentence[], candidates: readonly MorphemeKey
   const glyph = new Map<GlyphId, MorphemeKey>();
   const used = new Set<MorphemeKey>();
   for (const [g, k] of Object.entries(known)) if (k && P.has(g)) (glyph.set(g, k), used.add(k));
-  const res: QuickResult = {steps: [], glyph, affixPos: {}};
-  const step = (technique: Technique, fact: Fact, evidence: number[], text: string) => {
-    res.steps.push({technique, fact, evidence, text});
+  const res: QuickResult = {steps: 0, glyph, affixPos: {}};
+  const step = (fact: Fact) => {
+    res.steps++;
     if (fact.kind === 'glyph') (glyph.set(fact.glyph, fact.morpheme), used.add(fact.morpheme));
     else if (fact.kind === 'order') res.order = fact.order;
     else if (fact.kind === 'adjAfter') res.adjAfter = fact.value;
@@ -75,7 +69,7 @@ export function quickReason(corpus: Sentence[], candidates: readonly MorphemeKey
       if (gs.length !== 1) continue;
       const ks = scene[i].filter((k) => !used.has(k));
       if (ks.length !== 1) continue;
-      step('lone', {kind: 'glyph', glyph: gs[0], morpheme: ks[0]}, [i], `In ${tok.s(i)} every glyph but ${tok.g(gs[0])} is accounted for, and the only part of the scene left unexplained is ${tok.m(ks[0])}.`);
+      step({kind: 'glyph', glyph: gs[0], morpheme: ks[0]});
       return true;
     }
     return false;
@@ -90,17 +84,14 @@ export function quickReason(corpus: Sentence[], candidates: readonly MorphemeKey
       const gs = freeG.filter((g) => P.get(g) === q);
       if (gs.length !== 1) continue;
       // The morpheme must be written somewhere in these sentences, and only one free glyph fits.
-      const ev = bits(q);
-      const what = affixes ? describeAffix(k as Affix) : `${tok.m(k)} in the scene`;
-      step(affixes ? 'affix' : 'cooccur', {kind: 'glyph', glyph: gs[0], morpheme: k}, ev, `${tok.g(gs[0])} appears in exactly ${listS(ev)}: the only ${ev.length === 1 ? 'sentence' : 'sentences'} with ${what}, and no other unexplained glyph does.`);
+      step({kind: 'glyph', glyph: gs[0], morpheme: k});
       return true;
     }
     for (const g of freeG) {
       const p = P.get(g)!;
       const ks = [...Q.keys()].filter((k) => !used.has(k) && Q.get(k) === p);
       if (ks.length !== 1 || isAffix(ks[0]) !== affixes) continue;
-      const ev = bits(p);
-      step(affixes ? 'affix' : 'cooccur', {kind: 'glyph', glyph: g, morpheme: ks[0]}, ev, `${tok.g(g)} appears in exactly ${listS(ev)}, and ${tok.m(ks[0])} is the only unexplained thing that is in all of those scenes and no others.`);
+      step({kind: 'glyph', glyph: g, morpheme: ks[0]});
       return true;
     }
     return false;
@@ -116,7 +107,7 @@ export function quickReason(corpus: Sentence[], candidates: readonly MorphemeKey
         if (!gs || !gv || !go) continue;
         const pos = {S: wordOf(i, gs), V: wordOf(i, gv), O: wordOf(i, go)};
         const order = (['S', 'V', 'O'] as const).slice().sort((a, b) => pos[a] - pos[b]).join('') as Order;
-        step('order', {kind: 'order', order}, [i], `In ${tok.s(i)} we know ${tok.g(gs)} is ${tok.m(`n:${m.subj.noun}`)} (the doer), ${tok.g(gv)} is ${tok.m(`v:${m.verb}`)} and ${tok.g(go)} is ${tok.m(`n:${m.obj.noun}`)}, so sentences run ${orderWords(order)}.`);
+        step({kind: 'order', order});
         return true;
       }
     }
@@ -128,7 +119,7 @@ export function quickReason(corpus: Sentence[], candidates: readonly MorphemeKey
           const ga = inverse(`a:${np.adj}`), gn = inverse(`n:${np.noun}`);
           if (!ga || !gn) continue;
           const value = wordOf(i, ga) > wordOf(i, gn);
-          step('adjpos', {kind: 'adjAfter', value}, [i], `In ${tok.s(i)}, ${tok.g(ga)} (${tok.m(`a:${np.adj}`)}) is its own word ${value ? 'after' : 'before'} ${tok.g(gn)} (${tok.m(`n:${np.noun}`)}): adjectives come ${value ? 'after' : 'before'} their noun.`);
+          step({kind: 'adjAfter', value});
           return true;
         }
       }
@@ -143,7 +134,7 @@ export function quickReason(corpus: Sentence[], candidates: readonly MorphemeKey
         const root = w.glyphs.find((g) => glyph.has(g) && !isAffix(glyph.get(g)!));
         if (!root) continue;
         const pos: AffixPos = w.glyphs.indexOf(ga) < w.glyphs.indexOf(root) ? 'prefix' : 'suffix';
-        step('affixpos', {kind: 'affixPos', affix: a, pos}, [i], `In ${tok.s(i)}, ${tok.g(ga)} ${describeAffix(a, true)} comes ${pos === 'prefix' ? 'before' : 'after'} ${tok.g(root)} in the same word: it is a ${pos}.`);
+        step({kind: 'affixPos', affix: a, pos});
         return true;
       }
     }
@@ -164,8 +155,7 @@ export function quickReason(corpus: Sentence[], candidates: readonly MorphemeKey
         for (let j = 0; j < glyphs.length; j++) {
           const g = glyphs[j], k = slots[j];
           if (glyph.has(g) || used.has(k)) continue;
-          const role = slotRole(m, k);
-          step('order', {kind: 'glyph', glyph: g, morpheme: k}, [i], `Sentences run ${orderWords(res.order)}, so in ${tok.s(i)} word ${w + 1} is ${role}; ${tok.g(g)} there must be ${tok.m(k)}.`);
+          step({kind: 'glyph', glyph: g, morpheme: k});
           return true;
         }
       }
@@ -206,15 +196,6 @@ function expectedWords(m: Meaning, order: Order, adjAfter: boolean | undefined, 
   }
   return out;
 }
-
-const slotRole = (m: Meaning, k: MorphemeKey) =>
-  k === `v:${m.verb}` || k === 'past' ? 'the action' : m.obj && (k === `n:${m.obj.noun}` || k === `a:${m.obj.adj}` || k === 'obj') ? 'the one it is done to' : 'the doer';
-
-const ROLE = {S: 'doer', V: 'action', O: 'the one acted on'} as const;
-export const orderWords = (o: Order) => [...o].map((r) => ROLE[r as 'S' | 'V' | 'O']).join(', then ');
-
-const describeAffix = (a: Affix, short = false) =>
-  a === 'plural' ? (short ? '(the plural mark)' : 'more than one of something') : a === 'past' ? (short ? '(the past mark)' : 'a past-time marker') : short ? '(the object mark)' : 'an object';
 
 /** What a puzzle's tasks need proven: every glossary glyph, plus the grammar the tasks use. */
 export function quickNeeded(glossary: readonly GlyphId[], tasks: readonly Task[], objMarked: boolean): {glyphs: GlyphId[]; order: boolean; adjAfter: boolean; affixes: Affix[]} {

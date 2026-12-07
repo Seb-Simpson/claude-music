@@ -24,7 +24,7 @@ export const renderProse = (text: string, ctx: TextCtx): DocumentFragment => {
     else if (s.kind === 'glyph') {
       const el = h('span.inline-glyph', {role: 'img', 'aria-label': `glyph ${ctx.glyphNumber(s.glyph)}`, 'data-g': s.glyph});
       if (ctx.known(s.glyph)) el.classList.add('known');
-      el.append(fromHTML(glyphSvg(ctx.puzzle.lang.script[s.glyph])));
+      el.append(fromHTML(glyphSvg(ctx.puzzle.lang.script[s.glyph], 'gl', ctx.puzzle.lang.scriptStyle)));
       frag.append(el);
     } else if (s.kind === 'sentence') {
       const label = `sentence ${s.index + 1}`;

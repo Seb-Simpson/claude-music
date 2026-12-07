@@ -27,7 +27,7 @@ export const openSolved = (ctx: Ctx, o: {puzzle: Puzzle; progress: Progress; mod
     for (const g of w.glyphs) {
       const k = p.lang.morphemeOf[g];
       const d = displayGloss(k);
-      const cell = h('span.gx.known', {}, fromHTML(glyphSvg(p.lang.script[g])), h('span.ro', {}, p.lang.sound[k] ?? ''), h('span', {class: `ig${d.grammatical ? ' gram' : ''}`}, d.text));
+      const cell = h('span.gx.known', {}, fromHTML(glyphSvg(p.lang.script[g], 'gl', p.lang.scriptStyle)), h('span.ro', {}, p.lang.sound[k] ?? ''), h('span', {class: `ig${d.grammatical ? ' gram' : ''}`}, d.text));
       cell.dataset.delay = String(delay);
       delay += Math.min(420, drawDuration(p.lang.script[g]) * 0.6);
       word.append(cell);

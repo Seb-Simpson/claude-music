@@ -7,7 +7,7 @@ import {hashString} from '../core/rng';
 import type {Puzzle, Step} from '../core/types';
 import {checkRead, checkWrite} from './check';
 import {makePuzzle, type Tier} from './generate';
-import {explainWrongGuess, nextHint, solveSteps} from './reasoner';
+import {explainWrongGuess, nextHint, solveSteps} from './deduce';
 import {tutorialPuzzle} from './tutorials';
 
 export {makePuzzle} from './generate';

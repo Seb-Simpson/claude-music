@@ -57,7 +57,7 @@ export const mountTitle = (ctx: Ctx): Screen => {
     for (const g of nameGlyphs(p)) {
       const shape = p.lang.script[g];
       const cell = h('span.name-glyph');
-      cell.append(fromHTML(glyphSvg(shape)));
+      cell.append(fromHTML(glyphSvg(shape, 'gl', p!.lang.scriptStyle)));
       script.append(cell);
       cell.dataset.delay = String(delay);
       delay += drawDuration(shape) + STROKE_GAP_MS;

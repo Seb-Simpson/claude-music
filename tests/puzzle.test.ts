@@ -6,7 +6,7 @@ import type {Meaning, Puzzle, Word} from '../src/core/types';
 import {TIERS} from '../src/core/types';
 import {createEngine, localDateKey, WEEKDAY_TIER} from '../src/puzzle';
 import {generatorStats, makePuzzle, puzzleFromScenes, tooClose, languageFor, type Tier} from '../src/puzzle/generate';
-import {solveSteps} from '../src/puzzle/reasoner';
+import {solveSteps} from '../src/puzzle/deduce';
 import {sensible} from '../src/puzzle/semantics';
 import {LESSONS} from '../src/puzzle/tutorials';
 import {verifyPuzzle} from '../src/puzzle/verify';

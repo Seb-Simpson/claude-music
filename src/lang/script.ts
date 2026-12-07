@@ -131,8 +131,13 @@ function ring(cx: number, cy: number, r: number, a0: number, dir: number, sweep 
   return new Pen(cx + Math.cos(a0 * DEG) * r, cy + Math.sin(a0 * DEG) * r, a0 * DEG + (dir * Math.PI) / 2).arc(r, dir * sweep).stroke;
 }
 
-/** A dot: a very short stroke (round caps make it a dot; it still has a direction to animate). */
-const dot = (x: number, y: number): Stroke => poly([[x - 0.8, y - 0.8], [x + 0.8, y + 0.8]]);
+/**
+ * A dot, built as a zero-length "pip" so scaling never stretches it; `settleDots` later turns it
+ * into a very short stroke (round caps make it a dot, and it still has a direction to animate).
+ */
+const dot = (x: number, y: number): Stroke => ({m: [x, y], segs: [{k: 'L', p: [x, y]}]});
+const isPip = (s: Stroke) => s.segs.length === 1 && s.segs[0].k === 'L' && s.segs[0].p[0] === s.m[0] && s.segs[0].p[1] === s.m[1];
+const settleDots = (g: Glyph): Glyph => g.map((s) => (isPip(s) ? poly([[s.m[0] - 0.8, s.m[1] - 0.8], [s.m[0] + 0.8, s.m[1] + 0.8]]) : s));
 
 function mapStroke(s: Stroke, f: (p: P) => P): Stroke {
   return {
@@ -306,24 +311,7 @@ const incised: Family = {
     // Staves are cut first, then the cuts from the top down.
     return [...staves, ...writingOrder(cuts)];
   },
-  affix(r, s) {
-    // Small cut marks at mid-height: a slash, a chevron, a cross, a tick pair.
-    const w = 22, h = 28;
-    const x0 = 50 - w / 2, x1 = 50 + w / 2, y0 = 50 - h / 2, y1 = 50 + h / 2;
-    const up = s.lean > 0.5;
-    switch (r.int(0, 4)) {
-      case 0:
-        return [poly(up ? [[x0, y1], [x1, y0]] : [[x0, y0], [x1, y1]])];
-      case 1:
-        return [poly([[x0, y0], [50, y1], [x1, y0]])];
-      case 2:
-        return [poly([[x0, y0], [x1, y1]]), poly([[x1, y0], [x0, y1]])];
-      case 3:
-        return [poly([[x0 + 4, y0], [x0 + 4, y1]]), poly([[x0 + 4, 50], [x1, up ? y0 + 2 : y1 - 2]])];
-      default:
-        return [poly([[x0, y0 + 4], [x0 + 8, y1]]), poly([[x1 - 8, y0 + 4], [x1, y1]])];
-    }
-  },
+  affix: (r) => mark(r, STRAIGHT_MARKS, 0, 0),
 };
 
 /** Seal: right-angled strokes on a square grid that interlock like a stamp. */
@@ -419,22 +407,7 @@ const seal: Family = {
     }
     return writingOrder(paths.map((p) => poly(p.map(N), s.corner)));
   },
-  affix(r, s) {
-    const w = 24, x0 = 50 - w / 2, y0 = 50 - w / 2, x1 = x0 + w, y1 = y0 + w;
-    const c = s.corner * 0.5;
-    switch (r.int(0, 4)) {
-      case 0:
-        return [poly([[x0, y0], [x1, y0], [x1, y1]], c)];
-      case 1:
-        return [poly([[x0, y1], [x0, y0], [x1, y0]], c), poly([[50, 50], [x1, 50]])];
-      case 2:
-        return [poly([[x0, y0], [x1, y0]]), poly([[x0, y1], [x1, y1]])];
-      case 3:
-        return [poly([[x1, y0], [x0, y0], [x0, y1], [x1, y1]], c)];
-      default:
-        return [poly([[x0, y0], [x0, y1]]), poly([[x1, y0], [x1, y1]])];
-    }
-  },
+  affix: (r, s) => mark(r, STRAIGHT_MARKS, s.corner * 0.5, 0),
 };
 
 /**
@@ -533,21 +506,34 @@ const hanging: Family = {
     // A short length of headline with a small mark, so affixes join the line like the roots.
     const top = (s.bar ?? 22) < 50;
     const by = top ? s.bar! : 100 - s.bar!;
-    const bar = poly([[36, by], [64, by]]);
+    const side = r.chance(0.5) ? 1 : -1;
     let g: Glyph;
-    switch (r.int(0, 3)) {
-      case 0:
-        g = [new Pen(50, by, DOWN).fwd(12).arc(6, 160).stroke, bar];
+    switch (r.int(0, 7)) {
+      case 0: // drop with a curl
+        g = [new Pen(50, by, DOWN).fwd(12).arc(6, side * 160).stroke];
         break;
-      case 1:
-        g = [poly([[50, by], [50, by + 24]]), bar];
+      case 1: // short drop
+        g = [poly([[50, by], [50, by + 24]])];
         break;
-      case 2:
-        g = [{m: [40, by], segs: [{k: 'C', a: [40, by + 22], b: [60, by + 22], p: [60, by]}]}, bar];
+      case 2: // small swag
+        g = [{m: [40, by], segs: [{k: 'C', a: [40, by + 22], b: [60, by + 22], p: [60, by]}]}];
         break;
-      default:
-        g = [new Pen(50, by, UP - 0.3).fwd(5).arc(6, 110).stroke, bar];
+      case 3: // hook rising above the line
+        g = [new Pen(50, by, UP - 0.3 * side).fwd(5).arc(6, side * 110).stroke];
+        break;
+      case 4: // slanting tail
+        g = [poly([[50 - side * 6, by], [50 + side * 8, by + 22]])];
+        break;
+      case 5: // dot under the line
+        g = [dot(50, by + 14)];
+        break;
+      case 6: // drop with a small loop
+        g = [new Pen(50, by, DOWN).fwd(8).arc(5, side * 300).stroke];
+        break;
+      default: // tick above the line
+        g = [poly([[50, by], [50 + side * 8, by - 12]])];
     }
+    g.push(poly([[36, by], [64, by]]));
     return top ? g : mapGlyph(g, ([x, y]) => [x, 100 - y]);
   },
 };
@@ -608,24 +594,7 @@ const looped: Family = {
     else g.push(new Pen((b.x0 + b.x1) / 2 - gap, b.y0 - gap * 0.6, UP + 0.3).arc(gap, 120).stroke);
     return fit(g, s.width, 72, 50, 50, s.slant);
   },
-  affix(r, s) {
-    const r1 = s.grid;
-    let g: Glyph;
-    switch (r.int(0, 3)) {
-      case 0:
-        g = [new Pen(0, 0, RIGHT).arc(r1, -330).stroke];
-        break;
-      case 1:
-        g = [dot(0, 0), dot(14, 0)];
-        break;
-      case 2:
-        g = [new Pen(0, 0, DOWN).fwd(r1 * 2).arc(r1, -180).stroke];
-        break;
-      default:
-        g = [new Pen(0, 0, -0.5).arc(r1 * 2, 60).arc(r1 * 2, -60).stroke];
-    }
-    return fit(g, 26, 26, 50, 54, s.slant);
-  },
+  affix: (r, s) => mark(r, CURVED_MARKS, 0, s.slant),
 };
 
 /** Brush: two or three separate rounded strokes from a small vocabulary, composed in a square. */
@@ -692,22 +661,7 @@ const brush: Family = {
     }
     return fit(writingOrder(g), s.width, 74, 50, 50, s.slant);
   },
-  affix(r, s) {
-    const keys = s.motifs.filter((k) => k !== 'stem' && k !== 'wave');
-    let g: Glyph;
-    switch (r.int(0, 2)) {
-      case 0:
-        g = [new Pen(0, 0, DOWN - 0.6).arc(8, -40).stroke, new Pen(12, 0, DOWN - 0.6).arc(8, -40).stroke];
-        break;
-      case 1:
-        g = [BRUSH[r.pick(keys.length ? keys : ['bar'])](r, false)];
-        break;
-      default:
-        g = [dot(0, 0), BRUSH.bar(r, false)];
-        g[0] = dot(30, -10);
-    }
-    return fit(g, 26, 26, 50, 52, s.slant);
-  },
+  affix: (r, s) => mark(r, CURVED_MARKS, 0, s.slant),
 };
 
 /**
@@ -725,7 +679,7 @@ const orbital: Family = {
     strokeWidth: 6.5,
   }),
   root(r, s) {
-    const R = 15 + s.lean * 5;
+    const R = 17 + s.lean * 5;
     const top = 12, bot = 88;
     const has = (m: string) => s.motifs.includes(m);
     const start = s.lean > 0.5 ? -90 : 180; // every ring in a script starts at the same place
@@ -743,11 +697,21 @@ const orbital: Family = {
     const far = pos === 'bot' ? top : bot;
     const away = pos === 'bot' ? 270 : 90;
     let spineX = cx, spineEnd: P;
-    if (pos !== 'mid' && has('tangent') && r.chance(0.35)) {
+    const t = r.next();
+    if (pos !== 'mid' && has('tangent') && t < 0.3) {
+      // A spine tangent to the ring's side.
       const side = r.pick([0, 180].filter(covers));
       if (side === undefined) return [];
       spineX = cx + (side === 0 ? R : -R);
       lines.push(poly([[spineX, cy], [spineX, far]]));
+    } else if (t < 0.55) {
+      // A spine cutting the ring off-centre, as a chord, running on to the far edge.
+      const side = r.chance(0.5) ? 1 : -1;
+      spineX = cx + (side * R) / 2;
+      const ys = [-1, 1].filter((k) => covers(90 * k + (k * side > 0 ? -30 : 30) * (pos === 'bot' ? -1 : 1))).map((k) => cy + k * R * 0.866);
+      if (!ys.length) return [];
+      const from = pos === 'mid' ? top : pos === 'top' ? Math.min(...ys) : Math.max(...ys);
+      lines.push(poly([[spineX, from], [spineX, pos === 'mid' ? bot : far]]));
     } else if (pos === 'mid') {
       lines.push(poly([[cx, top], [cx, bot]]));
     } else {
@@ -757,8 +721,9 @@ const orbital: Family = {
     spineEnd = [spineX, far];
     // One more mark, sometimes.
     const extras: Stroke[] = [];
-    if (r.chance(0.6)) {
-      const m = r.pick(s.motifs.filter((x) => ['rule', 'spoke', 'dot', 'bulb', 'twin'].includes(x)));
+    const nExtra = r.pick([0, 1, 1, 2]);
+    const pool = r.shuffle(s.motifs.filter((x) => ['rule', 'spoke', 'dot', 'bulb', 'twin'].includes(x)));
+    for (const m of pool.slice(0, nExtra)) {
       if (m === 'rule') {
         const y = pos === 'mid' ? r.pick([top + 6, bot - 6]) : (cy + far) / 2 + (far > cy ? 8 : -8);
         const w = R * r.pick([0.9, 1.3]);
@@ -795,21 +760,49 @@ const orbital: Family = {
     const dx = 50 - (b.x0 + b.x1) / 2;
     return mapGlyph(g, ([x, y]) => [x + dx, y]);
   },
-  affix(r, s) {
-    const R = 6 + s.lean * 2;
-    const start = s.lean > 0.5 ? -90 : 180;
-    switch (r.int(0, 3)) {
-      case 0:
-        return [ring(50, 50, R, start, 1)];
-      case 1:
-        return [poly([[50, 36], [50, 64]]), ring(50, 50, R, start, 1)];
-      case 2:
-        return [ring(50, 46, R + 3, 0, 1, 180)];
-      default:
-        return [dot(42, 50), dot(58, 50)];
-    }
-  },
+  affix: (r) => mark(r, r.chance(0.5) ? CURVED_MARKS : STRAIGHT_MARKS, 0, 0),
 };
+
+// ---------------------------------------------------------------------------------------------
+// Affix marks: small diacritic-like shapes, drawn in a unit box, then turned or flipped at random
+// and set about 26 units across in the middle of the glyph box. Straight-stroke scripts use the
+// straight set, curved scripts the curved set.
+
+type Mark = (r: Rng) => Glyph;
+const STRAIGHT_MARKS: Mark[] = [
+  () => [poly([[0, 1], [0.5, 0], [1, 1]])], // caret
+  () => [poly([[0, 0], [1, 0], [1, 0.7]])], // corner
+  () => [poly([[0, 0], [0.3, 1]]), poly([[0.7, 0], [1, 1]])], // twin strokes
+  () => [poly([[0, 0], [0.55, 0.5], [0, 1]]), dot(1, 0.5)], // angle and dot
+  () => [poly([[0, 0], [1, 1]]), dot(1, 0.1)], // slash and dot
+  () => [poly([[0, 0.2], [1, 0.2]]), poly([[0.5, 0.2], [0.5, 1]])], // stake
+  () => [poly([[0, 0], [0, 1], [1, 0.4]])], // flag
+  () => [poly([[0, 0.6], [0.5, 0], [1, 0.6]]), poly([[0.5, 0.45], [0.5, 1]])], // arrowhead
+];
+const CURVED_MARKS: Mark[] = [
+  () => [new Pen(0, 0.5, -0.6).arc(0.5, 70).arc(0.5, -70).stroke], // tilde
+  () => [new Pen(0, 0, DOWN).arc(0.5, -180).stroke], // cup
+  () => [new Pen(0, 0, DOWN).fwd(0.6).arc(0.3, -180).stroke], // hook
+  () => [new Pen(0, 0, RIGHT).arc(0.35, 300).stroke], // curl
+  () => [new Pen(0, 0, DOWN).arc(0.5, -180).stroke, dot(0.5, -0.6)], // cup and dot
+  () => [dot(0, 0), dot(1, 0)], // two dots
+  () => [new Pen(0, 0, -0.4).arc(0.6, 120).stroke, dot(0.6, 0.9)], // arc and dot
+  () => [new Pen(0, 1, UP).fwd(0.5).arc(0.3, 200).stroke], // crook
+];
+
+function mark(r: Rng, set: Mark[], corner: number, slant: number): Glyph {
+  let g = r.pick(set)(r);
+  const rot = r.int(0, 3), flip = r.chance(0.5);
+  g = mapGlyph(g, ([x, y]) => {
+    let [u, v] = flip ? [-x, y] : [x, y];
+    for (let k = 0; k < rot; k++) [u, v] = [-v, u];
+    return [u, v];
+  });
+  g = fit(g, 26, 26, 50, 50, slant);
+  // Round straight corners by re-tracing polylines at box scale (corner radius in box units).
+  if (corner > 0) g = g.map((st) => (st.segs.every((q) => q.k === 'L') && st.segs.length > 1 ? poly([st.m, ...st.segs.map((q) => q.p)], corner) : st));
+  return g;
+}
 
 const FAMILIES: Record<ScriptFamily, Family> = {incised, seal, hanging, looped, brush, orbital};
 const FAMILY_NAMES = Object.keys(FAMILIES) as ScriptFamily[];
@@ -1087,7 +1080,7 @@ export function generateScript(seed: number, counts: {roots: number; affixes: nu
       // Keep drawing until a candidate is distinct enough; after ATTEMPTS, settle for the most
       // distinct well-formed one (or, failing even that, any well-formed one).
       for (let attempt = 0; attempt < ATTEMPTS || (!best && !spare && attempt < 50 * ATTEMPTS); attempt++) {
-        const g = root ? fam.root(gr, style) : fam.affix(gr, style);
+        const g = settleDots(root ? fam.root(gr, style) : fam.affix(gr, style));
         if (g.length < lo || g.length > hi) continue;
         const pts = inspect(g, root, fam.loose);
         if (typeof pts === 'string') continue;

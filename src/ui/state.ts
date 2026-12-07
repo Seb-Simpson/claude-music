@@ -4,6 +4,7 @@
  */
 import {gloss, realizeMorphemes} from '../core/realize';
 import type {Fact, GlyphId, MorphemeKey, Puzzle, Word} from '../core/types';
+import {syllabify} from '../lang';
 
 /** How a glyph came to be known; drives the share string. */
 export type How = 'reason' | 'hint' | 'claude';
@@ -149,43 +150,9 @@ export const answerWords = (p: Puzzle, taskIndex: number): Word[] => {
   return realizeMorphemes(p.lang.grammar, t.meaning).map((w) => ({glyphs: w.map((k) => p.lang.glyphOf[k])}));
 };
 
-const VOWEL = /[aeiouyəàáâäèéêëìíîïòóôöùúûüāēīōū]/i;
-
-/**
- * Split a romanised word into syllables around its vowel nuclei. Adjacent vowels form one
- * nucleus; one consonant between nuclei starts the next syllable, a cluster splits after its
- * first consonant. Hyphens are dropped. A word with no vowel is one syllable. "karun" → ka, run.
- */
-export const syllabify = (word: string): string[] => {
-  const s = word.replace(/[-\s]+/g, '');
-  if (!s) return [];
-  const chars = [...s];
-  const isV = chars.map((c) => VOWEL.test(c));
-  const nuclei: [number, number][] = [];
-  for (let i = 0; i < chars.length; i++) {
-    if (!isV[i]) continue;
-    const start = i;
-    while (i + 1 < chars.length && isV[i + 1]) i++;
-    nuclei.push([start, i]);
-  }
-  if (nuclei.length <= 1) return [s];
-  const cuts: number[] = [];
-  for (let n = 0; n < nuclei.length - 1; n++) {
-    const gap = nuclei[n + 1][0] - nuclei[n][1] - 1; // consonants between the two nuclei
-    cuts.push(gap <= 1 ? nuclei[n + 1][0] - gap : nuclei[n][1] + 2);
-  }
-  const out: string[] = [];
-  let from = 0;
-  for (const c of cuts) {
-    out.push(chars.slice(from, c).join(''));
-    from = c;
-  }
-  out.push(chars.slice(from).join(''));
-  return out;
-};
-
-/** Syllables to speak, in reading order: each word read with its affixes, then syllabified. */
-export const syllablesOf = (p: Puzzle, words: Word[]): string[] => words.flatMap((w) => syllabify(romaniseWord(p, w)));
+/** Syllables to speak, in reading order: each morpheme's sound split by the language's own rules. */
+export const syllablesOf = (p: Puzzle, words: Word[]): string[] =>
+  words.flatMap((w) => w.glyphs.flatMap((g) => syllabify(p.lang.sound[p.lang.morphemeOf[g]] ?? '')));
 
 /** Romanised reading of one word, affixes hyphenated to their root: "karu-n", "ta-karu". */
 export const romaniseWord = (p: Puzzle, w: Word): string => {

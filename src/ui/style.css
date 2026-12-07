@@ -277,7 +277,7 @@ span.gx {
   height: 44px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 6.8;
+  stroke-width: calc(6.8px * var(--pen, 1));
   stroke-linecap: round;
   stroke-linejoin: round;
   overflow: visible;
@@ -377,7 +377,7 @@ span.gx {
 .inline-glyph .gl {
   width: 1.3em;
   height: 1.3em;
-  stroke-width: 9;
+  stroke-width: calc(9px * var(--pen, 1));
 }
 
 /* ---------------------------------------------------------------- title */
@@ -421,7 +421,7 @@ span.gx {
 .name-glyph .gl {
   width: clamp(72px, 22vw, 116px);
   height: clamp(72px, 22vw, 116px);
-  stroke-width: 5.2;
+  stroke-width: calc(5.2px * var(--pen, 1));
 }
 .lang-name {
   font-size: clamp(40px, 11vw, 64px);
@@ -644,9 +644,10 @@ span.gx {
 .slab {
   min-width: 0;
   padding: 12px 10px 8px;
-  border: 1px solid var(--rule-2);
-  border-radius: 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
   background: var(--slab);
+  box-shadow: 0 1px 0 var(--rule), 0 0 0 1px var(--rule-2);
   transition:
     border-color 240ms var(--ease),
     box-shadow 240ms var(--ease);
@@ -883,7 +884,7 @@ span.gx {
 .gx.big .gl {
   width: 52px;
   height: 52px;
-  stroke-width: 6.5;
+  stroke-width: calc(6.5px * var(--pen, 1));
 }
 .gx.big .ro,
 .gx.big .ig {
@@ -1417,7 +1418,7 @@ span.gx {
 .card-sentence .gl {
   width: 56px;
   height: 56px;
-  stroke-width: 6;
+  stroke-width: calc(6px * var(--pen, 1));
 }
 .card-reading {
   font-size: 18px;
@@ -1594,7 +1595,7 @@ span.gx {
   .name-glyph .gl {
     width: 132px;
     height: 132px;
-    stroke-width: 4.6;
+    stroke-width: calc(4.6px * var(--pen, 1));
   }
   .lang-name {
     margin-top: 18px;

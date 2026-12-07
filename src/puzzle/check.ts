@@ -6,13 +6,14 @@
 import type {Verdict} from '../core/engine';
 import {realize, sameWords} from '../core/realize';
 import type {Affix, Fact, GlyphId, Meaning, MorphemeKey, Order, Puzzle, Sentence, Step, Word} from '../core/types';
-import {orderWords} from './quick';
 
 const G = (g: GlyphId) => `[[g:${g}]]`;
 const S = (i: number) => `[[s:${i}]]`;
 const M = (k: MorphemeKey) => `[[m:${k}]]`;
 const isAffix = (k: MorphemeKey): k is Affix => !k.includes(':');
 const nth = (i: number) => ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh'][i] ?? `${i + 1}th`;
+const ROLE = {S: 'doer', V: 'action', O: 'the one acted on'} as const;
+const orderWords = (o: Order) => [...o].map((r) => ROLE[r as 'S' | 'V' | 'O']).join(', then ');
 const AFFIX_NAME: Record<Affix, string> = {plural: 'plural mark', past: 'past mark', obj: 'object mark'};
 
 /** Which corpus sentence best shows a fact: the one the reasoning used, else the first that has it. */
