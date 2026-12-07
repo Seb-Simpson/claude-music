@@ -1050,6 +1050,9 @@ function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
   const b = bbox(pts);
   // Stay inside the box, clear of the edge (round caps need a margin).
   if (b.x0 < 5 || b.x1 > 95 || b.y0 < 5 || b.y1 > 95) return 'outside';
+  // Control points too must stay in the box, so every path coordinate is within 0..100.
+  const cb = glyphBox(g);
+  if (cb.x0 < 0.5 || cb.x1 > 99.5 || cb.y0 < 0.5 || cb.y1 > 99.5) return 'outside';
   if (!root) {
     if (b.w > 40 || b.h > 40) return 'affix-size';
   } else {
