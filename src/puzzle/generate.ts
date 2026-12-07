@@ -54,14 +54,24 @@ const CANON: MorphemeKey[] = [...NOUNS.map((n) => `n:${n}` as const), ...VERBS.m
 export const languageFor = (seed: number, tier: Tier, makeLanguage: LanguageFactory, order?: Order): Language =>
   makeLanguage(seed, tier === 1 ? {order: 'SVO', obj: false} : order ? {order, obj: tier >= 5} : {obj: tier >= 5});
 
+/** Running totals for diagnostics: how often attempts fail, and why. */
+export const generatorStats = {puzzles: 0, attempts: 0, failures: {} as Record<string, number>};
+
 export function makePuzzle(opts: MakePuzzleOpts): Puzzle {
   const lang = languageFor(opts.seed, opts.tier, opts.makeLanguage, opts.order);
+  const failures: string[] = [];
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const rng = new Rng(hashString(`glossa:${opts.seed}:${opts.tier}:${attempt}`));
     const p = attemptPuzzle(opts, lang, rng);
-    if (p) return p;
+    if (typeof p !== 'string') {
+      generatorStats.attempts += attempt + 1;
+      generatorStats.puzzles++;
+      for (const f of failures) generatorStats.failures[f] = (generatorStats.failures[f] ?? 0) + 1;
+      return p;
+    }
+    failures.push(p);
   }
-  throw new Error(`No sound puzzle for seed ${opts.seed} at tier ${opts.tier} after ${MAX_ATTEMPTS} attempts`);
+  throw new Error(`No sound puzzle for seed ${opts.seed} at tier ${opts.tier} after ${MAX_ATTEMPTS} attempts (${failures.join(', ')})`);
 }
 
 /**
@@ -77,13 +87,14 @@ export function puzzleFromScenes(id: string, seed: number, tier: Tier, lang: Lan
 // ---------------------------------------------------------------------------------------------
 // One attempt
 
-function attemptPuzzle({id, seed, tier}: MakePuzzleOpts, lang: Language, rng: Rng): Puzzle | null {
+/** One try: a puzzle, or why it failed (for diagnostics and the seed sweep). */
+function attemptPuzzle({id, seed, tier}: MakePuzzleOpts, lang: Language, rng: Rng): Puzzle | string {
   const spec = TIERS[tier];
   const [minS, maxS] = spec.sentences;
   const task = pickTask(rng, tier);
   const vocab = pickVocab(rng, tier, task);
   const pool = makePool(rng, tier, vocab, task, lang);
-  if (pool.length < minS + 2) return null;
+  if (pool.length < minS + 2) return 'small pool';
   const objMarked = !!lang.grammar.obj;
   const writeTask: Task = {kind: 'write', meaning: task};
   const taskKs = sceneMorphemes(task, objMarked);
@@ -107,16 +118,16 @@ function attemptPuzzle({id, seed, tier}: MakePuzzleOpts, lang: Language, rng: Rn
       const score = -proxyLeft([...corpus, s]) - variety(corpus, s) + rng.next() * 0.6;
       if (score > bestScore) (bestScore = score), (best = s);
     }
-    if (!best) return null;
+    if (!best) return 'no candidate';
     corpus.push(best);
   }
 
   // --- Repair: if the real judges disagree with the proxy, add what helps them most.
   const tasksNow = (c: Sentence[]) => assemble(id, seed, tier, lang, c, [writeTask]);
   while (!judge(tasksNow(corpus))) {
-    if (corpus.length >= cap) return null;
+    if (corpus.length >= cap) return 'cap reached';
     const ranked = pool.filter((s) => !corpus.includes(s)).map((s) => ({s, left: realLeft(tasksNow([...corpus, s])) + rng.next() * 0.5}));
-    if (!ranked.length) return null;
+    if (!ranked.length) return 'pool exhausted';
     ranked.sort((a, b) => a.left - b.left);
     corpus.push(ranked[0].s);
   }
@@ -134,20 +145,20 @@ function attemptPuzzle({id, seed, tier}: MakePuzzleOpts, lang: Language, rng: Rn
     const rest = pool.filter((s) => !corpus.includes(s));
     rest.sort((a, b) => newMorphemes(a, have, objMarked) + variety(corpus, a) - newMorphemes(b, have, objMarked) - variety(corpus, b));
     const pick = rest.find((s) => judge(tasksNow([...corpus, s])));
-    if (!pick) return null;
+    if (!pick) return 'cannot pad';
     corpus.push(pick);
   }
-  if (corpus.length > maxS) return null;
+  if (corpus.length > maxS) return 'too many sentences';
   // Taste gate: at most two intransitive sentences, and never most of the page.
   const intransitive = corpus.filter((s) => !s.meaning.obj).length;
-  if (intransitive > 2 || intransitive * 2 > corpus.length) return null;
-  if (!nestingShown(corpus, task, lang)) return null;
+  if (intransitive > 2 || intransitive * 2 > corpus.length) return 'too many intransitive';
+  if (!nestingShown(corpus, task, lang)) return 'nesting unshown';
   // Present the corpus in a pleasant order: a gentle opening (shortest first), then the rest.
   corpus = orderCorpus(corpus, rng);
 
   // --- Optional read task (tiers 2+), offered as a warm-up before the write task.
   let p = tasksNow(corpus);
-  if (!judge(p)) return null;
+  if (!judge(p)) return 'final judge';
   if (tier >= 2 && rng.chance(0.3)) {
     const read = makeReadTask(rng, tier, corpus, task, lang);
     if (read) {
