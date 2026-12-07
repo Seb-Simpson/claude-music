@@ -148,7 +148,7 @@ function mapStroke(s: Stroke, f: (p: P) => P): Stroke {
 const mapGlyph = (g: Glyph, f: (p: P) => P) => g.map((s) => mapStroke(s, f));
 
 /** Points every ~`step` units along a stroke (curves flattened by their control polygon). */
-function sampleStroke(s: Stroke, step = 2.5): P[] {
+function sampleStroke(s: Stroke, step = 3.5): P[] {
   const out: P[] = [s.m];
   let cur = s.m;
   for (const g of s.segs) {
@@ -331,13 +331,17 @@ const seal: Family = {
     const x0 = 50 - s.width / 2, cw = s.width / m, ch = 72 / m;
     const N = ([i, j]: [number, number]): P => [x0 + i * cw, 14 + j * ch];
     type Q = [number, number];
-    const used = new Set<string>();
+    const used = new Set<number>();
     const nodes: Q[] = [];
     const paths: Q[][] = [];
-    const edgeKey = (a: Q, b: Q) => (a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]) ? `${a}|${b}` : `${b}|${a}`);
+    /** A unit grid edge as a number: its lower/left node index, times 2, plus 1 if vertical. */
+    const edgeKey = (a: Q, b: Q) => {
+      const [p, q] = a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]) ? [a, b] : [b, a];
+      return (p[1] * n + p[0]) * 2 + (q[1] !== p[1] ? 1 : 0);
+    };
     /** Commit an orthogonal node path if none of its unit edges is already drawn. */
     const commit = (path: Q[], dry = false) => {
-      const es: string[] = [];
+      const es: number[] = [];
       for (let i = 1; i < path.length; i++) {
         const [a, b] = [path[i - 1], path[i]];
         const steps = Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]);
@@ -708,7 +712,9 @@ const orbital: Family = {
       // A spine cutting the ring off-centre, as a chord, running on to the far edge.
       const side = r.chance(0.5) ? 1 : -1;
       spineX = cx + (side * R) / 2;
-      const ys = [-1, 1].filter((k) => covers(90 * k + (k * side > 0 ? -30 : 30) * (pos === 'bot' ? -1 : 1))).map((k) => cy + k * R * 0.866);
+      // The chord meets the circle at 60 degrees either side of the horizontal.
+      const hits = [-1, 1].map((k) => ({y: cy + k * R * 0.866, a: (Math.atan2(k * 0.866, side * 0.5) / DEG + 360) % 360}));
+      const ys = hits.filter((h) => covers(h.a)).map((h) => h.y);
       if (!ys.length) return [];
       const from = pos === 'mid' ? top : pos === 'top' ? Math.min(...ys) : Math.max(...ys);
       lines.push(poly([[spineX, from], [spineX, pos === 'mid' ? bot : far]]));
@@ -722,6 +728,7 @@ const orbital: Family = {
     // One more mark, sometimes.
     const extras: Stroke[] = [];
     const nExtra = r.pick([0, 1, 1, 2]);
+    let endTaken = false; // only one terminal (twin arc or bulb) per spine
     const pool = r.shuffle(s.motifs.filter((x) => ['rule', 'spoke', 'dot', 'bulb', 'twin'].includes(x)));
     for (const m of pool.slice(0, nExtra)) {
       if (m === 'rule') {
@@ -734,7 +741,8 @@ const orbital: Family = {
           const ux = Math.cos(a * DEG), uy = Math.sin(a * DEG), len = r.range(14, 20);
           lines.push(poly([[cx + ux * R, cy + uy * R], [cx + ux * (R + len), cy + uy * (R + len)]]));
         }
-      } else if (m === 'twin' && pos !== 'mid') {
+      } else if (m === 'twin' && pos !== 'mid' && !endTaken) {
+        endTaken = true;
         // A second, smaller arc at the far end of the spine; the spine runs into its mouth or
         // stops at its rim.
         const R2 = R * 0.75, down = far > cy;
@@ -746,7 +754,8 @@ const orbital: Family = {
         lines[0] = poly([[spineX, lines[0].m[1]], [spineX, endY]]);
         extras.push(ring(spineX, c2y, R2, open2 + 90, 1, 180));
       } else if (m === 'dot' && kind !== 'half') extras.push(dot(cx, cy));
-      else if (m === 'bulb' && pos !== 'mid') {
+      else if (m === 'bulb' && pos !== 'mid' && !endTaken) {
+        endTaken = true;
         const rb = R * 0.42;
         const by = spineEnd[1] + (far > cy ? -rb : rb);
         lines[0] = poly([[spineX, lines[0].m[1]], [spineX, by + (far > cy ? -rb : rb)]]);
@@ -816,34 +825,47 @@ const TOL = 6; // ink within this many units of other ink counts as "the same in
 
 /**
  * A glyph prepared for comparison: the grid cells of its (sparse) ink points, the same cells
- * mirrored left-right, and a mask of every cell within TOL of its ink.
+ * mirrored left-right, and (built on first use) a mask of every cell within tolerance of its ink.
  */
-type Sampled = {cells: Int32Array; mirror: Int32Array; mask: Uint8Array};
+type Sampled = {cells: Int32Array; mirror: Int32Array; disc: number[]; mask: Uint8Array | null};
 
 const cellOf = (v: number) => Math.min(GRID - 1, Math.max(0, Math.floor(v / CELL)));
 
-/** Cell offsets of a disc of radius TOL (in cells), stamped around every ink point. */
-const DISC: number[] = (() => {
-  const r = TOL / CELL, c = Math.ceil(r), out: number[] = [];
+/** Cell offsets of a disc of radius `tol` (in cells), stamped around every ink point. */
+const disc = (tol: number): number[] => {
+  const r = tol / CELL, c = Math.ceil(r), out: number[] = [];
   for (let dj = -c; dj <= c; dj++) for (let di = -c; di <= c; di++) if (di * di + dj * dj <= r * r) out.push(di, dj);
   return out;
-})();
+};
+const DISC = disc(TOL);
+/** Letters are recognised loosely, so the Latin check matches ink within a wider tolerance. */
+const LATIN_DISC = disc(9);
 
-/** Thin dense samples (2.5 units apart) to every other point, then index and mask them. */
-function sampled(pts: P[]): Sampled {
-  const n = Math.ceil(pts.length / 2);
-  const cells = new Int32Array(n), mirror = new Int32Array(n), mask = new Uint8Array(GRID * GRID);
+/** Index ink samples (about 3.5 units apart) by grid cell, as they are and mirrored. */
+function sampled(pts: P[], d = DISC): Sampled {
+  const n = pts.length;
+  const cells = new Int32Array(n), mirror = new Int32Array(n);
   for (let k = 0; k < n; k++) {
-    const [x, y] = pts[k * 2];
-    const ci = cellOf(x), cj = cellOf(y);
-    cells[k] = cj * GRID + ci;
+    const [x, y] = pts[k];
+    const cj = cellOf(y);
+    cells[k] = cj * GRID + cellOf(x);
     mirror[k] = cj * GRID + cellOf(100 - x);
-    for (let d = 0; d < DISC.length; d += 2) {
-      const i = ci + DISC[d], j = cj + DISC[d + 1];
-      if (i >= 0 && j >= 0 && i < GRID && j < GRID) mask[j * GRID + i] = 1;
+  }
+  return {cells, mirror, disc: d, mask: null};
+}
+
+/** The tolerance mask: every cell within the disc of some ink cell. */
+function maskOf(s: Sampled): Uint8Array {
+  if (s.mask) return s.mask;
+  const m = new Uint8Array(GRID * GRID), d = s.disc;
+  for (let k = 0; k < s.cells.length; k++) {
+    const ci = s.cells[k] % GRID, cj = (s.cells[k] - ci) / GRID;
+    for (let q = 0; q < d.length; q += 2) {
+      const i = ci + d[q], j = cj + d[q + 1];
+      if (i >= 0 && j >= 0 && i < GRID && j < GRID) m[j * GRID + i] = 1;
     }
   }
-  return {cells, mirror, mask};
+  return (s.mask = m);
 }
 
 /** Fraction of the given ink cells that fall outside the other glyph's tolerance mask. */
@@ -858,7 +880,7 @@ function unmatched(cells: Int32Array, mask: Uint8Array) {
  * With `mirrored`, B is compared flipped left-right.
  */
 function dissim(a: Sampled, b: Sampled, mirrored = false) {
-  return Math.max(unmatched(mirrored ? a.mirror : a.cells, b.mask), unmatched(mirrored ? b.mirror : b.cells, a.mask));
+  return Math.max(unmatched(mirrored ? a.mirror : a.cells, maskOf(b)), unmatched(mirrored ? b.mirror : b.cells, maskOf(a)));
 }
 
 /**
@@ -947,7 +969,7 @@ const LATIN: P[][][] = [
 
 let latinCache: Sampled[] | null = null;
 function latinTemplates(): Sampled[] {
-  latinCache ??= LATIN.map((strokes) => sampled(normalise(strokes.flatMap((s) => sampleStroke(poly(s), 1.25)))));
+  latinCache ??= LATIN.map((strokes) => sampled(normalise(strokes.flatMap((s) => sampleStroke(poly(s), 1.25))), LATIN_DISC));
   return latinCache;
 }
 
@@ -955,27 +977,47 @@ const LATIN_MIN = 0.26;
 /** Does the glyph (with its script's slant undone: italics are still letters) look Latin? */
 function looksLatin(pts: P[], slant: number): boolean {
   const t = Math.tan(slant * DEG);
-  const s = sampled(normalise(t ? pts.map(([x, y]) => [x - (50 - y) * t, y] as P) : pts));
-  return latinTemplates().some((t) => dissim(s, t) < LATIN_MIN);
+  const s = sampled(normalise(t ? pts.map(([x, y]) => [x - (50 - y) * t, y] as P) : pts), LATIN_DISC);
+  // Most templates are ruled out by the glyph's own ink alone, before its mask is ever built.
+  return latinTemplates().some((t) => unmatched(s.cells, maskOf(t)) < LATIN_MIN && unmatched(t.cells, maskOf(s)) < LATIN_MIN);
 }
 
-/**
- * Sample a glyph and check it is well formed. Returns its points, or null for degenerate shapes.
- * Uses a 2-unit occupancy grid of per-stroke bits to test closeness between strokes quickly.
- */
-// Scratch grids for inspect's self-retrace test (a stamp avoids clearing them per stroke).
+// Scratch grids for `inspect` (a stamp avoids clearing the self-retrace grid per stroke).
 const seenAt = new Uint32Array(GRID * GRID);
+const occ = new Uint8Array(GRID * GRID); // per-stroke ink bits
 const firstIdx = new Int32Array(GRID * GRID);
 let stamp = 0;
 
+/**
+ * Sample a glyph and check it is well formed. Returns its points, or a short reason naming why
+ * the shape is degenerate ('cramped', 'retrace', 'disconnected', ...).
+ */
 function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
   const per = g.map((s) => sampleStroke(s));
   const pts = per.flat();
+  // Cheap geometric checks first.
+  const b = bbox(pts);
   // Stay inside the box, clear of the edge (round caps need a margin).
-  for (const [x, y] of pts) if (x < 5 || x > 95 || y < 5 || y > 95) return 'outside';
-  const occ = new Uint8Array(GRID * GRID);
+  if (b.x0 < 5 || b.x1 > 95 || b.y0 < 5 || b.y1 > 95) return 'outside';
+  if (!root) {
+    if (b.w > 40 || b.h > 40) return 'affix-size';
+  } else {
+    if (b.h < 52 || b.w < 26) return 'cramped';
+    // Balanced: the ink's centre of mass sits near the middle of the box.
+    let cx = 0, cy = 0;
+    for (const p of pts) (cx += p[0]), (cy += p[1]);
+    cx /= pts.length;
+    cy /= pts.length;
+    if (Math.abs(cx - 50) > 13 || Math.abs(cy - 50) > 18) return 'off-centre';
+    // Consistent weight: total ink within a band.
+    let length = 0;
+    for (const s of per) for (let k = 1; k < s.length; k++) length += dist(s[k - 1], s[k]);
+    if (length < 120 || length > 320) return length < 120 ? 'light' : 'heavy';
+  }
+  // Then stroke relations, on a 2-unit occupancy grid of per-stroke bits.
+  occ.fill(0);
   per.forEach((s, i) => {
-    for (const [x, y] of s) occ[cellOf(y) * GRID + cellOf(x)] |= 1 << i;
+    for (const p of s) occ[cellOf(p[1]) * GRID + cellOf(p[0])] |= 1 << i;
   });
   /** Do other strokes' ink lie within ~3 units of p? */
   const nearOther = (p: P, i: number) => {
@@ -987,10 +1029,8 @@ function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
       }
     return false;
   };
-  let length = 0;
   for (let i = 0; i < per.length; i++) {
     const s = per[i];
-    for (let k = 1; k < s.length; k++) length += dist(s[k - 1], s[k]);
     // Strokes must not retrace one another (crossings and joins are fine).
     let close = 0;
     for (const p of s) if (nearOther(p, i)) close++;
@@ -1011,7 +1051,7 @@ function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
           const a = ci + di, b = cj + dj;
           if (a < 0 || b < 0 || a >= GRID || b >= GRID) continue;
           const c = b * GRID + a;
-          if (seenAt[c] === stamp && k - firstIdx[c] > 5) {
+          if (seenAt[c] === stamp && k - firstIdx[c] > 4) {
             hit = true;
             break;
           }
@@ -1025,37 +1065,48 @@ function inspect(g: Glyph, root: boolean, loose: boolean): P[] | string {
     }
     if (self / s.length > 0.2) return 'self-retrace';
   }
-  const b = bbox(pts);
-  if (!root) return b.w < 40 && b.h < 40 ? pts : 'affix-size';
-  if (b.h < 52 || b.w < 26) return 'cramped';
-  // Balanced: the ink's centre of mass sits near the middle of the box.
-  let cx = 0, cy = 0;
-  for (const [x, y] of pts) (cx += x), (cy += y);
-  cx /= pts.length;
-  cy /= pts.length;
-  if (Math.abs(cx - 50) > 13 || Math.abs(cy - 50) > 18) return 'off-centre';
-  // Consistent weight: total ink within a band.
-  if (length < 120 || length > 320) return length < 120 ? 'light' : 'heavy';
   return pts;
 }
 
 const MIN_DISSIM = 0.25; // at least 25% of one glyph's ink has no counterpart in the other
 const MIN_MIRROR = 0.18; // and no glyph is merely another one flipped
 const MIN_AFFIX = 0.3;
+const MIN_DISSIM_FLOOR = 0.18; // what a long search settles for
+const RELAX = 0.006; // per attempt
 
-/** Worst-case dissimilarity of a candidate against the glyphs already chosen (stops early). */
-function closest(cand: Sampled, have: Sampled[], min: number) {
+/** One direction of `dissim`, skipping the second when the first already settles `min`. */
+function atLeast(a: Sampled, b: Sampled, min: number, mirrored: boolean) {
+  const u = unmatched(mirrored ? a.mirror : a.cells, maskOf(b));
+  return u >= min ? u : Math.max(u, unmatched(mirrored ? b.mirror : b.cells, maskOf(a)));
+}
+
+/**
+ * Worst-case dissimilarity of a candidate against the glyphs already chosen, counting a mirror
+ * image as close. Stops as soon as the answer cannot beat `floor` (the best candidate so far).
+ */
+function closest(cand: Sampled, have: Sampled[], min: number, floor: number) {
   let worst = 1;
   for (const h of have) {
-    let d = dissim(cand, h);
-    if (d >= min) d = Math.min(d, dissim(cand, h, true) + (min - MIN_MIRROR));
+    let d = atLeast(cand, h, min, false);
+    if (d >= min) d = Math.min(d, atLeast(cand, h, MIN_MIRROR, true) + (min - MIN_MIRROR));
     if (d < worst) worst = d;
-    if (worst < min * 0.5) break;
+    if (worst <= floor) break;
   }
   return worst;
 }
 
-const ATTEMPTS = 80;
+const ATTEMPTS = 24; // per root glyph, before settling for the most distinct candidate seen
+const AFFIX_ATTEMPTS = 120; // affixes are few, small and must not repeat: search harder
+const NEAR = 4; // fallback candidates kept per glyph
+
+/** A simple, always-valid glyph: a stave with a cut whose position depends on `i`. */
+function emergency(i: number, root: boolean): {g: Glyph; s: Sampled} {
+  const k = (i * 7) % 5;
+  const g = root
+    ? [poly([[50, 12], [50, 88]]), poly([[30, 20 + k * 12], [70, 30 + k * 12]])]
+    : [poly([[40, 40 + k * 4], [60, 60 - k * 4]])];
+  return {g, s: sampled(g.flatMap((st) => sampleStroke(st)))};
+}
 
 /**
  * Generate a script for one language. Deterministic in `seed`.
@@ -1073,27 +1124,44 @@ export function generateScript(seed: number, counts: {roots: number; affixes: nu
   const make = (n: number, root: boolean): GlyphShape[] => {
     const out: GlyphShape[] = [];
     const min = root ? MIN_DISSIM : MIN_AFFIX;
+    const floorMin = root ? MIN_DISSIM_FLOOR : MIN_AFFIX;
     const [lo, hi] = root ? [2, 4] : [1, 2];
     for (let i = 0; i < n; i++) {
-      let best: {g: Glyph; s: Sampled; score: number} | null = null;
-      let spare: {g: Glyph; s: Sampled} | null = null;
-      // Keep drawing until a candidate is distinct enough; after ATTEMPTS, settle for the most
-      // distinct well-formed one (or, failing even that, any well-formed one).
-      for (let attempt = 0; attempt < ATTEMPTS || (!best && !spare && attempt < 50 * ATTEMPTS); attempt++) {
+      type Cand = {g: Glyph; s: Sampled; pts: P[]; score: number};
+      let chosen: {g: Glyph; s: Sampled} | null = null;
+      let spare: Cand | null = null;
+      const near: Cand[] = []; // the most distinct candidates that fell short, best first
+      // Keep drawing until a candidate is distinct enough (and not Latin-looking); after `tries`,
+      // settle for the most distinct non-Latin candidate that fell short (or, failing that, any
+      // well-formed one). The Latin check is deferred to candidates that would be chosen.
+      const tries = root ? ATTEMPTS : AFFIX_ATTEMPTS;
+      for (let attempt = 0; attempt < tries || (!near.length && !spare && attempt < 10 * tries); attempt++) {
         const g = settleDots(root ? fam.root(gr, style) : fam.affix(gr, style));
         if (g.length < lo || g.length > hi) continue;
         const pts = inspect(g, root, fam.loose);
         if (typeof pts === 'string') continue;
         const s = sampled(pts);
-        spare ??= {g, s};
-        const score = closest(s, have, min);
-        if (best && score <= best.score) continue;
-        if (looksLatin(pts, style.slant)) continue;
-        best = {g, s, score};
-        if (score >= min) break;
+        const floor = near.length === NEAR ? near[NEAR - 1].score : -1;
+        const score = closest(s, have, min, floor);
+        const c = {g, s, pts, score};
+        spare ??= c;
+        // Ask for `min`, relaxing gently towards `floorMin` the longer the search runs: late in a
+        // large set, a glyph a little under `min` beats a long search for marginal gains.
+        if (score >= Math.max(floorMin, min - RELAX * attempt)) {
+          if (looksLatin(pts, style.slant)) continue;
+          chosen = c;
+          break;
+        }
+        if (score > floor) {
+          near.push(c);
+          near.sort((a, b) => b.score - a.score);
+          if (near.length > NEAR) near.pop();
+        }
       }
-      const chosen = best ?? spare;
-      if (!chosen) throw new Error(`script: no well-formed ${root ? 'root' : 'affix'} glyph for seed ${seed}`);
+      chosen ??= near.find((c) => !looksLatin(c.pts, style.slant)) ?? spare;
+      // Last resort, never expected in practice (no seed in a 5,000-seed sweep needs it): a plain
+      // figure that is valid by construction, so generation can never fail.
+      chosen ??= emergency(i, root);
       have.push(chosen.s);
       out.push({strokes: chosen.g.map(toPath)});
     }

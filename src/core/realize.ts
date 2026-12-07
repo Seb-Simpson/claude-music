@@ -55,7 +55,7 @@ export const english = (m: Meaning): string => {
   const verb = m.past ? PAST[m.verb] : m.subj.plural ? m.verb : PRESENT3[m.verb];
   return `${np(m.subj)} ${verb}${m.obj ? ' ' + np(m.obj) : ''}`;
 };
-const plural = (n: string) => (n === 'fish' ? 'fish' : n === 'child' ? 'children' : n === 'woman' ? 'women' : n === 'house' ? 'houses' : n + 's');
+const plural = (n: string) => (n === 'fish' ? 'fishes' : n === 'child' ? 'children' : n === 'woman' ? 'women' : n === 'house' ? 'houses' : n + 's');
 const PAST: Record<string, string> = {see: 'saw', eat: 'ate', chase: 'chased', carry: 'carried', sleep: 'slept', sing: 'sang'};
 const PRESENT3: Record<string, string> = {see: 'sees', eat: 'eats', chase: 'chases', carry: 'carries', sleep: 'sleeps', sing: 'sings'};
 

@@ -1,0 +1,36 @@
+import {describe, expect, it} from 'vitest';
+import {generateLanguage} from '../src/lang';
+import {createEngine} from '../src/puzzle';
+import {verifyPuzzle} from '../src/puzzle/verify';
+import {solveSteps} from '../src/puzzle/deduce';
+
+const engine = createEngine(generateLanguage);
+
+describe('real language + real puzzle engine', () => {
+  it('generates sound, fully reasoned puzzles at every tier', () => {
+    const rows: string[] = [];
+    for (const tier of [1, 2, 3, 4, 5] as const) {
+      const times: number[] = [];
+      const labels: Record<string, number> = {};
+      for (let seed = 1; seed <= 60; seed++) {
+        const t0 = performance.now();
+        const p = engine.practice(tier, seed * 7919);
+        times.push(performance.now() - t0);
+        expect(verifyPuzzle(p).ok).toBe(true);
+        expect(solveSteps(p).complete).toBe(true);
+        labels[p.difficulty.label] = (labels[p.difficulty.label] ?? 0) + 1;
+      }
+      times.sort((a, b) => a - b);
+      rows.push(`tier ${tier}: mean ${(times.reduce((a, b) => a + b) / times.length).toFixed(1)} ms, p95 ${times[Math.floor(times.length * 0.95)].toFixed(1)} ms, max ${times.at(-1)!.toFixed(1)} ms, ${JSON.stringify(labels)}`);
+    }
+    console.log(rows.join('\n'));
+  }, 120_000);
+
+  it('daily puzzles for a fortnight and all tutorials work', () => {
+    for (let d = 0; d < 14; d++) {
+      const p = engine.daily(new Date(2026, 11, 7 + d));
+      expect(verifyPuzzle(p).ok).toBe(true);
+    }
+    for (const n of [1, 2, 3] as const) expect(verifyPuzzle(engine.tutorial(n)).ok).toBe(true);
+  }, 60_000);
+});

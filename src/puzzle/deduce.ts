@@ -917,6 +917,19 @@ const better = (a: Cand, b: Cand) =>
   (a.fact.kind === 'glyph' ? 0 : 1) - (b.fact.kind === 'glyph' ? 0 : 1) ||
   a.pref - b.pref;
 
+/**
+ * Teaching preference: an affix glyph (plural, past, object) that the feature pattern alone proves
+ * ("appears exactly where the scene shows more than one") is explained that way, not by reading
+ * it off a sentence with the grammar known (order / adjpos / affixpos placements), which is sound
+ * but teaches less. Lone steps are kept: they are the simplest of all.
+ */
+const READING: ReadonlySet<Technique> = new Set(['order', 'adjpos', 'affixpos']);
+function preferFeatureProofs(cands: Cand[]): Cand[] {
+  const byPattern = new Set(cands.filter((c) => c.technique === 'affix' && c.fact.kind === 'glyph').map((c) => factKey(c.fact)));
+  if (!byPattern.size) return cands;
+  return cands.filter((c) => !(c.fact.kind === 'glyph' && READING.has(c.technique) && byPattern.has(factKey(c.fact))));
+}
+
 type Known = Fact[] | Partial<Record<GlyphId, MorphemeKey>>;
 const toFacts = (k: Known | undefined): Fact[] =>
   !k ? [] : Array.isArray(k) ? k : (Object.entries(k).filter(([, m]) => m) as [GlyphId, MorphemeKey][]).map(([g, m]) => glyphFact(g, m));
@@ -934,7 +947,7 @@ export function solveSteps(p: Puzzle, known?: Known): {steps: Step[]; complete: 
   const need = needOf(ctx);
   const steps: Step[] = [];
   while (!isComplete(ctx, st, need)) {
-    const cands = [...loneSteps(ctx, st), ...patternSteps(ctx, st), ...readingSteps(ctx, st)];
+    const cands = preferFeatureProofs([...loneSteps(ctx, st), ...patternSteps(ctx, st), ...readingSteps(ctx, st)]);
     if (!cands.length) break;
     let best = cands[0];
     for (const c of cands) if (better(c, best) < 0 || (better(c, best) === 0 && factKey(c.fact) < factKey(best.fact))) best = c;
