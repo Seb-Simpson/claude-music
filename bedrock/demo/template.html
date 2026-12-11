@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bedrock demo</title>
+<meta name="claude:search" content="Interactive demo of Bedrock, a provenance tracer that shows what a news story stands on. Browse an example trail with claim cards, saved snapshots and an earlier-copy warning, or paste an article and its sources to see which quotes and figures are backed by a passage. Plain, mobile-first reading layout.">
+<style>__CSS__
+.demo{background:light-dark(#fff6e5,#2e2512);border-radius:10px;padding:12px 14px;font-size:15px;margin:12px 0}
+.tabs{display:flex;gap:8px;margin:16px 0 4px}.tabs button{background:transparent;color:var(--acc);border:2px solid var(--acc)}.tabs button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.src{border-top:1px dashed var(--line);padding-top:10px}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px;gap:8px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.share{display:none}
+</style>
+</head>
+<body>
+<header class="top"><span class="brand">Bedrock</span><span class="hint">v0.1 demo</span></header>
+<main>
+<p class="demo"><b>Demo.</b> This runs Bedrock's real checking code in your browser. Pages on this site can't fetch other websites, so instead of pasting a link you paste the text yourself. The full version fetches and snapshots links on its own server.</p>
+<div class="tabs" role="group" aria-label="Demo mode"><button id="tEx" aria-pressed="true">Example trail</button><button id="tTry" aria-pressed="false">Try it with your own text</button></div>
+<div id="ex"></div>
+<div id="try" hidden>
+  <form id="f" class="box">
+    <label for="it">The item: a news story, post or forwarded message</label>
+    <div class="row"><input id="ititle" placeholder="Headline" aria-label="Headline"><input id="iurl" placeholder="https://… (optional)" aria-label="Item link"><input id="idate" type="date" aria-label="Item date"></div>
+    <textarea id="it" rows="7" required></textarea>
+    <div id="srcs"></div>
+    <button type="submit">Check claims</button>
+    <p class="hint">Nothing you paste leaves your browser.</p>
+  </form>
+  <div id="out"></div>
+</div>
+</main>
+<footer>Bedrock · evidence, not verdicts. Example data comes from Bedrock's test site, not real news.</footer>
+<script type="application/json" id="data">__DATA__</script>
+<script type="module">
+__CODE__
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = (id) => document.getElementById(id);
+const inner = (doc) => doc.slice(doc.indexOf('<main>') + 6, doc.lastIndexOf('</main>'));
+$('ex').innerHTML = inner(trace(D.example));
+const S = D.sample;
+$('ititle').value = S.item.title; $('idate').value = S.item.date; $('it').value = S.item.text;
+$('srcs').innerHTML = [0, 1, 2].map((i) => `<div class="src box" style="margin:0;border:0;padding:10px 0 0"><label for="s${i}">Source ${i + 1}${i ? ' (optional)' : ''}: text it cites, or a copy of it</label>
+<div class="row"><input id="s${i}t" placeholder="Title" aria-label="Source ${i + 1} title"><input id="s${i}u" placeholder="https://…" aria-label="Source ${i + 1} link"><input id="s${i}d" type="date" aria-label="Source ${i + 1} date"></div>
+<textarea id="s${i}" rows="4"></textarea></div>`).join('');
+S.sources.forEach((s, i) => { $(`s${i}t`).value = s.title; $(`s${i}u`).value = s.url; $(`s${i}d`).value = s.date; $(`s${i}`).value = s.text; });
+const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+const iso = (d) => (d ? new Date(d + 'T00:00:00Z').toISOString() : null);
+const okUrl = (u) => (/^https?:\/\/\S+$/i.test(u) ? u : '');
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const now = new Date().toISOString();
+  const text = $('it').value.trim();
+  const nodes = [{ ref: 0, url: okUrl($('iurl').value.trim()), title: $('ititle').value.trim() || 'Pasted item', siteName: 'Pasted item', depth: 0, parent: null,
+    status: 'ok', publishedAt: iso($('idate').value), sha256: await sha(text), fetchedAt: now, text, sourceType: 'secondary' }];
+  for (const i of [0, 1, 2]) {
+    const t = $(`s${i}`).value.trim();
+    if (!t) continue;
+    const url = okUrl($(`s${i}u`).value.trim()); const title = $(`s${i}t`).value.trim() || `Source ${i + 1}`;
+    nodes.push({ ref: nodes.length, url, finalUrl: url, title, linkText: title, siteName: url ? new URL(url).hostname : 'Pasted source', depth: 1, parent: 0,
+      status: 'ok', publishedAt: iso($(`s${i}d`).value), sha256: await sha(t), fetchedAt: now, text: t, sourceType: sourceType(url || 'https://x.invalid/', title) });
+  }
+  const result = buildResult(nodes);
+  result.nodes = nodes.map(({ text, ...n }) => n);
+  $('out').innerHTML = inner(trace({ id: 'demo', expiresAt: new Date(Date.now() + 30 * 864e5).toISOString(), result }));
+  $('out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+const tab = (ex) => { $('ex').hidden = !ex; $('try').hidden = ex; $('tEx').setAttribute('aria-pressed', ex); $('tTry').setAttribute('aria-pressed', !ex); };
+$('tEx').addEventListener('click', () => tab(true)); $('tTry').addEventListener('click', () => tab(false));
+}
+</script>
+</body>
+</html>

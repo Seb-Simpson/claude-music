@@ -48,7 +48,8 @@ function readForm(req, limit = 16_384) {
 export function createApp({ store, fetchOptions = FETCH_DEFAULTS, traceOptions = {}, limits = {}, trustProxy = false } = {}) {
   const traceLimit = rateLimiter(limits.trace || { capacity: 5, perMinute: 5 });
   const searchLimit = rateLimiter(limits.search || { capacity: 20, perMinute: 20 });
-  const clientKey = (req) => (trustProxy && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : req.socket.remoteAddress) || 'unknown';
+  // Behind a trusted proxy use the right-most X-Forwarded-For entry: the one the proxy added. Left entries are client-controlled.
+  const clientKey = (req) => (trustProxy && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',').pop().trim() : req.socket.remoteAddress) || 'unknown';
 
   const send = (res, status, body, type = 'text/html; charset=utf-8', extra = {}) => {
     res.writeHead(status, { ...SECURITY_HEADERS, 'content-type': type, 'cache-control': 'no-store', ...extra });

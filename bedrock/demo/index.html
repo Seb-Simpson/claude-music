@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bedrock demo</title>
+<meta name="claude:search" content="Interactive demo of Bedrock, a provenance tracer that shows what a news story stands on. Browse an example trail with claim cards, saved snapshots and an earlier-copy warning, or paste an article and its sources to see which quotes and figures are backed by a passage. Plain, mobile-first reading layout.">
+<style>:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#121417);--ink:light-dark(#1a1c20,#eceef1);--mute:light-dark(#5d636e,#9aa1ad);--line:light-dark(#e2e0da,#2a2e35);--card:light-dark(#ffffff,#1a1d22);--acc:light-dark(#8a4b14,#e0a465);--ok:light-dark(#1d6b3a,#6fcf97);--no:light-dark(#6b6f78,#9aa1ad)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--acc)}
+.top{display:flex;justify-content:space-between;align-items:center;max-width:820px;margin:0 auto;padding:16px 20px}
+.brand{font-weight:800;font-size:22px;text-decoration:none;color:var(--ink)}
+main{max-width:820px;margin:0 auto;padding:0 20px 40px}
+footer{max-width:820px;margin:0 auto;padding:24px 20px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:8px 0 12px}
+h2{font-size:21px;margin:0 0 10px}
+section{padding:20px 0;border-bottom:1px solid var(--line)}
+.hero p{font-size:19px;max-width:60ch}
+.box{display:grid;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+label{font-weight:600}
+input,textarea,button{font:inherit;font-size:16px;border-radius:8px;min-height:44px}
+input,textarea{padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+button{padding:10px 18px;border:0;background:var(--acc);color:var(--bg);font-weight:700;cursor:pointer;justify-self:start}
+button.ghost{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hint,.meta,.k{color:var(--mute);font-size:14px;margin:2px 0}
+.k{font-weight:600}
+.mono{font-family:ui-monospace,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+.error{background:light-dark(#fdecea,#3a1a17);border-left:4px solid #c0392b;padding:12px;border-radius:6px}
+.alert{background:light-dark(#fff6e5,#2e2512);padding:16px;border-radius:10px;border:0;margin:16px 0}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.figs div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:14px;color:var(--mute)}
+.figs b{display:block;font-size:26px;color:var(--ink)}
+.trail,.claims{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.node{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.node.d1{margin-left:16px}.node.d2,.node.d3{margin-left:32px}
+.nt{font-weight:600;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--line);color:var(--ink);margin-left:4px}
+.tag.p{background:light-dark(#e3f1e8,#173323)}.tag.c{background:light-dark(#fff0d6,#3a2c10)}.tag.o{background:light-dark(#e6eaf7,#1d2440)}
+.claim{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--no);border-radius:10px;padding:12px}
+.claim.found{border-left-color:var(--ok)}
+.claim .ct{margin:0 0 6px}
+.claim .st{font-weight:700;font-size:14px;margin:0}
+.claim.found .st{color:var(--ok)}.claim.echoed{border-left-color:var(--acc)}.claim.echoed .st{color:var(--acc)}.claim.not_found .st{color:var(--no)}
+blockquote{margin:8px 0;padding:8px 12px;border-left:3px solid var(--line);color:var(--ink);background:var(--bg);overflow-wrap:anywhere}
+@media(max-width:520px){.figs{grid-template-columns:minmax(0,1fr)}.node.d1,.node.d2,.node.d3{margin-left:8px}}
+
+.demo{background:light-dark(#fff6e5,#2e2512);border-radius:10px;padding:12px 14px;font-size:15px;margin:12px 0}
+.tabs{display:flex;gap:8px;margin:16px 0 4px}.tabs button{background:transparent;color:var(--acc);border:2px solid var(--acc)}.tabs button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.src{border-top:1px dashed var(--line);padding-top:10px}.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 150px;gap:8px}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.share{display:none}
+</style>
+</head>
+<body>
+<header class="top"><span class="brand">Bedrock</span><span class="hint">v0.1 demo</span></header>
+<main>
+<p class="demo"><b>Demo.</b> This runs Bedrock's real checking code in your browser. Pages on this site can't fetch other websites, so instead of pasting a link you paste the text yourself. The full version fetches and snapshots links on its own server.</p>
+<div class="tabs" role="group" aria-label="Demo mode"><button id="tEx" aria-pressed="true">Example trail</button><button id="tTry" aria-pressed="false">Try it with your own text</button></div>
+<div id="ex"></div>
+<div id="try" hidden>
+  <form id="f" class="box">
+    <label for="it">The item: a news story, post or forwarded message</label>
+    <div class="row"><input id="ititle" placeholder="Headline" aria-label="Headline"><input id="iurl" placeholder="https://… (optional)" aria-label="Item link"><input id="idate" type="date" aria-label="Item date"></div>
+    <textarea id="it" rows="7" required></textarea>
+    <div id="srcs"></div>
+    <button type="submit">Check claims</button>
+    <p class="hint">Nothing you paste leaves your browser.</p>
+  </form>
+  <div id="out"></div>
+</div>
+</main>
+<footer>Bedrock · evidence, not verdicts. Example data comes from Bedrock's test site, not real news.</footer>
+<script type="application/json" id="data">{"example":{"id":"17S3cM3RCWSA","inputUrl":"https://daily-example.test/story","createdAt":"2026-12-11T22:30:21.342Z","expiresAt":"2027-01-10T22:30:21.342Z","result":{"root":0,"nodes":[{"ref":0,"url":"https://daily-example.test/story","depth":0,"parent":null,"linkText":null,"finalUrl":"https://daily-example.test/story","contentType":"text/html; charset=utf-8","status":"ok","snapshotId":1,"sha256":"16a512257ad71d1afa456fd99cb97be4b9c593029d421706b8af94a31963fc59","fetchedAt":"2026-12-11T22:30:21.326Z","title":"Bridge to close for repairs","siteName":"Daily Example","publishedAt":"2026-03-05T09:00:00.000Z","sourceType":"secondary"},{"ref":1,"url":"https://daily-example.test/report","depth":1,"parent":0,"linkText":"council report","finalUrl":"https://daily-example.test/report","contentType":"text/html; charset=utf-8","status":"ok","snapshotId":2,"sha256":"074d56736339b93d2d36d583ee0869de4cafd637cd2a8e52e78c69c474c276fa","fetchedAt":"2026-12-11T22:30:21.332Z","title":"Council report: Bridge repairs","siteName":"127.0.0.1","publishedAt":"2026-02-20T00:00:00.000Z","sourceType":"primary"},{"ref":2,"url":"https://daily-example.test/minutes.pdf","depth":1,"parent":0,"linkText":"the minutes (PDF)","finalUrl":"https://daily-example.test/minutes.pdf","contentType":"application/pdf","status":"not_text","sourceType":"primary","title":null},{"ref":3,"url":"https://daily-example.test/moved","depth":1,"parent":0,"linkText":"a statement","status":"failed","error":"blocked_address: That address is not on the public internet."},{"ref":4,"url":"https://daily-example.test/blog","depth":1,"parent":0,"linkText":"first reported here","finalUrl":"https://daily-example.test/blog","contentType":"text/html; charset=utf-8","status":"ok","snapshotId":3,"sha256":"b45f12720b712f6201c772b3320d96d95888501ab0fbb9f70d6de2c9f76b7f53","fetchedAt":"2026-12-11T22:30:21.335Z","title":"Local blog \u003cscript>alert(1)\u003c/script>","siteName":"127.0.0.1","publishedAt":"2026-03-01T08:00:00.000Z","sourceType":"secondary","relation":"copy"}],"claims":[{"text":"“We will close the bridge for six weeks,” said the mayor at a meeting on Tuesday evening in the town hall.","quotes":["We will close the bridge for six weeks,"],"numbers":[],"status":"found","method":"exact quote","evidence":{"ref":1,"url":"https://daily-example.test/report","title":"Council report: Bridge repairs","passage":"The mayor told councillors: “We will close the bridge for six weeks,” while works are completed."}},{"text":"The repairs will cost 4.2 million pounds, according to the council report published last month.","quotes":[],"numbers":["4.2 million"],"status":"found","method":"same number and wording","evidence":{"ref":1,"url":"https://daily-example.test/report","title":"Council report: Bridge repairs","passage":"The council has approved repairs that will cost 4.2 million pounds in total over two financial years."}},{"text":"Officials say 300 drivers use the bridge every single day during the busy morning rush hour.","quotes":[],"numbers":["300"],"status":"echoed","method":"same number and wording","evidence":{"ref":4,"url":"https://daily-example.test/blog","title":"Local blog \u003cscript>alert(1)\u003c/script>","passage":"Officials say 300 drivers use the bridge every single day during the busy morning rush hour."}}],"oldest":1,"primary":[1,2],"unknowns":["1 linked page could not be fetched, so its content is not checked.","1 claim was not found word-for-word in any independent source. That does not make it false.","Pages that this item did not link to are not searched yet, so earlier appearances elsewhere may exist."],"earlierCopy":4}},"sample":{"item":{"title":"Bridge to close for repairs","date":"2026-03-05","text":"Bridge to close for repairs\nThe town bridge will shut next month while engineers replace the deck and strengthen the old supports underneath.\n“We will close the bridge for six weeks,” said the mayor at a meeting on Tuesday evening in the town hall.\nThe repairs will cost 4.2 million pounds, according to the council report published last month.\nOfficials say 300 drivers use the bridge every single day during the busy morning rush hour.\nSee the council report , this first reported here\nand the minutes (PDF) and a statement ."},"sources":[{"title":"Council report: Bridge repairs","url":"https://council.example.gov/report","date":"2026-02-20","text":"The mayor told councillors: “We will close the bridge for six weeks,” while works are completed.\nThe council has approved repairs that will cost 4.2 million pounds in total over two financial years."},{"title":"Local blog post","url":"https://blog.example/bridge","date":"2026-03-01","text":"The town bridge will shut next month while engineers replace the deck and strengthen the old supports underneath.\nThe repairs will cost 4.2 million pounds, according to the council report published last month.\nOfficials say 300 drivers use the bridge every single day during the busy morning rush hour."}]}}</script>
+<script type="module">
+// Deterministic analysis: source typing, claim extraction, verbatim evidence matching, copy detection.
+// No model output is ever shown as evidence: a claim is only "found" if a stored passage contains it.
+
+const PRIMARY_HOSTS = /(\.gov|\.gov\.[a-z]{2}|\.mil|\.edu|\.ac\.[a-z]{2}|\.gouv\.fr|\.europa\.eu|(^|\.)who\.int|(^|\.)un\.org|(^|\.)doi\.org|(^|\.)arxiv\.org|(^|\.)courtlistener\.com|(^|\.)nih\.gov|(^|\.)legislation\.gov\.uk)$/i;
+const PRIMARY_WORDS = /\b(report|study|paper|filing|ruling|judg(e)?ment|dataset|data set|minutes|statement|press release|transcript|survey|official|court|preprint)\b/i;
+const FOLLOW_WORDS = /\b(source|according|reported|original|first|via|cited|read more)\b/i;
+const DOC_EXT = /\.(pdf|csv|xlsx?|docx?|json)(\?|$)/i;
+const SKIP = /\/(share|sharer|intent\/tweet|login|signin|subscribe|privacy|terms|cookies?)\b|^mailto:|whatsapp|\.(jpe?g|png|gif|webp|mp4|mp3|zip)(\?|$)/i;
+
+function sourceType(url, linkText = '') {
+  let host = '';
+  try { host = new URL(url).hostname; } catch { return 'secondary'; }
+  if (PRIMARY_HOSTS.test(host) || DOC_EXT.test(url) || PRIMARY_WORDS.test(linkText)) return 'primary';
+  return 'secondary';
+}
+
+function selectLinks(pageUrl, links, limit = 6) {
+  const host = new URL(pageUrl).hostname;
+  return links
+    .filter((l) => l.url !== pageUrl && !SKIP.test(l.url))
+    .map((l) => {
+      const external = new URL(l.url).hostname !== host;
+      const score = (external ? 2 : 0) + (PRIMARY_WORDS.test(l.text) || PRIMARY_WORDS.test(l.url) ? 3 : 0) + (FOLLOW_WORDS.test(l.text) ? 2 : 0) + (sourceType(l.url, l.text) === 'primary' ? 3 : 0);
+      return { ...l, score };
+    })
+    .filter((l) => l.score >= 2)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit);
+}
+
+function normalize(s) {
+  return s.toLowerCase().replace(/[^\p{L}\p{N}%]+/gu, ' ').trim();
+}
+
+function sentences(text) {
+  return text
+    .split('\n')
+    .flatMap((p) => p.split(/(?<=[.!?…]["”’)]?)\s+(?=["“‘(]?[\p{Lu}\d])/u))
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+const STOP = new Set('that this with from have were their there which would about after said says been into they will more than also over what when where while them then other some these those just only very most such being because could should'.split(' '));
+const contentWords = (s) => new Set(normalize(s).split(' ').filter((w) => w.length >= 4 && !STOP.has(w)));
+const NUMBER = /\b\d[\d,.]*\s?(%|percent|per cent|million|billion|thousand|trillion)?/gi;
+const isYear = (n) => /^(19|20)\d\d$/.test(n.trim());
+
+function extractClaims(text, max = 10) {
+  const out = [];
+  for (const s of sentences(text)) {
+    if (s.length < 40 || s.length > 400) continue;
+    const quotes = [...s.matchAll(/[“"]([^”"]{12,300})[”"]/g)].map((m) => m[1].trim()).filter((q) => q.split(/\s+/).length >= 4);
+    const numbers = (s.match(NUMBER) || []).map((n) => n.trim()).filter((n) => !isYear(n) && /\d/.test(n));
+    if (quotes.length || numbers.length) out.push({ text: s, quotes, numbers });
+  }
+  return [...out.filter((c) => c.quotes.length), ...out.filter((c) => !c.quotes.length)].slice(0, max);
+}
+
+// sources: [{ ref, url, title, text }] -> claim with status 'found' | 'not_found' and evidence passage.
+function verifyClaim(claim, sources) {
+  for (const q of claim.quotes) {
+    const nq = normalize(q);
+    for (const src of sources) {
+      const passage = sentences(src.text).find((s) => normalize(s).includes(nq));
+      if (passage) return { ...claim, status: 'found', method: 'exact quote', evidence: { ref: src.ref, url: src.url, title: src.title, passage } };
+    }
+  }
+  const words = contentWords(claim.text);
+  for (const n of claim.numbers) {
+    const nn = normalize(n);
+    for (const src of sources) {
+      for (const s of sentences(src.text)) {
+        if (!(' ' + normalize(s) + ' ').includes(' ' + nn + ' ')) continue;
+        const sw = contentWords(s);
+        const overlap = [...words].filter((w) => sw.has(w)).length / Math.max(words.size, 1);
+        if (overlap >= 0.4) return { ...claim, status: 'found', method: 'same number and wording', evidence: { ref: src.ref, url: src.url, title: src.title, passage: s } };
+      }
+    }
+  }
+  return { ...claim, status: 'not_found', evidence: null };
+}
+
+// Share of the root's substantial sentences that appear verbatim in another text.
+function copyShare(rootText, otherText) {
+  const rs = sentences(rootText).filter((s) => s.length >= 60).map(normalize);
+  if (rs.length < 2) return 0;
+  const other = normalize(otherText);
+  return rs.filter((s) => other.includes(s)).length / rs.length;
+}
+
+// Turns fetched trail nodes ({ref, status, text, publishedAt, sourceType, ...}, root has ref 0) into the trace result.
+// Shared by the server and the in-browser demo so both apply exactly the same rules.
+function buildResult(nodes) {
+  const root = nodes[0];
+  const result = { root: null, nodes: [], claims: [], oldest: null, primary: [], unknowns: [] };
+  if (root.status !== 'ok') {
+    result.unknowns.push(root.status === 'not_text'
+      ? 'This link is not a web page or plain text, so it could not be read. Document and image tracing come later.'
+      : `The link could not be fetched (${root.error}).`);
+  } else {
+    const others = nodes.filter((n) => n.ref !== 0 && n.status === 'ok');
+    for (const n of others) {
+      const share = copyShare(root.text, n.text);
+      if (share >= 0.3) n.relation = 'copy';
+    }
+    const independent = others.filter((n) => n.relation !== 'copy');
+    const copies = others.filter((n) => n.relation === 'copy');
+    result.claims = extractClaims(root.text).map((c) => {
+      const v = verifyClaim(c, independent);
+      if (v.status === 'found') return v;
+      const echo = verifyClaim(c, copies); // a copy of the same text repeating it is not evidence
+      return echo.status === 'found' ? { ...echo, status: 'echoed' } : v;
+    });
+    const dated = nodes.filter((n) => n.publishedAt).sort((a, b) => a.publishedAt.localeCompare(b.publishedAt));
+    result.oldest = dated[0] ? dated[0].ref : null;
+    const earlierCopy = others.find((n) => n.relation === 'copy' && n.publishedAt && root.publishedAt && n.publishedAt < root.publishedAt);
+    if (earlierCopy) result.earlierCopy = earlierCopy.ref;
+    const undated = nodes.filter((n) => n.status === 'ok' && !n.publishedAt).length;
+    const failed = nodes.filter((n) => n.status === 'failed').length;
+    const unfound = result.claims.filter((c) => c.status !== 'found').length;
+    if (!root.publishedAt) result.unknowns.push('The item does not state when it was published.');
+    if (undated) result.unknowns.push(`${undated} page${undated > 1 ? 's' : ''} in the trail give${undated > 1 ? '' : 's'} no publication date.`);
+    if (failed) result.unknowns.push(`${failed} linked page${failed > 1 ? 's' : ''} could not be fetched, so ${failed > 1 ? 'their' : 'its'} content is not checked.`);
+    if (unfound) result.unknowns.push(`${unfound} claim${unfound > 1 ? 's were' : ' was'} not found word-for-word in any independent source. That does not make ${unfound > 1 ? 'them' : 'it'} false.`);
+    if (others.length === 0) result.unknowns.push('The item links to no sources we could follow.');
+    result.unknowns.push('Pages that this item did not link to are not searched yet, so earlier appearances elsewhere may exist.');
+  }
+  result.primary = nodes.filter((n) => n.sourceType === 'primary' && n.ref !== 0).map((n) => n.ref);
+  result.root = 0;
+  return result;
+}
+
+// Server-rendered HTML. Every interpolated value is escaped unless explicitly wrapped in raw().
+const RAW = Symbol('raw');
+const raw = (s) => ({ [RAW]: String(s) });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const fmt = (v) => (v == null || v === false ? '' : Array.isArray(v) ? v.map(fmt).join('') : v[RAW] !== undefined ? v[RAW] : esc(v));
+function h(strings, ...vals) {
+  let out = strings[0];
+  vals.forEach((v, i) => { out += fmt(v) + strings[i + 1]; });
+  return raw(out);
+}
+
+const safeHref = (u) => (/^https?:\/\//i.test(u || '') ? u : '#');
+const ext = (url, label) => h`<a href="${safeHref(url)}" rel="nofollow noopener noreferrer ugc">${label || url}</a>`;
+const day = (iso) => (iso ? new Date(iso).toISOString().slice(0, 10) : null);
+const when = (iso) => (iso ? new Date(iso).toISOString().replace('T', ' ').slice(0, 16) + ' UTC' : null);
+
+function page(title, body) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><header class="top"><a href="/" class="brand">Bedrock</a><nav><a href="/method">Method</a></nav></header>
+<main>${fmt(body)}</main>
+<footer>Bedrock v0.1 · evidence, not verdicts · <a href="/method">how this works</a></footer></body></html>`;
+}
+
+const inputs = (url = '', text = '') => h`
+<form method="post" action="/trace" class="box">
+  <label for="url">Paste a link</label>
+  <input id="url" name="url" type="url" required maxlength="2000" placeholder="https://example.com/story" value="${url}">
+  <button type="submit">Trace it</button>
+</form>
+<form method="post" action="/search" class="box">
+  <label for="text">Or paste a quote or forwarded message</label>
+  <textarea id="text" name="text" required maxlength="2000" rows="3">${text}</textarea>
+  <button type="submit" class="ghost">Find where it appears</button>
+  <p class="hint">Pasted text is searched and then discarded. It is not stored.</p>
+</form>`;
+
+const home = (error) => page('Bedrock: see what a story stands on', h`
+<section class="hero"><h1>See what a story stands on.</h1>
+<p>Paste a link. Bedrock follows what it cites, saves a fingerprinted copy of every page, and shows which claims are backed by a passage you can read yourself.</p></section>
+${error ? h`<p class="error" role="alert">${error}</p>` : ''}
+${inputs()}`);
+
+const STATUS = { ok: 'Snapshotted', not_text: 'Not a web page (not read)', failed: 'Could not fetch' };
+
+function nodeRow(n, r) {
+  const tags = [
+    n.ref === 0 ? h`<span class="tag">This item</span>` : '',
+    n.sourceType === 'primary' ? h`<span class="tag p">Likely primary source</span>` : '',
+    n.relation === 'copy' ? h`<span class="tag c">Shares its text</span>` : '',
+    r.oldest === n.ref ? h`<span class="tag o">Oldest dated</span>` : '',
+  ];
+  return h`<li class="node d${Math.min(n.depth, 3)}" id="n${n.ref}">
+  <div class="nt">${ext(n.finalUrl || n.url, n.title || n.url)} ${tags}</div>
+  <div class="meta">${n.siteName || ''}${n.publishedAt ? h` · published ${day(n.publishedAt)}` : ' · no date given'} · ${STATUS[n.status]}${n.error ? h` (${n.error})` : ''}</div>
+  ${n.parent != null ? h`<div class="meta">Cited by <a href="#n${n.parent}">#${n.parent}</a>${n.linkText ? h` as “${n.linkText}”` : ''}</div>` : ''}
+  ${n.sha256 ? h`<div class="meta mono">sha256 ${n.sha256.slice(0, 16)}… · saved ${when(n.fetchedAt)}</div>` : ''}
+</li>`;
+}
+
+function trace(t) {
+  const r = t.result;
+  const byRef = Object.fromEntries(r.nodes.map((n) => [n.ref, n]));
+  const root = byRef[0];
+  const found = r.claims.filter((c) => c.status === 'found').length;
+  const oldest = r.oldest != null ? byRef[r.oldest] : null;
+  return page(`Trail: ${root.title || root.url}`, h`
+<section class="item">
+  <p class="k">Provenance trail</p>
+  <h1>${root.title || root.url}</h1>
+  <p class="meta">${ext(root.finalUrl || root.url)}${root.publishedAt ? h` · published ${day(root.publishedAt)}` : ''}</p>
+  <div class="figs">
+    <div><b>${r.nodes.filter((n) => n.status === 'ok').length}</b>pages saved</div>
+    <div><b>${r.primary.length}</b>likely primary sources</div>
+    <div><b>${found}/${r.claims.length}</b>claims found in a source</div>
+  </div>
+</section>
+${r.earlierCopy != null ? h`<section class="alert"><h2>An earlier copy exists</h2><p>${ext(byRef[r.earlierCopy].finalUrl, byRef[r.earlierCopy].title)} contains much of the same text and was published ${day(byRef[r.earlierCopy].publishedAt)}, before this item.</p></section>` : ''}
+${oldest ? h`<section><h2>Oldest dated item in this trail</h2><p>${ext(oldest.finalUrl || oldest.url, oldest.title)} · ${day(oldest.publishedAt)}</p></section>` : ''}
+<section><h2>Claims</h2>
+${r.claims.length ? h`<ol class="claims">${r.claims.map((c) => h`<li class="claim ${c.status}">
+  <p class="ct">${c.text}</p>
+  ${c.status === 'found'
+    ? h`<p class="st">Found in a cited source (${c.method})</p><blockquote>${c.evidence.passage}</blockquote><p class="meta">${ext(c.evidence.url, c.evidence.title)} · <a href="#n${c.evidence.ref}">trail #${c.evidence.ref}</a></p>`
+    : c.status === 'echoed'
+      ? h`<p class="st">Only repeated in a copy of this same text, not independently sourced</p><p class="meta">${ext(c.evidence.url, c.evidence.title)} · <a href="#n${c.evidence.ref}">trail #${c.evidence.ref}</a></p>`
+      : h`<p class="st">Not found in any fetched source</p>`}
+</li>`)}</ol>` : h`<p>No checkable claims (quotes or figures) were found in this item.</p>`}
+</section>
+<section><h2>The trail</h2><ol class="trail">${r.nodes.map((n) => nodeRow(n, r))}</ol></section>
+<section><h2>What we don't know</h2><ul>${r.unknowns.map((u) => h`<li>${u}</li>`)}</ul></section>
+<section class="share"><p>Share this trail: <span class="mono">/trace/${t.id}</span>. It expires on ${day(t.expiresAt)}. <a href="/api/trace/${t.id}">JSON</a></p></section>`);
+}
+
+const search = (text, results) => page('Where this text appears', h`
+<section><p class="k">Text search</p><h1>Where this text appears</h1>
+<blockquote>${text.slice(0, 400)}${text.length > 400 ? '…' : ''}</blockquote>
+${results.length
+    ? h`<p>Found in ${results.length} saved page${results.length > 1 ? 's' : ''}, oldest first.</p><ol class="trail">${results.map((s) => h`<li class="node"><div class="nt">${ext(s.url, s.title || s.url)}</div><div class="meta">${s.site_name || ''} · ${s.published_at ? `published ${day(s.published_at)}` : 'no date given'} · saved ${when(s.fetched_at)}</div></li>`)}</ol>`
+    : h`<p>This text does not appear in any page Bedrock has saved. Bedrock only searches pages it has already traced, so this is not proof it is new or false.</p>`}
+<p class="hint">Your text was not stored.</p></section>
+${inputs('', '')}`);
+
+const method = () => page('How Bedrock works', h`
+<section><h1>How Bedrock works</h1>
+<h2>What a trace does</h2>
+<ol><li>Fetches the page you paste, plus up to 11 pages it links to that look like sources, two levels deep.</li>
+<li>Saves the readable text of each page with a SHA-256 fingerprint and the time it was saved.</li>
+<li>Pulls out sentences with direct quotes or figures, and looks for each one word-for-word in the pages it cites.</li>
+<li>Reads publication dates the pages declare about themselves, and flags pages that share much of the same text.</li></ol>
+<h2>What the labels mean</h2>
+<ul><li><b>Found in a cited source</b>: a saved page contains the quote exactly, or the same figure in matching wording. Click through and read it.</li>
+<li><b>Only repeated in a copy</b>: the only page saying it shares most of its text with the item, so it is an echo, not a source.</li>
+<li><b>Not found</b>: we could not find it in the pages we fetched. It may still be true.</li>
+<li><b>Likely primary source</b>: a guess from the address and link text (government, court, university, official documents). Check it.</li></ul>
+<h2>What Bedrock will not do</h2>
+<ul><li>No true/false verdicts, bias scores or ratings of outlets.</li><li>No feed, no ads, no tracking scripts. This site runs no JavaScript in your browser.</li>
+<li>No AI writing evidence. Every passage shown is copied from a saved page.</li></ul>
+<h2>Privacy</h2><p>No accounts. Traces expire after 30 days. Text you paste into the search box is not stored. We do not log IP addresses.</p></section>`);
+
+const notFound = () => page('Not found', h`<section><h1>Trail not found</h1><p>It may have expired. Trails are kept for 30 days.</p><p><a href="/">Trace something</a></p></section>`);
+const errorPage = (msg) => page('Something went wrong', h`<section><h1>Something went wrong</h1><p>${msg}</p><p><a href="/">Back</a></p></section>`);
+
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const $ = (id) => document.getElementById(id);
+const inner = (doc) => doc.slice(doc.indexOf('<main>') + 6, doc.lastIndexOf('</main>'));
+$('ex').innerHTML = inner(trace(D.example));
+const S = D.sample;
+$('ititle').value = S.item.title; $('idate').value = S.item.date; $('it').value = S.item.text;
+$('srcs').innerHTML = [0, 1, 2].map((i) => `<div class="src box" style="margin:0;border:0;padding:10px 0 0"><label for="s${i}">Source ${i + 1}${i ? ' (optional)' : ''}: text it cites, or a copy of it</label>
+<div class="row"><input id="s${i}t" placeholder="Title" aria-label="Source ${i + 1} title"><input id="s${i}u" placeholder="https://…" aria-label="Source ${i + 1} link"><input id="s${i}d" type="date" aria-label="Source ${i + 1} date"></div>
+<textarea id="s${i}" rows="4"></textarea></div>`).join('');
+S.sources.forEach((s, i) => { $(`s${i}t`).value = s.title; $(`s${i}u`).value = s.url; $(`s${i}d`).value = s.date; $(`s${i}`).value = s.text; });
+const sha = async (t) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+const iso = (d) => (d ? new Date(d + 'T00:00:00Z').toISOString() : null);
+const okUrl = (u) => (/^https?:\/\/\S+$/i.test(u) ? u : '');
+$('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const now = new Date().toISOString();
+  const text = $('it').value.trim();
+  const nodes = [{ ref: 0, url: okUrl($('iurl').value.trim()), title: $('ititle').value.trim() || 'Pasted item', siteName: 'Pasted item', depth: 0, parent: null,
+    status: 'ok', publishedAt: iso($('idate').value), sha256: await sha(text), fetchedAt: now, text, sourceType: 'secondary' }];
+  for (const i of [0, 1, 2]) {
+    const t = $(`s${i}`).value.trim();
+    if (!t) continue;
+    const url = okUrl($(`s${i}u`).value.trim()); const title = $(`s${i}t`).value.trim() || `Source ${i + 1}`;
+    nodes.push({ ref: nodes.length, url, finalUrl: url, title, linkText: title, siteName: url ? new URL(url).hostname : 'Pasted source', depth: 1, parent: 0,
+      status: 'ok', publishedAt: iso($(`s${i}d`).value), sha256: await sha(t), fetchedAt: now, text: t, sourceType: sourceType(url || 'https://x.invalid/', title) });
+  }
+  const result = buildResult(nodes);
+  result.nodes = nodes.map(({ text, ...n }) => n);
+  $('out').innerHTML = inner(trace({ id: 'demo', expiresAt: new Date(Date.now() + 30 * 864e5).toISOString(), result }));
+  $('out').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+const tab = (ex) => { $('ex').hidden = !ex; $('try').hidden = ex; $('tEx').setAttribute('aria-pressed', ex); $('tTry').setAttribute('aria-pressed', !ex); };
+$('tEx').addEventListener('click', () => tab(true)); $('tTry').addEventListener('click', () => tab(false));
+}
+</script>
+</body>
+</html>

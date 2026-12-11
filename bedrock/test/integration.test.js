@@ -90,3 +90,14 @@ test('rejects bad input, cross-site posts, unknown trails and floods', async () 
   for (let i = 0; i < 5; i++) if ((await post('/trace', { url: 'http://localhost/' })).status === 429) limited = true;
   assert.ok(limited);
 });
+
+test('behind a proxy, spoofed X-Forwarded-For entries cannot dodge the rate limit', async () => {
+  const s2 = openStore(':memory:');
+  const srv = http.createServer(createApp({ store: s2, trustProxy: true, limits: { trace: { capacity: 1, perMinute: 1 } } }));
+  await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const go = (spoof) => fetch(`http://127.0.0.1:${srv.address().port}/trace`, { method: 'POST', body: new URLSearchParams({ url: 'file:///x' }),
+    headers: { 'x-forwarded-for': `${spoof}, 203.0.113.9` } });
+  assert.equal((await go('1.1.1.1')).status, 400);
+  assert.equal((await go('2.2.2.2')).status, 429);
+  srv.close(); s2.close();
+});

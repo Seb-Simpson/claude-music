@@ -42,3 +42,9 @@ Environment: `PORT`, `HOST`, `BEDROCK_DB`, `TRUST_PROXY=1` (only behind a proxy 
 - PDFs and images are noted but not read. Next: PDF text extraction, then image provenance with C2PA.
 - "Disputed" and "opinion" labels need a claim model. When added, it must quote stored passages and pass a verbatim check, as the proposal requires.
 - SQLite on one machine. Next: Postgres, an object store for raw snapshots, and backups.
+
+## Demo and deployment
+- `node demo/build.mjs` builds `demo/index.html`: one static page that runs the real `analyze.js` and `views.js` in the browser.
+  It opens on an example trail and has a paste-your-own-text mode. It cannot fetch links: that needs the server.
+- `render.yaml` (repo root) deploys the full server to Render: New, then Blueprint, then this repo and branch.
+  The free plan's disk is wiped on restart, so trails don't survive a redeploy. Add a persistent disk mounted at `bedrock/data` to keep them.

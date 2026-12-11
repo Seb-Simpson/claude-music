@@ -1,0 +1,19 @@
+# One-click deploy of Bedrock to Render (https://render.com). The app lives in bedrock/.
+services:
+  - type: web
+    name: bedrock
+    runtime: node
+    rootDir: bedrock
+    plan: free
+    buildCommand: npm test
+    startCommand: node src/server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: TRUST_PROXY
+        value: "1"
+      - key: NODE_VERSION
+        value: "22.13.1"
+      - key: BEDROCK_DB
+        value: data/bedrock.db
