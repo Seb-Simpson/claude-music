@@ -1,0 +1,72 @@
+[
+  {
+    "voter_id": "P08-01",
+    "panel": "International users",
+    "persona": "34, software engineer, Bangalore, India",
+    "ranking": ["C25", "C26", "C24", "C15", "C18"],
+    "reason": "Tracing claims to primary sources works on any link I paste, with no 'true/false' verdict and no dependence on local data."
+  },
+  {
+    "voter_id": "P08-02",
+    "panel": "International users",
+    "persona": "28, small trader selling online, Lagos, Nigeria",
+    "ranking": ["C25", "C17", "C21", "C22", "C24"],
+    "reason": "Fake sales and forwarded scam screenshots hit me weekly; Bedrock shows where a claim started, which matters more than a verdict."
+  },
+  {
+    "voter_id": "P08-03",
+    "panel": "International users",
+    "persona": "45, primary school teacher and mother, Sao Paulo, Brazil",
+    "ranking": ["C25", "C23", "C24", "C26", "C27"],
+    "reason": "WhatsApp chains reach my family constantly; Bedrock's shareable trail links let me send receipts, not rumours."
+  },
+  {
+    "voter_id": "P08-04",
+    "panel": "International users",
+    "persona": "62, retired engineer, Berlin, Germany",
+    "ranking": ["C26", "C01", "C25", "C23", "C12"],
+    "reason": "Zero-knowledge, local-first design matches my privacy expectations, and an emergency sheet protects my family if I am incapacitated."
+  },
+  {
+    "voter_id": "P08-05",
+    "panel": "International users",
+    "persona": "22, university student, Jakarta, Indonesia",
+    "ranking": ["C24", "C21", "C25", "C27", "C06"],
+    "reason": "Course workload data from verified students helps me choose before paying tuition; no names means less brigading."
+  },
+  {
+    "voter_id": "P08-06",
+    "panel": "International users",
+    "persona": "39, owner of a small repair shop, Mexico City, Mexico",
+    "ranking": ["C17", "C08", "C25", "C02", "C12"],
+    "reason": "Keeping my shop's hours and phone correct across Google and other directories matters most; Doorplate updates them once from my phone."
+  },
+  {
+    "voter_id": "P08-07",
+    "panel": "International users",
+    "persona": "26, call-centre worker, Manila, Philippines",
+    "ranking": ["C15", "C06", "C23", "C26", "C25"],
+    "reason": "Moveshift covers UK, US, Canada and EU moves, where much of my family lives; its scam checker protects my savings."
+  },
+  {
+    "voter_id": "P08-08",
+    "panel": "International users",
+    "persona": "31, freelance translator, Krakow, Poland",
+    "ranking": ["C16", "C15", "C26", "C06", "C25"],
+    "reason": "Freelancers are asked for income proof I cannot show with a payslip; a signed, expiring income proof solves that for landlords and lenders."
+  },
+  {
+    "voter_id": "P08-09",
+    "panel": "International users",
+    "persona": "19, university student, Nairobi, Kenya",
+    "ranking": ["C24", "C25", "C26", "C21", "C20"],
+    "reason": "Verified course workload data matters before I commit fees; pages appear only once enough real reports exist, so they are trustworthy."
+  },
+  {
+    "voter_id": "P08-10",
+    "panel": "International users",
+    "persona": "58, office worker and carer for ageing parents, Osaka, Japan",
+    "ranking": ["C23", "C26", "C01", "C28", "C25"],
+    "reason": "Ageing parents need coordinated care; Hearthline's shared calendar and handovers reduce the chat-thread chaos my siblings and I face."
+  }
+]
