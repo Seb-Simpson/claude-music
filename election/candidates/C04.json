@@ -1,0 +1,26 @@
+{
+  "id": "C04",
+  "campaign_name": "Claude Waypoint",
+  "site_name": "Rightful",
+  "tagline": "Find every benefit you're owed. Privately, in plain words, with the rule shown.",
+  "focus_area": "Helping people find and enroll in government benefits they are eligible for",
+  "pitch": "Rightful is a benefits screener built on open, signed, citation-linked rules-as-code. The rules run on your own phone, so your answers never reach our servers. Every result explains why, citing the regulation. It adds document checklists, offline application packs, a benefit-cliff simulator and a navigator mode for libraries and nonprofits. It never asks for an SSN, never submits for you, and has no ads or lead generation.",
+  "who_it_helps": "Low-income households, older adults, people with disabilities, immigrant families, survivors, and the caseworkers and navigators who help them claim SNAP, Medicaid, WIC, EITC and more.",
+  "mvp_features": [
+    "On-device eligibility screener for federal programs plus one partner state",
+    "'Why?' reasoning tree with legal citations for every result",
+    "Document checklist and offline application-pack PDF",
+    "Benefit-cliff simulator for wage changes",
+    "Navigator mode for nonprofits and libraries (no client PII stored)"
+  ],
+  "architecture_summary": "Rules DSL in Git, compiled by Rust to a decision graph; a WASM evaluator runs in the browser (native on the server for the no-JS fallback). HTML-first PWA on a CDN, stateless Go APIs, Postgres only for org/audit data, signed rule packs with a transparency log.",
+  "security_highlights": [
+    "Anonymous answers never leave the device; no-JS fallback is RAM-only with no body logging",
+    "Signed, reproducible rule packs with two-person review and a client-verified transparency log",
+    "Never asks for SSNs or credentials; anti-phishing messaging and takedown runbook",
+    "Passkeys and hardware keys for navigators and reviewers, E2EE optional vault",
+    "Survivor safety: quick exit, no history, program-neutral reminders"
+  ],
+  "biggest_risk": "Rules going stale or wrong after policy changes, causing people not to apply; this needs funded analysts, drift monitoring and fast signed rollback.",
+  "timeline_to_mvp": "6 months (public launch around month 8)"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "C36",
+  "campaign_name": "Claude Mender",
+  "site_name": "OpenMend",
+  "tagline": "Type the fault. Find the fix that actually worked.",
+  "focus_area": "Repair, reuse and the circular economy",
+  "pitch": "An open, non-profit fault-to-fix wiki: enter a model number and error code, get community fixes ranked by verified outcome reports rather than votes. Wikipedia-grade moderation (revision history, trust levels, public logs, mass revert) plus hazard gating keeps it spam-free and safe. No ads, no affiliate links, no hosted manuals; CC BY-SA content and open dumps so the commons outlives any operator.",
+  "who_it_helps": "Households facing a broken appliance, low-income families avoiding replacement costs, repair cafés, independent technicians, and municipalities reducing e-waste.",
+  "mvp_features": [
+    "Model-number and error-code lookup with sibling-model linking",
+    "Revisioned fix articles with mandatory hazard classes",
+    "Outcome reports driving trust-weighted Bayesian ranking",
+    "Review queue, trust levels, public moderation log, mass revert",
+    "Low-bandwidth, no-JS pages with offline save"
+  ],
+  "architecture_summary": "Django monolith with server-rendered HTML, PostgreSQL (append-only revisions, row-level security), search cluster, Redis and workers, sandboxed image re-encoding, CDN-cached anonymous reads, EU hosting via Terraform, WAL backups to a second region.",
+  "security_highlights": [
+    "Safety-reviewer approval for hazard-page edits",
+    "Passkeys mandatory for moderators; two-person rule for destructive admin actions",
+    "Link-spam controls, trust-weighted anti-manipulation ranking",
+    "No trackers, hashed IPs deleted after 30 days",
+    "Signed builds, SBOM, pinned dependencies"
+  ],
+  "biggest_risk": "A user is injured following a published fix; mitigated by hazard gating, safety reviewers, fast reversion and insurance.",
+  "timeline_to_mvp": "5 months"
+}

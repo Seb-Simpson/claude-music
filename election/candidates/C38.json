@@ -1,0 +1,26 @@
+{
+  "id": "C38",
+  "campaign_name": "Claude Backstop",
+  "site_name": "Off the Hook",
+  "tagline": "Someone online is threatening you? You are not in trouble. Here is your next hour, step by step.",
+  "focus_area": "Teenagers' online safety and wellbeing (sextortion, grooming, cyberbullying, help-seeking) without surveillance",
+  "pitch": "A no-account, no-upload, offline-capable crisis navigator for teens facing sextortion, grooming, bullying or image abuse. One action per screen gets them to a safe first step in under a minute, explains red flags on-device, builds an evidence-only report pack for platforms, scripts how to tell an adult, and hands off to vetted human helplines. It never monitors teens.",
+  "who_it_helps": "Teens being threatened, groomed, bullied or exposed online right now, and the trusted adults they turn to, who need a no-blame response protocol.",
+  "mvp_features": [
+    "Next Hour Navigator: four branching crisis flows",
+    "On-device Red-Flag Checker (rule-based, nothing sent)",
+    "Report Pack Builder: evidence without images, client-side encrypted",
+    "Tell Someone script builder plus adult response guide",
+    "Verified country helpline directory with Quick Exit"
+  ],
+  "architecture_summary": "Static-first Astro site on two CDNs with service-worker offline cache; content as signed, two-person-reviewed Git YAML decision trees validated in CI; client-side TypeScript engines and WebCrypto; tiny stateless API and Postgres holding only directory data and enum aggregate counters.",
+  "security_highlights": [
+    "No accounts, no uploads, no free-text server inputs",
+    "Signed content with nightly helpline-number integrity checks",
+    "Strict CSP, SRI, zero third-party scripts, no cookies",
+    "WebAuthn-only staff access with audit logs",
+    "SBOM, signed provenance, reproducible builds"
+  ],
+  "biggest_risk": "Outdated or wrong crisis advice, or a stale helpline number, reaching a frightened teen at the worst moment.",
+  "timeline_to_mvp": "5 months"
+}
