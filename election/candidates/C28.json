@@ -1,0 +1,10 @@
+{"id":"C28","campaign_name":"Claude Advocate","site_name":"Redress","tagline":"Get it fixed, refunded or cancelled, and get it in writing.","territory":"Customer service and getting problems resolved with companies (complaints, refunds, cancellations)",
+"pitch":"Redress turns a consumer problem into a step-by-step case: company-specific playbooks, jurisdiction-aware rights from sourced rules, drafted messages, evidence storage, deadline reminders and clear escalation to card disputes, regulators or ombudsmen. It resolves problems rather than just recording complaints.",
+"the_gap":"No trusted place gives company-specific, jurisdiction-aware, stateful guidance to resolve refunds, cancellations and billing disputes; review sites vent, forums go stale, regulator portals are fragmented.",
+"audience":"Any adult who buys products or holds subscriptions and has hit a refund, billing or cancellation problem.",
+"mvp_features":["Guided problem triage and action plan","Company and sector playbooks","Sourced rights engine for launch jurisdictions","Letter and script drafting with evidence checklist","Case tracker with deadline reminders"],
+"architecture_summary":"Next.js and TypeScript API, Postgres, encrypted object storage for evidence, queue workers for reminders, human-reviewed versioned rules as data, and an LLM gateway with redaction used only for phrasing.",
+"security_highlights":["Passkey auth with step-up for exports","Per-user envelope encryption of evidence","Auto-redaction and minimal data retention","Two-person signed review of rules","LLM gateway with untrusted-input handling"],
+"business_model":"Freemium with cheap cancellable paid tier for vault and escalation packs, plus B2B resolution inbox. No ads, data sales or success fees.",
+"biggest_risk":"Drifting into legal advice or publishing stale rules and playbooks.",
+"timeline_to_mvp":"About 16 weeks after a 6-week foundation phase"}

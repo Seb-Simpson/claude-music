@@ -1,0 +1,10 @@
+{"id":"C26","campaign_name":"Claude Lifeboat","site_name":"Lifeboat","tagline":"If you lost your phone, or yourself, tomorrow, would your family be okay?","territory":"Personal digital life (accounts, passwords, photos, files, digital security for ordinary people)",
+"pitch":"Lifeboat maps how your accounts recover each other, finds single points of failure, and turns them into short guided fixes. It verifies photo backups locally and builds an encrypted emergency sheet for family. Zero-knowledge, no passwords ever collected.",
+"the_gap":"No tool shows ordinary people how their email, phone and cloud accounts depend on each other, or prepares family for loss, hacks or death without handing over passwords.",
+"audience":"Anyone with a smartphone and email, plus adult children helping parents with digital safety.",
+"mvp_features":["Local-first Recovery Map with single-point-of-failure score","Guided vendor-specific fix tasks","Hacked/lost-phone SOS triage","Local photo backup verifier","Encrypted emergency sheet with Shamir-shared trusted contacts"],
+"architecture_summary":"Local-first PWA with WebCrypto and IndexedDB; passkey auth; server stores only end-to-end encrypted blobs in Postgres/object storage; signed public service catalog on CDN; queue for reminders.",
+"security_highlights":["Zero-knowledge E2E encryption, local-only free tier","Passkey-only auth with step-up","Never collects passwords, inbox or photos","Shamir-split time-delayed emergency access","Signed catalog, audits, bug bounty"],
+"business_model":"Free local map; Plus about $4/month for sync, emergency sheet, reminders; family plan; B2B white-label check-ups for employers, banks and insurers. No ads.",
+"biggest_risk":"Earning trust for an account-mapping tool and keeping vendor recovery flows in the catalog current.",
+"timeline_to_mvp":"About 16 weeks (4 months)"}

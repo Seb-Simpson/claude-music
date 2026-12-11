@@ -1,0 +1,10 @@
+{"id":"C24","campaign_name":"Claude Registrar","site_name":"CourseCompass","tagline":"Know what a course really costs you before you enrol.","territory":"students (school and university study, exams, choosing courses)",
+"pitch":"CourseCompass gives students honest, verified data on what courses really demand: weekly hours, assessment mix, pace and pathways. Anonymous by design using unlinkable tokens, it includes a semester load planner and major explorer. Free for students, funded by university analytics.",
+"the_gap":"Catalogues omit real workload; review sites rate people, are unverified and toxic; Reddit is unsearchable. Students choose courses and majors blind.",
+"audience":"University and pre-university students choosing courses, modules and majors, plus advisors and curriculum teams.",
+"mvp_features":["Verified-enrolment course workload pages","Semester load planner","Major explorer with typical paths","Exam and deadline clustering calendar","Moderated, name-free tips"],
+"architecture_summary":"Next.js SSR on a CDN, Postgres with replicas, Redis, search and queues. Identity store is separate from reports; blind-signed single-use tokens make reports unlinkable to people.",
+"security_highlights":["Blind-signed tokens: reporters unlinkable even to us","k-anonymity thresholds on all aggregates","Passkey auth, no passwords","Fraud and brigading detection, partner posts excluded from scores","GDPR/FERPA-aware, data export and delete"],
+"business_model":"Free for students, no ads or data sales; Plus subscription; per-institution aggregated analytics and API, firewalled from scoring.",
+"biggest_risk":"Cold start: too few verified reports per course, plus university pressure to suppress data.",
+"timeline_to_mvp":"About 6 months to pilot MVP with 5-10 universities."}

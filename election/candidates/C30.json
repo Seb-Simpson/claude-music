@@ -1,0 +1,10 @@
+{"id":"C30","campaign_name":"Claude Ease","site_name":"Easeway","tagline":"Know before you go. Whatever your body or brain needs.","territory":"OPEN (accessibility and sensory-needs place discovery)",
+"pitch":"Easeway shows, with photo evidence, whether a place works for your body or brain: steps, toilets, noise, lighting, quiet hours. Your private needs profile re-ranks results, so you stop finding out by turning up.",
+"the_gap":"Maps offer a thin accessibility tick; reviews bury detail; sensory access is missing; nothing matches a person's own needs to a place, and venues cannot prove access claims.",
+"audience":"Disabled, neurodivergent, chronically ill, injured, parents with prams, carers of older relatives; roughly a quarter of adults (estimate).",
+"mvp_features":["Structured access facts with photo evidence and source tiers","On-device needs profile with fits-you verdicts","60-second visit contribution checklist","Venue claim and evidence upload","Shareable access plans"],
+"architecture_summary":"Next.js SSR PWA, TypeScript API, Postgres/PostGIS, OpenSearch facets, CDN image pipeline with blur and EXIF strip, queue-based moderation; needs matching runs client-side.",
+"security_highlights":["Needs profile on-device; optional E2EE sync","Passkeys, verified venue accounts with 2FA","Photo EXIF stripping and auto-blur","Evidence-tiered facts resist sabotage and gaming","WCAG 2.2 AA release gate, GDPR special-category compliance"],
+"business_model":"Free for individuals; venue verification subscriptions, paid audits, B2B API for maps and ticketing, employer packs. No ads, no data sales, no pay-for-rank.",
+"biggest_risk":"Cold start: sparse or stale access data undermines trust before community and auditors fill it.",
+"timeline_to_mvp":"About 6 months to a two-city pilot MVP"}

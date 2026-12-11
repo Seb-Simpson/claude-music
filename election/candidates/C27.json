@@ -1,0 +1,28 @@
+{
+  "id": "C27",
+  "campaign_name": "Claude Heads-Up",
+  "site_name": "HeadsUp",
+  "tagline": "Know what's in it before you press play.",
+  "territory": "Media and entertainment: music, film, books and games discovery",
+  "pitch": "One place to check any film, show, game or book against your household's own rules: animal harm, jump scares, flashing lights, in-game chat or spending. Evidence-based, spoiler-safe, with private profiles and no ads, so families and sensitive viewers choose with confidence.",
+  "the_gap": "Age ratings are coarse; parent sites are thin and ad-funded; trigger databases are niche and unmoderated. Nothing gives personal, cross-media, evidence-backed content fit for a household.",
+  "audience": "Parents, people with trauma, anxiety, phobias or epilepsy, neurodivergent viewers, educators, and anyone choosing for a group.",
+  "mvp_features": [
+    "Structured content facets with severity and timestamps",
+    "Household fit profiles with green/amber/red verdicts",
+    "Evidence and confidence labels for every fact",
+    "Spoiler-free skip guide",
+    "Group 'safe for everyone' picker"
+  ],
+  "architecture_summary": "Next.js SSR behind CDN/WAF, stateless API, Postgres with replicas, Redis, search index, queue workers for ingest and moderation. Household profiles stay on-device or end-to-end encrypted.",
+  "security_highlights": [
+    "Profiles E2E encrypted or local-only by default",
+    "Passkeys plus magic-link auth",
+    "Reputation-weighted reports with brigading detection",
+    "No trackers or ads; one-click export and delete",
+    "GDPR/CCPA/COPPA-aware design, regular pen tests"
+  ],
+  "business_model": "Freemium Plus subscription for sync and overlay, B2B API for libraries, schools and platforms, disclosed affiliate links. No ads or data sales.",
+  "biggest_risk": "Cold-start data quality and brigading eroding trust in 'safe' verdicts.",
+  "timeline_to_mvp": "About 16 weeks"
+}

@@ -1,0 +1,28 @@
+{
+  "id": "C22",
+  "campaign_name": "Claude Firstlight",
+  "site_name": "Firstlight",
+  "tagline": "Know who you're meeting. Let someone know where you are.",
+  "territory": "Online dating and meeting people safely",
+  "pitch": "An app-agnostic safety layer for meeting people from dating apps and marketplaces. Consent-based mutual ID and liveness verification, shareable date plans, trusted-contact check-ins with automatic escalation, and a discreet exit button. No dossiers on strangers and no stored ID images.",
+  "the_gap": "Dating-app safety tools stop at each app's boundary, badges aren't portable, and background-check sites create stalking risk. No neutral, consent-based tool covers verification plus the date itself.",
+  "audience": "Anyone meeting people from dating apps or online marketplaces, especially women, LGBTQ+ users and older users.",
+  "mvp_features": [
+    "Consent-based Meet Link with ID and liveness verification",
+    "Mutual verification mode",
+    "Date Plan shared with trusted contacts, no app install needed",
+    "Check-in timer with staged escalation",
+    "Discreet get-me-out button"
+  ],
+  "architecture_summary": "Next.js PWA, TypeScript/Go services on Kubernetes in two regions, Postgres with row-level security, Redis and durable queue for timers, swappable ID vendor adapter, multi-provider SMS and push failover.",
+  "security_highlights": [
+    "Passkeys, expiring single-purpose tokens, no accounts for recipients",
+    "ID and selfie images deleted within 24h; only attestation kept",
+    "Envelope encryption of contacts; location never shown to the date partner",
+    "Deepfake and injection-resistant liveness, velocity limits, human-reviewed reports",
+    "GDPR, biometric consent, SOC 2 roadmap, bug bounty"
+  ],
+  "business_model": "Free tier; Plus subscription (about $5/month, estimate); B2B per-verification API for dating apps and marketplaces. Core safety features stay free. No ads or data sales.",
+  "biggest_risk": "Misuse for stalking, or a verified badge being read as 'safe'.",
+  "timeline_to_mvp": "About 18 weeks (6 weeks design and legal, 12 weeks build) to a closed beta in one country"
+}
