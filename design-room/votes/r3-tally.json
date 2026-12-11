@@ -1,0 +1,207 @@
+{
+ "concept": {
+  "points": {
+   "tomas": 22,
+   "dex": 18,
+   "mara": 17,
+   "priya": 16,
+   "ines": 12,
+   "kofi": 5
+  },
+  "blocks": {
+   "mara": [
+    "kofi"
+   ],
+   "kofi": [
+    "mara",
+    "tomas",
+    "priya",
+    "dex",
+    "ines"
+   ]
+  },
+  "status": "locked",
+  "top": "tomas",
+  "unblocked_pick": "tomas"
+ },
+ "logo": {
+  "points": {
+   "tomas": 21,
+   "mara": 19,
+   "dex": 19,
+   "priya": 15,
+   "ines": 11,
+   "kofi": 5
+  },
+  "blocks": {
+   "kofi": [
+    "mara",
+    "tomas",
+    "priya",
+    "dex"
+   ]
+  },
+  "status": "locked",
+  "top": "tomas",
+  "unblocked_pick": "tomas"
+ },
+ "palette": {
+  "points": {
+   "tomas": 21,
+   "dex": 20,
+   "mara": 17,
+   "priya": 15,
+   "kofi": 10,
+   "ines": 7
+  },
+  "blocks": {
+   "kofi": [
+    "tomas",
+    "ines"
+   ],
+   "ines": [
+    "mara",
+    "tomas",
+    "dex"
+   ],
+   "priya": [
+    "tomas"
+   ]
+  },
+  "status": "locked",
+  "top": "tomas",
+  "unblocked_pick": "tomas"
+ },
+ "type": {
+  "points": {
+   "ines": 20,
+   "priya": 20,
+   "tomas": 17,
+   "mara": 14,
+   "dex": 13,
+   "kofi": 6
+  },
+  "blocks": {},
+  "status": "locked",
+  "top": "ines",
+  "unblocked_pick": "ines"
+ },
+ "home": {
+  "points": {
+   "priya": 20,
+   "mara": 19,
+   "tomas": 19,
+   "dex": 13,
+   "ines": 12,
+   "kofi": 7
+  },
+  "blocks": {
+   "kofi": [
+    "mara"
+   ]
+  },
+  "status": "locked",
+  "top": "priya",
+  "unblocked_pick": "priya"
+ },
+ "trail": {
+  "points": {
+   "tomas": 23,
+   "mara": 20,
+   "dex": 18,
+   "ines": 15,
+   "kofi": 8,
+   "priya": 6
+  },
+  "blocks": {
+   "priya": [
+    "mara",
+    "kofi",
+    "tomas",
+    "dex"
+   ]
+  },
+  "status": "locked",
+  "top": "tomas",
+  "unblocked_pick": "tomas"
+ },
+ "progress": {
+  "points": {
+   "mara": 21,
+   "tomas": 18,
+   "dex": 17,
+   "priya": 15,
+   "ines": 14,
+   "kofi": 5
+  },
+  "blocks": {
+   "kofi": [
+    "mara",
+    "ines"
+   ]
+  },
+  "status": "locked",
+  "top": "mara",
+  "unblocked_pick": "mara"
+ },
+ "motion": {
+  "points": {
+   "mara": 19,
+   "priya": 18,
+   "tomas": 17,
+   "dex": 16,
+   "ines": 15,
+   "kofi": 5
+  },
+  "blocks": {
+   "kofi": [
+    "mara",
+    "tomas",
+    "dex",
+    "ines"
+   ],
+   "ines": [
+    "kofi"
+   ]
+  },
+  "status": "locked",
+  "top": "mara",
+  "unblocked_pick": "mara"
+ },
+ "voice": {
+  "points": {
+   "tomas": 21,
+   "ines": 20,
+   "priya": 18,
+   "mara": 15,
+   "dex": 10,
+   "kofi": 6
+  },
+  "blocks": {
+   "kofi": [
+    "mara",
+    "dex"
+   ],
+   "dex": [
+    "ines"
+   ]
+  },
+  "status": "locked",
+  "top": "tomas",
+  "unblocked_pick": "tomas"
+ },
+ "sharing": {
+  "points": {
+   "priya": 25,
+   "mara": 18,
+   "dex": 15,
+   "tomas": 15,
+   "ines": 10,
+   "kofi": 7
+  },
+  "blocks": {},
+  "status": "locked",
+  "top": "priya",
+  "unblocked_pick": "priya"
+ }
+}

@@ -1,0 +1,12 @@
+{
+"concept": {"rank":["tomas","mara","priya","dex","kofi"],"block":["kofi"],"note":"Blocking Kofi: a reacting mascot beside Not found implies judgement and tests poorly with anxious older users. Plain record concept wins."},
+"logo": {"rank":["mara","tomas","priya","dex","kofi"],"block":[],"note":"Flat, high-contrast, works at 16px. Tomas's legend idea is good if shapes survive small sizes; Kofi's face is least safe."},
+"palette": {"rank":["tomas","mara","priya","dex","kofi"],"block":["kofi"],"note":"Block Kofi: pastel tints with CTA at 5.2:1 fail AAA and rely on hue. Tomas and Mara give 7:1 or better and shape-coded labels."},
+"type": {"rank":["tomas","priya","mara","kofi","dex"],"block":[],"note":"Atkinson body at 20px and sentence-case labels are what matter. Fraunces headlines thin out on cracked screens, so Dex last."},
+"home": {"rank":["tomas","mara","priya","kofi","dex"],"block":[],"note":"One box, plain verb button. Tomas's 'Check the sources' is clearest. Dex's 'Dig down' needs decoding by a frightened reader."},
+"trail": {"rank":["tomas","mara","dex","priya","kofi"],"block":[],"note":"One-sentence summary, claims in story order, labels by shape and words, hashes folded. Priya's counts block reads as a scoreboard."},
+"progress": {"rank":["tomas","mara","priya","dex","kofi"],"block":["kofi"],"note":"Block Kofi: looping rolling mascot and jokes on a wait where plain numbered steps work. Static, honest, text-first wins."},
+"motion": {"rank":["tomas","mara","priya","dex","kofi"],"block":["kofi"],"note":"Block Kofi: infinite blink and roll loops, pop overshoot. Anything that loops fails distraction needs of older users."},
+"voice": {"rank":["tomas","priya","mara","kofi","dex"],"block":["dex"],"note":"Block Dex: 'Dig down' is a metaphor button, not an instruction. Plain verbs: Check the sources. Mara's 'Show me the evidence' is acceptable."},
+"sharing": {"rank":["priya","tomas","mara","dex","kofi"],"block":[],"note":"Priya's share loop and counts-only neutral card are strongest. Share target plus native share sheet. Mascot on a share card is risky."}
+}

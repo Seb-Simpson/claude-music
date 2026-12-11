@@ -1,0 +1,12 @@
+{
+"concept": {"rank": ["tomas","mara","priya","ines","kofi"], "block": ["kofi"], "note": "A mascot reacting to Not found is judging by expression, against the core principle. Strata-based record concepts keep evidence central."},
+"logo": {"rank": ["tomas","mara","priya","ines","kofi"], "block": ["kofi"], "note": "Tomas's logo teaches the three label shapes. A smiling face on a verification tool cannot sit beside Not found."},
+"palette": {"rank": ["tomas","mara","priya","kofi","ines"], "block": ["ines"], "note": "Ines colours Found green and Echo amber: traffic-light verdict hues in the labels. One-hue palettes with shape-coded labels are safe."},
+"type": {"rank": ["priya","tomas","ines","mara","kofi"], "block": [], "note": "Atkinson Hyperlegible body at 19-20px with serif for quoted evidence. Nunito headlines are the weakest fit."},
+"home": {"rank": ["priya","tomas","mara","kofi","ines"], "block": [], "note": "One auto-detect box, a single button, plus an instant example. Ines's second-page text route is a detour."},
+"trail": {"rank": ["tomas","mara","ines","kofi","priya"], "block": ["priya"], "note": "Priya's tally of 0 found, 0 echo, 0 not found reads as a scoreboard, and putting Not found first foregrounds doubt. Story order, one summary sentence."},
+"progress": {"rank": ["mara","tomas","priya","ines","kofi"], "block": [], "note": "Honest ledger tied to real server steps with a live Found line. Pebble's rolling loop is theatre."},
+"motion": {"rank": ["priya","mara","tomas","ines","kofi"], "block": ["kofi"], "note": "Looping mascot animation and overshoot pops fight reduced motion and attention. Prefer one-shot ticks, new-only animation."},
+"voice": {"rank": ["tomas","ines","mara","priya","kofi"], "block": ["kofi"], "note": "Kofi's 'Pebble' and first-person character voice makes Bedrock a participant. Plain verbs, banned verdict words, reading age 9."},
+"sharing": {"rank": ["priya","tomas","mara","kofi","ines"], "block": [], "note": "Counts-only card legible at 300px, share_target, prefilled text. Ines lacks a growth loop."}
+}

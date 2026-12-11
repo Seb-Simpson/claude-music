@@ -1,0 +1,128 @@
+{
+ "concept": {
+  "rank": [
+   "tomas",
+   "ines",
+   "dex",
+   "priya",
+   "kofi"
+  ],
+  "block": [
+   "kofi"
+  ],
+  "note": "Kofi: a mascot beside Not found makes evidence a toy; breaks 'never look like judging'. Tomas's Record is closest to mine."
+ },
+ "logo": {
+  "rank": [
+   "tomas",
+   "ines",
+   "dex",
+   "priya",
+   "kofi"
+  ],
+  "block": [
+   "kofi"
+  ],
+  "note": "Kofi: a smiling face fails the credibility test and blobs at 16px. Strata marks all work; Tomas's legend idea is best."
+ },
+ "palette": {
+  "rank": [
+   "tomas",
+   "dex",
+   "priya",
+   "kofi",
+   "ines"
+  ],
+  "block": [
+   "ines"
+  ],
+  "note": "Ines: green and brown text for Found and Echo revives traffic-light colour as verdict. Tomas's one hue is safest; add a single signal."
+ },
+ "type": {
+  "rank": [
+   "ines",
+   "tomas",
+   "priya",
+   "dex",
+   "kofi"
+  ],
+  "block": [],
+  "note": "Atkinson Hyperlegible at 20px wins on legibility. Serif only for quotes and headlines; Nunito rounded type least credible."
+ },
+ "home": {
+  "rank": [
+   "tomas",
+   "ines",
+   "priya",
+   "dex",
+   "kofi"
+  ],
+  "block": [
+   "kofi"
+  ],
+  "note": "Tomas: plain headline, one box. Kofi's 'Let's check it together' makes Bedrock a companion, not a record."
+ },
+ "trail": {
+  "rank": [
+   "tomas",
+   "ines",
+   "dex",
+   "kofi",
+   "priya"
+  ],
+  "block": [
+   "priya"
+  ],
+  "note": "Priya: receipt counts invite adding up a grade, a scoreboard. Tomas: sentence summary, story order, shape labels."
+ },
+ "progress": {
+  "rank": [
+   "tomas",
+   "ines",
+   "dex",
+   "priya",
+   "kofi"
+  ],
+  "block": [
+   "kofi"
+  ],
+  "note": "Honest text ledger with live step wins. Kofi's looping rolling mascot is progress theatre."
+ },
+ "motion": {
+  "rank": [
+   "ines",
+   "tomas",
+   "priya",
+   "dex",
+   "kofi"
+  ],
+  "block": [
+   "kofi"
+  ],
+  "note": "Least motion is most credible. Kofi's looping blink and roll distract from reading the evidence."
+ },
+ "voice": {
+  "rank": [
+   "tomas",
+   "ines",
+   "priya",
+   "dex",
+   "kofi"
+  ],
+  "block": [
+   "kofi"
+  ],
+  "note": "Plain, no first-person companion. 'Dig down' is gimmicky; Kofi's 'Pebble' voice is unacceptable for a truth tool."
+ },
+ "sharing": {
+  "rank": [
+   "priya",
+   "tomas",
+   "ines",
+   "dex",
+   "kofi"
+  ],
+  "block": [],
+  "note": "Priya's share loop and 300px legible card are strongest; counts only, no colour verdict, share target in manifest."
+ }
+}

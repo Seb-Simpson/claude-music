@@ -1,0 +1,12 @@
+{
+  "concept": { "rank": ["dex", "tomas", "mara", "ines", "kofi"], "block": ["kofi"], "note": "Mascot beside 'Not found' and 'What we don't know' reads flippant to anxious users; cartoon share cards won't get posted in family groups." },
+  "logo": { "rank": ["dex", "tomas", "mara", "ines", "kofi"], "block": ["kofi"], "note": "Face-in-a-stone fails the serious-forward moment; strata marks that double as label legend are testable and favicon-safe." },
+  "palette": { "rank": ["dex", "kofi", "tomas", "mara", "ines"], "block": [], "note": "Need one dominant CTA colour distinct from result labels; Mara reuses signal blue for Found and button, blurring them." },
+  "type": { "rank": ["ines", "dex", "mara", "tomas", "kofi"], "block": [], "note": "Atkinson Hyperlegible, 20px body, serif quotes. Everyone converged; differences are minor. Test 19 versus 20px on phone line length." },
+  "home": { "rank": ["mara", "dex", "ines", "tomas", "kofi"], "block": [], "note": "One auto-detect box, one button, privacy line, example trail. Mara's 'Show me the evidence' is nearest my CTA; Kofi's long H1 slows scan." },
+  "trail": { "rank": ["mara", "tomas", "dex", "ines", "kofi"], "block": [], "note": "One-sentence summary, shape-coded labels, technical details folded. Prefer a share action here; none of these promotes Share strongly enough." },
+  "progress": { "rank": ["dex", "mara", "ines", "tomas", "kofi"], "block": [], "note": "Server-reported steps, 3s refresh, only new items animate. Dex's .new handling prevents replay flicker. Kofi's looping mascot adds weight." },
+  "motion": { "rank": ["dex", "mara", "tomas", "ines", "kofi"], "block": [], "note": "Short, non-looping, zero in reduced-motion. Ines's none is safe but gives no feedback on completion; Kofi's loops distract." },
+  "voice": { "rank": ["mara", "tomas", "ines", "dex", "kofi"], "block": [], "note": "Plain verbs, exact three labels, 'does not mean false' helper. 'Dig down' needs decoding; Kofi's 'together' voice softens warnings." },
+  "sharing": { "rank": ["mara", "dex", "ines", "kofi", "tomas"], "block": [], "note": "Share card with counts legible at 300px, share target, bookmarklet. Tomas offers only Copy link, which undersells the reply-to-forward loop." }
+}
