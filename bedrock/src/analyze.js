@@ -121,7 +121,7 @@ export function buildResult(nodes) {
     if (!root.publishedAt) result.unknowns.push('The item does not state when it was published.');
     if (undated) result.unknowns.push(`${undated} page${undated > 1 ? 's' : ''} in the trail give${undated > 1 ? '' : 's'} no publication date.`);
     if (failed) result.unknowns.push(`${failed} linked page${failed > 1 ? 's' : ''} could not be fetched, so ${failed > 1 ? 'their' : 'its'} content is not checked.`);
-    if (unfound) result.unknowns.push(`${unfound} claim${unfound > 1 ? 's were' : ' was'} not found word-for-word in any independent source. That does not make ${unfound > 1 ? 'them' : 'it'} false.`);
+    if (unfound) result.unknowns.push(`${unfound} claim${unfound > 1 ? 's were' : ' was'} not found word-for-word in any independent source. Not found does not mean false.`);
     if (others.length === 0) result.unknowns.push('The item links to no sources we could follow.');
     result.unknowns.push('Pages that this item did not link to are not searched yet, so earlier appearances elsewhere may exist.');
   }

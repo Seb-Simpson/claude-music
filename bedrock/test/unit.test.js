@@ -63,3 +63,21 @@ test('source typing and copy detection', () => {
 test('templates escape everything not explicitly raw', () => {
   assert.equal(h`<p>${'<script>"x"</script>'}</p>`[Object.getOwnPropertySymbols(raw(''))[0]], '<p>&lt;script&gt;&quot;x&quot;&lt;/script&gt;</p>');
 });
+
+test('pickUrl checks a link anywhere in the input, else a bare domain, else searches the text', async () => {
+  const { pickUrl } = await import('../src/server.js');
+  assert.equal(pickUrl('Read this! https://news.example/a/b?c=1).'), 'https://news.example/a/b?c=1');
+  assert.equal(pickUrl('news.example/story'), 'https://news.example/story');
+  assert.equal(pickUrl('The mayor said the bridge will close.'), null);
+});
+
+test('progress page refreshes, marks only new lines and never loops', async () => {
+  const { progress } = await import('../src/views.js');
+  const html = progress('abcdefgh12', { done: 1, fetched: 3, queued: 2, saved: 3, latest: 'Council report', started: Date.now() - 13_000 }, 0);
+  assert.match(html, /http-equiv="refresh" content="3;url=\/trace\/abcdefgh12\?s=1"/);
+  assert.match(html, /Following its links<\/b> \(2 of 4\)/);
+  assert.match(html, /Found: Council report/);
+  assert.match(html, /Slow sites take longer/);
+  assert.equal((html.match(/class="done new"/g) || []).length, 1);
+  assert.equal((progress('abcdefgh12', { done: 1, fetched: 1, queued: 0, started: Date.now() }, 1).match(/ new"/g) || []).length, 0);
+});

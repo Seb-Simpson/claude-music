@@ -48,7 +48,9 @@ export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS,
         queue.push({ ref: nextRef++, url: l.url, depth: n.depth + 1, parent: n.ref, linkText: l.text });
       }
     }
-    onProgress({ phase: 'fetching', fetched: nodes.length, queued: Math.min(queue.length, maxNodes - nodes.length) });
+    const latest = done.filter((n) => n.status === 'ok' && n.title).pop();
+    onProgress({ phase: 'fetching', fetched: nodes.length, saved: nodes.filter((n) => n.snapshotId).length,
+      queued: Math.min(queue.length, maxNodes - nodes.length), latest: latest ? latest.title : null });
   }
   onProgress({ phase: 'checking', fetched: nodes.length, queued: 0 });
   nodes.sort((a, b) => a.ref - b.ref);
