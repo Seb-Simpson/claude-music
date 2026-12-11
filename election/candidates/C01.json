@@ -1,0 +1,26 @@
+{
+  "id": "C01",
+  "campaign_name": "Claude Ledger",
+  "site_name": "LineByLine",
+  "tagline": "Check your medical bill like an auditor would, without your bill ever leaving your phone.",
+  "focus_area": "Understanding and fighting medical bills / healthcare cost navigation",
+  "pitch": "A free, nonprofit tool that audits medical bills on your own device. It decodes every line, flags likely errors (duplicates, unbundling, bill/EOB mismatches, possible surprise bills) using cited public CMS rules rather than AI guesses, finds hospital charity care you qualify for, and writes lawyer-reviewed dispute and assistance letters with deadline reminders. No accounts, no fees, no medical data on our servers.",
+  "who_it_helps": "US patients and families facing confusing, wrong or unaffordable medical bills, especially the uninsured, high-deductible enrollees, and people in collections.",
+  "mvp_features": [
+    "Local OCR bill/EOB decoder in plain language",
+    "Deterministic audit engine citing public CMS rules",
+    "Hospital financial-assistance (charity care) eligibility finder",
+    "Attorney-reviewed letter builder plus .ics deadline tracker",
+    "Fair-price benchmark from Medicare and price-transparency data"
+  ],
+  "architecture_summary": "Static PWA on multiple CDNs; OCR (Tesseract/pdf.js WASM) and a Rust-to-WASM rule engine run in sandboxed workers on the device. An offline pipeline (DuckDB) turns CMS and hospital price data into signed rule packs and state-level shards. Later, sync stores only E2E-encrypted blobs behind passkeys.",
+  "security_highlights": [
+    "No plaintext medical data ever on servers (local-first, E2EE sync)",
+    "Strict CSP, SRI, reproducible Sigstore-signed builds",
+    "Signed, two-person-reviewed rule packs with remote kill-switch",
+    "Quick Exit and no-persistence default for shared-device/abuse safety",
+    "State-level data bundles so lookups don't leak what you searched"
+  ],
+  "biggest_risk": "False or overconfident findings could hurt patients' credibility with providers; mitigated by deterministic rules, precision gates and neutral language.",
+  "timeline_to_mvp": "4 months"
+}
