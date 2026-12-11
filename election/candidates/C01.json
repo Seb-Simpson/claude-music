@@ -1,0 +1,28 @@
+{
+  "id": "C01",
+  "campaign_name": "Claude Longhaul",
+  "site_name": "Longhaul",
+  "tagline": "What it's like to own it, two years later.",
+  "territory": "Buying decisions and product research (trustworthy reviews, comparisons)",
+  "pitch": "Longhaul replaces affiliate-driven reviews with verified-owner reports collected at 3, 12 and 24 months. Ownership is proven privately from receipts. Product pages show how many still work, what fails, and what repairs cost, with sample sizes. No affiliate links, no ads, no paid ratings.",
+  "the_gap": "Search and review sites are dominated by commission-ranked lists and fake or incentivised reviews, and nobody tracks durability, failures and repair costs beyond launch week.",
+  "audience": "Anyone buying mid-to-high-ticket goods: appliances, laptops, phones, e-bikes, tools, baby gear, mattresses.",
+  "mvp_features": [
+    "Receipt-based verified ownership with immediate deletion of raw emails",
+    "Follow-up reports at 3, 12 and 24 months",
+    "Survival curves, failure modes and repair costs with sample sizes",
+    "Side-by-side comparisons on long-term data",
+    "Public methodology, funding and corrections log"
+  ],
+  "architecture_summary": "Next.js server-rendered app behind CDN/WAF, stateless API, Postgres with replicas, Redis, queue workers, and an isolated no-egress sandbox for receipt parsing. Aggregates are batch-computed and cached so reads stay cheap.",
+  "security_highlights": [
+    "Passkey auth, no stored passwords",
+    "Receipts parsed in a no-egress sandbox; raw email deleted within minutes",
+    "Fraud detection on order-ID reuse, bursts and review rings",
+    "Brands get read-only access and a labelled right of reply, never edit rights",
+    "GDPR/CCPA compliance, pen tests and a public bug bounty"
+  ],
+  "business_model": "Consumer Plus subscription, brand and insurer reliability data subscriptions walled off from ratings, and API licensing. No ads, no affiliate links, no sale of personal data.",
+  "biggest_risk": "Cold start: pages need enough verified owners before the data is useful.",
+  "timeline_to_mvp": "About 6 months to closed beta with 3 launch categories; public launch around month 9 to 12."
+}

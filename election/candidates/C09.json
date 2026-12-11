@@ -1,0 +1,28 @@
+{
+  "id": "C09",
+  "campaign_name": "Claude Everyday Counsel",
+  "site_name": "Standing",
+  "tagline": "Know where you stand. Say it right. Get it settled.",
+  "territory": "Everyday legal questions and disputes (contracts, refunds, neighbours, small claims)",
+  "pitch": "Standing guides ordinary people through small legal disputes end to end: a cited, jurisdiction-specific read on where you stand, deadlines, an evidence vault, ready-to-send letters and a small claims pack, with human lawyer handoff when stakes rise.",
+  "the_gap": "Millions face deposit, refund, contractor and neighbour disputes too small for a lawyer. Search gives generic SEO, forums give anonymous guesses, chatbots invent citations, and court pages stop at 'see a lawyer'.",
+  "audience": "Tenants, consumers, freelancers, homeowners and small-business owners with everyday disputes who can't justify a lawyer.",
+  "mvp_features": [
+    "Plain-language intake for five dispute types",
+    "Cited 'where you stand' summary with deadline calendar",
+    "Evidence vault with auto-timeline",
+    "Demand letter builder with send and proof",
+    "Small claims filing pack and hearing prep"
+  ],
+  "architecture_summary": "Next.js PWA over API services with Postgres row-level security and encrypted object storage; LLM answers only from a versioned, lawyer-reviewed rules database, with a citation verifier and human escalation.",
+  "security_highlights": [
+    "Passkey auth with step-up for sending letters",
+    "Per-user envelope encryption of evidence and case text",
+    "Cited-only LLM output; uploads treated as untrusted data",
+    "Harassment and threat screening on generated letters",
+    "No data sales, no model training on user cases"
+  ],
+  "business_model": "Free guidance and rule pages; paid per-case or subscription for letters, evidence packs, court prep and mailing; transparent lawyer referral fees; B2B pre-court resolution plans. No ads.",
+  "biggest_risk": "Wrong or outdated legal guidance, and unauthorized-practice-of-law limits, harming users and trust.",
+  "timeline_to_mvp": "About 6 months to a closed-beta MVP in one jurisdiction; 10 months to the small claims pack and lawyer handoff."
+}

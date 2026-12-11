@@ -1,0 +1,10 @@
+{"id":"C07","campaign_name":"Claude Handhold","site_name":"Handhold","tagline":"Learn it by doing it, safely.","territory":"Adult self-education and learning practical skills",
+"pitch":"Handhold turns practical skills (home repair, bikes, cooking, money admin) into expert-reviewed, project-based paths with local-rule safety gates, photo checkpoints with feedback, and a clear 'call a licensed pro' line, replacing unstructured video hunting.",
+"the_gap":"Adults learn practical skills from unstructured, unchecked videos with no safety triage, jurisdiction awareness or feedback; course sites focus on careers, not hands-on home and life skills.",
+"audience":"Renters, new homeowners, cost-cutters, career-changers, parents and retirees wanting to do practical jobs themselves.",
+"mvp_features":["150 expert-reviewed step-by-step projects","Green/amber/red safety gates by jurisdiction","Photo checkpoints with AI plus human review","Skill paths and tool-shed shopping lists","Mobile-first offline-capable PWA"],
+"architecture_summary":"Next.js PWA behind CDN/WAF; TypeScript API on Postgres with replicas; jurisdiction rules service; queue-driven photo review with AI gateway and human console; EXIF-stripped object storage.",
+"security_highlights":["Safety gates are reviewed data, never AI output","Passkeys plus hardware keys for staff","Photos EXIF-stripped, 90-day auto-delete","Verified pros, outcome-based referral fees","GDPR/CCPA, WCAG 2.2 AA, SOC 2 target"],
+"business_model":"Freemium subscription (safety content always free), pro-referral fees on red-gate jobs, B2B licensing to insurers and housing providers; no ads or data sales.",
+"biggest_risk":"A learner is harmed following content or wrong AI feedback.",
+"timeline_to_mvp":"About 6 months from kickoff (2-month pilot phase, then 4-month build)."}

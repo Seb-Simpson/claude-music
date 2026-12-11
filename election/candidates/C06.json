@@ -1,0 +1,27 @@
+{
+  "id": "C06",
+  "campaign_name": "Claude Ledger",
+  "site_name": "Paywise",
+  "tagline": "Know the real pay, and the real job, before you apply.",
+  "territory": "Careers and work (job search, pay transparency, workplace questions)",
+  "pitch": "Paywise combines verified pay data with job-posting reality checks. Payslips are parsed on your device and never uploaded, so pay figures are proven, not guessed. Paste a job link to see ghost-job risk, pay-law compliance and how an offer compares, with a negotiation script.",
+  "the_gap": "Salary sites rely on unverified self-reports, job boards profit from ghost and vague listings, and pay-transparency laws have no consumer tool to check compliance or compare real ranges.",
+  "audience": "Job seekers, people weighing offers or raises, and career changers across all industries and countries.",
+  "mvp_features": [
+    "On-device payslip parsing with signed anonymous attestations",
+    "Pay explorer by role, level and city with confidence bands",
+    "Job posting check: ghost-risk score and pay-law compliance",
+    "Offer check with negotiation script"
+  ],
+  "architecture_summary": "Next.js on CDN, TypeScript APIs, Postgres plus ClickHouse aggregates, Redis, queue-based crawlers of public posts, WASM client-side parsing, HSM-signed attestations with no user ids.",
+  "security_highlights": [
+    "Documents parsed on-device and discarded, never uploaded",
+    "k-anonymity thresholds and banded fields against re-identification",
+    "Passkey auth, optional accounts, no account needed to contribute",
+    "Fraud detection: consistency checks, outliers, rate limits, human review",
+    "GDPR/CCPA by design, DPIA, external audit, bug bounty"
+  ],
+  "business_model": "Free core checks; paid tier for alerts and tools; main revenue from employer benchmarking and verified-range publishing; licensed anonymised datasets. No ads, no lead selling.",
+  "biggest_risk": "Cold-start data thinness and manipulated submissions undermining trust in the pay figures.",
+  "timeline_to_mvp": "About 6 months to closed beta, 10 months to public launch"
+}

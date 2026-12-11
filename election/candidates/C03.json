@@ -1,0 +1,10 @@
+{"id":"C03","campaign_name":"Claude Keeper","site_name":"Duely","tagline":"Every bill, renewal and contract you owe, in one private place, before it costs you.","territory":"Personal life admin (bills, subscriptions, contracts, renewals, paperwork)",
+"pitch":"Forward a bill, snap a contract or upload a PDF and Duely extracts what you owe, when it renews and the cancellation deadline. It warns you before money leaves, flags price hikes, shares with your household, and gives family emergency access, all in an end-to-end encrypted vault.",
+"the_gap":"People lose money to missed cancellation windows and silent price rises because paperwork is scattered. Budget apps need bank logins; drives never warn you of deadlines.",
+"audience":"Nearly every adult household in rich-world markets managing bills, subscriptions, insurance, leases and contracts.",
+"mvp_features":["Private forwarding inbox, photo and PDF capture with field extraction","Obligation timeline with deadline reminders and ICS feed","Plain-language fineprint summaries with source excerpts","Price-change detection across bills","Household sharing and emergency access"],
+"architecture_summary":"React PWA with client-side encryption; Go/Rust API, Postgres, encrypted object storage, queue workers; ephemeral confidential-compute extraction for inbound mail; redundant reminder channels; region-pinned data.",
+"security_highlights":["Passkeys with step-up auth","Client-side encrypted documents, per-household keys","No bank credentials; data minimisation and verified deletion","Sandboxed attachment scanning, safety-exit for shared households","GDPR, SOC 2 target, pen tests, zero-retention LLM vendors"],
+"business_model":"Freemium subscription (about $4-6/month Plus, estimate), family and small-business tiers. No ads, no data sales, no paid rankings.",
+"biggest_risk":"Extraction errors causing a missed deadline, and winning trust to store sensitive paperwork.",
+"timeline_to_mvp":"About 5 months to closed beta, 9 months to public launch"}

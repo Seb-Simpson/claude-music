@@ -1,0 +1,11 @@
+{"id":"C02","campaign_name":"Claude Householder","site_name":"Whatbroke","tagline":"Something broke at home. Know what to do in the next ten minutes.",
+"territory":"Owning or renting a home (maintenance, repairs, appliances, what to do when something breaks)",
+"pitch":"A safety-first first responder for household breakdowns. Describe or photograph the problem and get urgency, shut-off steps, a DIY-or-call verdict, a fair-price sanity check, renter rights letters, and a Home Binder tracking appliances and warranties. No lead selling, no paid rankings.",
+"the_gap":"People facing a leak, no heat or tripping breaker get contradictory forums, unsafe videos or lead-selling sites; nothing offers trusted triage, price checks, renter responsibility and appliance memory together.",
+"audience":"Every homeowner and renter, tens of millions of households, especially stressed first-time and renting households.",
+"mvp_features":["Symptom triage with urgency and shut-off steps","DIY-or-call verdict with do-not-DIY list","Quote check with fair price range (estimate)","Renter repair letter and evidence log","Home Binder with warranties and reminders"],
+"architecture_summary":"Next.js PWA, TypeScript API, Postgres with row-level security, encrypted object storage, queue workers. Deterministic safety rules run before and after the LLM; emergency pages served statically from CDN.",
+"security_highlights":["Deterministic emergency rules the LLM cannot override","Passkeys and per-household envelope encryption","EXIF stripping, coarse address, 90-day photo auto-delete","Expert-reviewed guides with review dates","No pay-to-rank pros; verified-completion reviews only"],
+"business_model":"Free triage and guides; Plus subscription for Binder and evidence packs; B2B for landlords, insurers and warranty firms; flat-fee pro verification. No ads or lead sales.",
+"biggest_risk":"Harmful advice on gas or electrical problems, mitigated by rules-first safety, expert review and conservative refusals.",
+"timeline_to_mvp":"About 4 months"}

@@ -1,0 +1,10 @@
+{"id":"C05","campaign_name":"Claude Advocate","site_name":"CareLedger","tagline":"Understand your bill, your plan and your options, before and after you're seen.","territory":"Navigating healthcare as a consumer (appointments, costs, choosing providers, records)",
+"pitch":"Upload a medical bill or EOB and CareLedger explains it in plain language, checks it against your plan, flags likely errors, estimates costs before care, drafts dispute letters, and keeps your records in an encrypted vault. No ads, no data sales.",
+"the_gap":"No trustworthy tool joins your plan, your bill, real provider prices and your records; insurer portals, lead-gen sites and manual bill reviewers each cover a fragment.",
+"audience":"US insured and uninsured adults, caregivers, and self-employed people facing confusing bills, costs and plan choices.",
+"mvp_features":["Bill and EOB decoder in plain language","Error and dispute checker with draft letters","Pre-visit cost estimator with sources","Encrypted records wallet","Appointment prep sheet"],
+"architecture_summary":"Next.js PWA behind CDN/WAF; API services on Kubernetes; Postgres with row-level security; per-user encrypted object storage; OCR queue; deterministic rules engine; LLM only explains and drafts after redaction.",
+"security_highlights":["Passkeys plus step-up auth","Per-user envelope encryption, optional zero-knowledge vault","No insurer logins stored; PII redacted before LLM calls","Malware-scanned uploads and abuse quotas","HIPAA-grade controls, SOC 2 target"],
+"business_model":"Freemium consumer plan (about $6/month, estimate) plus per-member B2B licensing to employers and benefits platforms. No ads, no data sales, no percentage-of-savings fees.",
+"biggest_risk":"Wrong or overconfident error flags, or a breach, destroying trust in a sensitive domain.",
+"timeline_to_mvp":"About 20 weeks to closed beta; 32 weeks to public launch"}

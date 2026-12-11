@@ -1,0 +1,11 @@
+{"id":"C04","campaign_name":"Claude Rebound","site_name":"Rebound","tagline":"Your trip just broke. Here is your next move, and what you are owed.",
+"territory":"Travel planning and travel disruption",
+"pitch":"When a flight is cancelled, travellers need neutral, fast guidance. Rebound reads your booking, ranks rebooking options across airlines and rail, explains exactly what you are owed under local law, and builds evidence and claim letters without taking a percentage of your compensation.",
+"the_gap":"Airline apps show only their own options, trackers show status without advice, and claim firms arrive weeks later taking a large cut. No neutral real-time disruption copilot exists.",
+"audience":"Anyone who flies or travels by rail; tens of millions of disrupted trips yearly (estimate).",
+"mvp_features":["Email-forward disruption triage with ranked rebooking options","Jurisdiction-aware rights engine (EU261, US DOT)","Agent message scripts","Evidence vault with timeline","Free self-serve compensation letter"],
+"architecture_summary":"Next.js PWA, TypeScript services on Kubernetes, Postgres, queue-backed feed ingestion, versioned declarative rules engine with audit traces, encrypted evidence store, degraded static mode during feed outages.",
+"security_highlights":["Passkey-first authentication","Per-user envelope encryption of evidence","No passport or payment data stored; 90-day auto-delete","Sandboxed email parsing, no mailbox OAuth","Claim facts verified against disruption feeds"],
+"business_model":"Freemium: Plus subscription, flat-fee assisted claims (no percentage), B2B seat licences for employers and card issuers. No data selling.",
+"biggest_risk":"Incorrect rights guidance or unreliable feed licensing undermining trust.",
+"timeline_to_mvp":"6 months"}
