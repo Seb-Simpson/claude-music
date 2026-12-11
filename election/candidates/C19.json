@@ -1,0 +1,26 @@
+{
+  "id": "C19",
+  "campaign_name": "Claude Nightwatch",
+  "site_name": "BedBeacon",
+  "tagline": "An open bed, confirmed recently, held for you until you get there.",
+  "focus_area": "People experiencing or at risk of homelessness finding shelter and services in real time",
+  "pitch": "BedBeacon brings booking-platform rigor to emergency shelter: live bed counts with visible freshness stamps, and short anonymous holds (a 4-word code, no name) so the bed is still there when you arrive. Works by web or plain SMS; shelters update with one tap or a text. No accounts, no location history, DV sites never mapped. Success is measured by fewer wasted trips and fewer empty beds.",
+  "who_it_helps": "People needing a bed tonight, plus outreach workers, 211 call-takers and shelter staff who currently find beds by calling shelters one at a time.",
+  "mvp_features": [
+    "Live per-pool bed availability with freshness decay",
+    "Anonymous 60-minute bed holds via code",
+    "One-tap and SMS provider updates and check-in",
+    "SMS and low-bandwidth web seeker access",
+    "Same-day services board (meals, showers, warming centres)"
+  ],
+  "architecture_summary": "Geo-partitioned cells (one per metro/CoC): Go inventory and hold service on PostgreSQL with atomic conditional holds and an append-only event ledger; CDN-cached board reads with absolute timestamps; SSE for live consoles; dual-carrier SMS adapter; per-cell PITR backups and kill-switch.",
+  "security_highlights": [
+    "No seeker accounts; hold data purged 24h after closure",
+    "Passkey-only staff auth with site-scoped RBAC and audit ledger",
+    "Hold-hoarding limits, per-pool caps and SMS spend circuit-breakers",
+    "CoC-verified onboarding only; DV shelters never mapped",
+    "Signed builds, SBOMs, minimal dependencies, no third-party trackers"
+  ],
+  "biggest_risk": "Providers stop updating counts, so availability goes stale and people walk to full shelters, which destroys trust.",
+  "timeline_to_mvp": "5 months"
+}
