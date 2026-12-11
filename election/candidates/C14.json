@@ -1,0 +1,28 @@
+{
+  "id": "C14",
+  "campaign_name": "Claude Plainprice",
+  "site_name": "Plainprice",
+  "tagline": "Show us the offer. We show you the real cost.",
+  "territory": "Personal money decisions (comparing financial products, big purchases, taxes for ordinary people)",
+  "pitch": "Upload or paste any loan, mortgage or financing quote and get its true all-in cost, hidden fees flagged, a fair-range benchmark, and a script of questions to ask. Deterministic maths, on-device redaction, no lead-gen, no commission rankings. Free for individuals, funded by subscriptions and credit unions/employers.",
+  "the_gap": "Comparison sites are commission-driven lead funnels and calculators ignore fees and add-ons. Nobody independently checks your specific offer or says whether it is fair compared to others.",
+  "audience": "Adults facing a car loan, mortgage, refinance, card or personal loan offer, or simple tax choices.",
+  "mvp_features": [
+    "Offer Reader for auto and personal loan quotes with user-confirmed fields",
+    "True Cost view with show-the-math and questions to ask",
+    "Side-by-side comparison of up to four offers",
+    "Fair-range benchmarks with sample-size labels",
+    "Delete-everything control and anonymous use"
+  ],
+  "architecture_summary": "Next.js PWA, Go/Rust API, Postgres with field encryption, sandboxed extraction workers, on-device OCR, and a shared versioned deterministic calculation library. LLM extracts and explains but never computes.",
+  "security_highlights": [
+    "On-device OCR and redaction before upload; documents auto-deleted in 24h",
+    "Per-user envelope encryption with passkey authentication",
+    "Sandboxed, tool-less LLM extraction treating documents as untrusted",
+    "k-anonymous, noised, opt-in benchmarks with poisoning screening",
+    "Independent pen tests, SOC 2 target, GDPR/CCPA deletion and export"
+  ],
+  "business_model": "Free core checks, Plus subscription (about $39/year (estimate)), and white-label licences to credit unions and employers. No ads, no lead sales, no commission rankings.",
+  "biggest_risk": "Incorrect or untrusted numbers on high-stakes decisions; mitigated by deterministic maths and expert review.",
+  "timeline_to_mvp": "About 16 weeks after a 6-week foundation phase"
+}
