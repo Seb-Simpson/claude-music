@@ -1,0 +1,5 @@
+{"sign": false, "objections": [
+{"section": "9. Voice", "issue": "Contradiction: the banned list includes 'false', yet the spec's own Not-found helper line ('Not found does not mean false.') and the brief's wording use it. A writer enforcing the ban would delete the most important reassurance.", "fix": "Banned (except inside the Not-found helper line, which must read exactly 'Not found does not mean false.'): verified, debunked, fake, true, false, score, dig, receipt."},
+{"section": "4. Type", "issue": "Contradiction: 'Hashes 14px mono' conflicts with 'minimum text size 16px' in the same bullet.", "fix": "Hashes 16px mono (Source Code Pro), shown only inside the collapsed Technical details. Minimum text size 16px everywhere."},
+{"section": "10. Sharing", "issue": "The Open Graph title says 'found in a source', which is not the locked label wording 'Found in a cited source'; the spec elsewhere insists on exact labels and its own clash note claims it follows them.", "fix": "Open Graph title: \"3 of 4 claims found in a cited source\"; description: \"Headline. 1 not found in the linked sources. See the lines yourself.\" Card text uses the same wording."}
+]}

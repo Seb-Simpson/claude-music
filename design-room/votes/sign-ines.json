@@ -1,0 +1,5 @@
+{"sign": true, "objections": [
+{"section":"4. Type","issue":"Contradiction: says minimum text size is 16px but sets hashes at 14px. Small text is exactly what older readers cannot read.","fix":"Hashes 16px mono (Source Code), saved times and other small print 16px, minimum text size 16px everywhere."},
+{"section":"9. Voice","issue":"Contradiction with section 5: voice lists 'Pasted text: Search this text' as if it were a second button, but home has one box and one button, and nothing was voted for a second action.","fix":"Pasted text: the same button 'Check the sources'. The results page for pasted text is titled 'Where this text appears'."},
+{"section":"5. Home","issue":"Autofocus on the box opens the phone keyboard at once, covering the button and the privacy line, and disorients screen-reader users on page load. It was never voted.","fix":"Remove 'autofocus'. The box is the first focusable element after the skip link and has a visible 20px label 'Paste a link or a message'."}
+]}

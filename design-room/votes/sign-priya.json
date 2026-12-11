@@ -1,0 +1,15 @@
+{
+  "sign": true,
+  "objections": [
+    {
+      "section": "10. Sharing (and 6. Trail order)",
+      "issue": "The sharing area I won put the share action at the very foot of a long trail page, where few people scroll. The share loop is the growth mechanism the room voted for; burying it misrepresents that area.",
+      "fix": "Replace 'Share block at the foot: Copy link, ...' with 'Share row directly under the one-sentence summary (visible without scrolling on a 390px phone) and repeated at the foot: Copy link, Send on WhatsApp, native share (optional JS). Same wording both places; neither is styled louder than the Check button on the home page.' In section 6 order, insert 'Share row' after the summary sentence."
+    },
+    {
+      "section": "4. Type",
+      "issue": "Self-contradiction and accessibility: the spec sets hashes at 14px mono while also stating a minimum text size of 16px.",
+      "fix": "Change 'Hashes 14px mono, minimum text size 16px.' to 'Hashes 16px mono (wrapped, in the collapsed Technical details), minimum text size 16px everywhere.'"
+    }
+  ]
+}

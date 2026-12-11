@@ -1,0 +1,20 @@
+{
+ "sign": false,
+ "objections": [
+  {
+   "section": "4. Type",
+   "issue": "Contradiction: hashes are 14px but the same list sets a 16px minimum text size; small mono text fails the 75-year-old test the room voted for.",
+   "fix": "Hashes 16px mono (Source Code Pro). Minimum text size 16px, no exceptions."
+  },
+  {
+   "section": "2. Logo / 6. Trail labels",
+   "issue": "Spec says the logo marks are the claim icons, but the logo's Echo bar is a faint 45% fill while the trail Echo icon is a half-filled square; the legend does not match and a faint tint disappears in greyscale.",
+   "fix": "Echo icon: square filled 45% with the double 6px rule, matching the logo's faint bar; the word label 'Only repeated in a copy' always accompanies it. Logo unchanged."
+  },
+  {
+   "section": "5. Home",
+   "issue": "Autofocus on a phone opens the keyboard at once and hides the headline and privacy line, and disorients screen-reader users; the room never voted for it.",
+   "fix": "Remove 'autofocus'. The box takes focus only when tapped; on desktop pointer devices the form may be focused by the first Tab press."
+  }
+ ]
+}
