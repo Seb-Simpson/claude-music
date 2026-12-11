@@ -1,0 +1,10 @@
+{"id":"C10","campaign_name":"Claude Garage","site_name":"Logbook","tagline":"The car's honest history, kept by the people who know it.","territory":"Buying, owning and maintaining cars and other vehicles",
+"pitch":"Logbook is a free, owner-held service record keyed to the VIN, with entries attested by the shops that did the work. Owners get recalls and reminders; buyers get a verifiable history and a paid pre-purchase check that catches odometer fraud and scams.",
+"the_gap":"History reports miss independent-shop work, receipts are forgeable, listing sites don't verify, and maintenance apps sell leads. Nobody offers a record a stranger can trust.",
+"audience":"Used-car buyers and sellers, vehicle owners, independent repair shops, insurers and lenders worldwide.",
+"mvp_features":["VIN-keyed Vehicle Passport timeline","QR shop attestation of service entries","VIN recall matching and reminders","Odometer consistency check","Redacted time-limited buyer share link"],
+"architecture_summary":"Next.js PWA behind CDN/WAF, TypeScript API on Postgres with row-level security, encrypted object storage, queue workers for OCR and recalls, shop-signed hash-chained entries anchored in a public transparency log.",
+"security_highlights":["Passkey auth with step-up for sharing","Shop-signed hash-chained entries, KMS-held keys","Redacted-by-default shares, EXIF stripped","Fraud anomaly and duplicate-receipt detection","GDPR/CCPA, SOC 2 target, bug bounty"],
+"business_model":"Free for owners; paid buyer checks, shop subscriptions and B2B API for insurers, lenders and fleets. No ads or data sales.",
+"biggest_risk":"Cold start: records are only trusted once enough shops attest.",
+"timeline_to_mvp":"About 6 months"}
