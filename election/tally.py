@@ -8,11 +8,11 @@ for f in sorted(glob.glob(os.path.join(base, "candidates", "C*.json"))):
 ballots, rejected = [], []
 for f in sorted(glob.glob(os.path.join(base, "ballots", "*.json"))):
     try:
-        b = json.load(open(f))
-        r = b["ranking"]
-        ok = (len(r) == 5 and len(set(r)) == 5 and all(x in cands for x in r)
-              and not (b["voter_type"] == "candidate" and b["voter_id"].split("-")[-1] in r))
-        (ballots if ok else rejected).append(b if ok else {"file": os.path.basename(f), "why": "invalid ranking"})
+        data = json.load(open(f))
+        for b in (data if isinstance(data, list) else [data]):
+            r = b.get("ranking", [])
+            ok = len(r) == 5 and len(set(r)) == 5 and all(x in cands for x in r)
+            (ballots if ok else rejected).append(b if ok else {"file": os.path.basename(f), "voter": b.get("voter_id"), "why": "invalid ranking"})
     except Exception as e:
         rejected.append({"file": os.path.basename(f), "why": str(e)})
 
@@ -52,7 +52,7 @@ for a, c in itertools.permutations(top6, 2):
 condorcet = next((a for a in top6 if all(pair[f"{a}>{c}"] > pair[f"{c}>{a}"] for c in top6 if c != a)), None)
 
 res = {"n_ballots": len(ballots), "rejected": rejected,
-       "by_type": dict(Counter(b["voter_type"] for b in ballots)),
+       "by_panel": dict(Counter(b.get("panel","?") for b in ballots)),
        "first_preferences": dict(first.most_common()), "borda": dict(borda.most_common()),
        "irv_rounds": rounds, "irv_winner": irv_winner,
        "top6_by_borda": top6, "pairwise_top6": pair, "condorcet_winner_top6": condorcet,
