@@ -1,0 +1,26 @@
+{
+  "id": "C05",
+  "campaign_name": "Claude Tripwire",
+  "site_name": "Before You Pay",
+  "tagline": "Check any debt letter, loan offer or payment demand before a single dollar moves.",
+  "focus_area": "Personal debt and everyday financial decision-making for low-income households",
+  "pitch": "One irreversible payment under pressure, to a fake collector, an up-front-fee debt-relief scam or a hidden-cost loan, can sink a struggling household. Before You Pay is a free, ad-free, account-free tripwire: check a collector against official registries, spot scam red flags, see a loan's true cost, and generate a validation letter. All of it runs on your phone, with no data collected and no lead selling.",
+  "who_it_helps": "Low-income US households facing collection letters, scam payment demands and high-cost credit offers, plus the legal-aid workers, librarians and caseworkers who help them.",
+  "mvp_features": [
+    "Debt Letter Check against state collector registries, with registry contact details",
+    "Payment Red-Flag Check (Stop / Verify first; never 'Safe')",
+    "True Cost Calculator for payday, title, rent-to-own, BNPL and settlement",
+    "In-browser debt validation letter builder",
+    "Curated, unpaid Help Directory"
+  ],
+  "architecture_summary": "Static-first offline PWA; a rules engine runs on the device over offline-signed reference bundles verified in the browser and served from a CDN. A small stateless Go API and managed Postgres handle the directory and moderated reports. Human-reviewed data pipeline, multi-region standby.",
+  "security_highlights": [
+    "No accounts and no server-side storage of user inputs",
+    "Offline-signed data bundles defeat poisoning and CDN tampering",
+    "No 'verified safe' verdict for scammers to game",
+    "Anti-phishing posture: never takes payments, never contacts users, lookalike-domain takedowns",
+    "Quick-exit and encrypted local storage for users monitored by abusers"
+  ],
+  "biggest_risk": "Incorrect state-specific legal information (e.g. time-barred debt rules) could harm users. Mitigated by attorney-reviewed, cited, dated tables and routing users to legal aid.",
+  "timeline_to_mvp": "4 months"
+}
