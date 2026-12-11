@@ -1,0 +1,26 @@
+{
+  "id": "C40",
+  "campaign_name": "Claude Keystone",
+  "site_name": "Plain Court",
+  "tagline": "Your court case, explained step by step and on time, without needing a lawyer to understand it.",
+  "focus_area": "Access to justice for self-represented litigants (small claims, fines/license suspension, record clearing, uncontested family matters)",
+  "pitch": "Plain Court helps people without lawyers through common court matters. It shows a plain-language map of the case, gives deadlines from attorney-reviewed signed rules with citations, and fills official court forms. All of this runs in the browser, so case details never reach our servers. The site is static-first, open-source and built with courts and legal aid. Its main goal is to prevent default judgments people should never have suffered.",
+  "who_it_helps": "People facing small claims, fines that led to license suspensions, record clearing, or simple divorce, custody or name changes without a lawyer.",
+  "mvp_features": [
+    "Case Map timeline per jurisdiction and matter",
+    "Cited, attorney-reviewed deadline calculator with calendar export",
+    "In-browser guided filling of official court PDFs",
+    "Hearing-day prep and verified official-portal links",
+    "Quick Exit, no-trace mode, kiosk mode"
+  ],
+  "architecture_summary": "Astro static site on two CDNs with DNS failover. Rules are a signed YAML-to-JSON DSL executed client-side; pdf-lib fills forms in the browser; IndexedDB storage is encrypted. Optional Go services handle passkey-based end-to-end encrypted sync (ciphertext-only Postgres) and content-free reminders.",
+  "security_highlights": [
+    "Case data stays on device; server-side sync is end-to-end ciphertext only",
+    "Rule packs signed in CI, verified in browser, with expiry and kill switch",
+    "Passkey-only auth; no account needed for core use",
+    "Strict CSP/Trusted Types, SLSA provenance, SBOMs",
+    "Abuser-aware design: Quick Exit, no-trace, discreet reminders"
+  ],
+  "biggest_risk": "An incorrect deadline or a state bar unauthorized-practice challenge. Mitigated by attorney dual review, citations, court partnerships and official forms only.",
+  "timeline_to_mvp": "4 months"
+}
