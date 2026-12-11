@@ -1,0 +1,19 @@
+{
+ "confirm": true,
+ "likes": [
+  "Home is exactly the agreed one-box page: headline, visible label, one 56px button, nothing competing.",
+  "Trail reads as a record: sentence summary, quotes in serif with a rule, labels distinguishable in greyscale by shape and border.",
+  "Progress ledger with live 'Found: Council report' line is honest and calm; Method page shows all three labels clearly.",
+  "Deviations a-e are all acceptable: (a) is correct because the old line would be untrue; (b) and (e) can follow."
+ ],
+ "must_fix": [
+  {
+   "issue": "Atkinson Hyperlegible Next renders a slashed zero in body text, so dates and figures read '2\u00d826', '3\u00d8\u00d8 drivers', '2\u00d8 to 4\u00d8 seconds'. Confusing for older readers on exactly the evidence figures users compare.",
+   "fix": "Set font-variant-numeric: normal and font-feature-settings: 'zero' 0 on body (keep slashed zero only in the mono hash font)."
+  },
+  {
+   "issue": "'Technical details' on the trail page looks like a plain heading: no marker, no affordance that it opens, so users will not find the hashes.",
+   "fix": "Style the <summary> as a bordered 56px row with a visible chevron or plus marker and the text 'Technical details (hashes and saved times)'."
+  }
+ ]
+}

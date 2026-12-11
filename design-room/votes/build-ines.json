@@ -1,0 +1,8 @@
+{"confirm": true,
+"likes": [
+"Home is one headline, one labelled box, one 56px button; type is large and the label is visible, not placeholder-only.",
+"Claim labels are bordered bars with a word and a distinct square (solid, double, dashed); readable in greyscale, no red or green.",
+"Progress ledger is plain numbered text with the current step underlined and an honest 'Usually 20 to 40 seconds' line; nothing loops.",
+"Technical details are collapsed and wrap at 16px; the trail leads with a one-sentence summary and Copy link / WhatsApp work without JS."
+],
+"must_fix": []}
