@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedrock design room: the agreed design</title>
+<style>
+:root{--paper:#FAFAF7;--surface:#fff;--ink:#1B1F24;--muted:#4A525B;--rule:#C9CDD2;--edge:#8A9099;--accent:#0B3C6F;--onaccent:#fff;--tint:#EEF2F6}
+@media (prefers-color-scheme:dark){:root{--paper:#121519;--surface:#1A1E23;--ink:#E8EAEC;--muted:#A9B0B8;--rule:#353B42;--edge:#5A626B;--accent:#8DB8E8;--onaccent:#0B1A2E;--tint:#202730}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.55 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif}
+main{max-width:60rem;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:40px;line-height:1.15;margin:8px 0 8px}
+h2{font-size:28px;margin:56px 0 16px;padding-top:24px;border-top:2px solid var(--rule)}
+h3{font-size:20px;margin:24px 0 8px}
+p,li{max-width:40em}
+.muted{color:var(--muted)}
+.lede{font-size:20px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:26px}
+.brand svg{width:56px;height:56px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+.card{background:var(--surface);border:2px solid var(--edge);border-radius:4px;padding:16px 20px}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+.sw{display:flex;align-items:center;gap:10px;font-size:16px}
+.sw i{width:40px;height:40px;border:2px solid var(--edge);border-radius:4px;flex:none}
+code{font:16px ui-monospace,monospace}
+/* mock phone */
+.phone{max-width:390px;background:var(--paper);border:2px solid var(--edge);border-radius:20px;padding:20px 16px;margin:0 auto}
+.phone .top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--rule);padding-bottom:12px;margin-bottom:16px}
+.phone .top .brand{font-size:20px}.phone .top .brand svg{width:32px;height:32px}
+.phone h4{font-size:28px;line-height:1.15;margin:0 0 8px}
+.box{border:2px solid var(--edge);border-radius:4px;min-height:110px;padding:12px;color:var(--muted);background:var(--surface);margin:8px 0 12px}
+.btn{display:block;text-align:center;background:var(--accent);color:var(--onaccent);font-weight:700;border-radius:4px;padding:16px;min-height:56px}
+.claim{background:var(--surface);border:2px solid var(--edge);border-radius:4px;padding:12px 16px 12px 22px;margin:12px 0;position:relative}
+.claim::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--accent)}
+.claim.echo::before{background:none;border-left:2px solid var(--accent);border-right:2px solid var(--accent);width:6px}
+.claim.nf::before{background:none;border-left:3px dashed var(--accent);width:6px}
+.lab{display:flex;align-items:center;gap:8px;font-weight:700;margin-top:8px}
+.sq{width:18px;height:18px;flex:none;background:var(--accent)}
+.echo .sq{background:color-mix(in srgb,var(--accent) 45%,transparent);outline:2px double var(--accent);outline-offset:1px}
+.nf .sq{background:none;border:2px dashed var(--accent)}
+.quote{font-family:"Source Serif 4",Georgia,serif;background:var(--tint);padding:8px 12px;margin:8px 0 0;border-radius:4px}
+.ledger{list-style:none;padding:0;margin:8px 0}
+.ledger li{padding:8px 0;border-bottom:1px solid var(--rule)}
+.bar{height:4px;background:var(--accent);width:62%;margin:-20px -16px 16px;border-radius:20px 0 0 0}
+blockquote{margin:0;padding:12px 16px;border-left:4px solid var(--accent);background:var(--surface)}
+blockquote footer{font-size:16px;color:var(--muted);margin-top:6px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.steps li{border:2px solid var(--edge);border-radius:4px;padding:8px 12px;background:var(--surface);font-size:16px}
+.yes{font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<p class="muted">Design room · 6 designers · 3 rounds · 2 sign-off rounds · unanimous</p>
+<div class="brand"><svg viewBox="0 0 64 64" role="img" aria-label="Bedrock logo"><rect x="4" y="4" width="56" height="56" fill="#0B3C6F"/><rect x="12" y="12" width="40" height="8" fill="#FAFAF7"/><rect x="12.75" y="26.75" width="38.5" height="10.5" fill="none" stroke="#FAFAF7" stroke-width="1.5"/><rect x="15" y="29" width="34" height="6" fill="#FAFAF7" fill-opacity=".45"/><rect x="13" y="43" width="38" height="8" fill="none" stroke="#FAFAF7" stroke-width="2" stroke-dasharray="6 3"/></svg>Bedrock</div>
+<h1>Evidence, not verdicts.</h1>
+<p class="lede">Six designers who each wanted to win argued until all six signed one spec. The result looks like a public record, not an app: one navy hue, large readable type, and claim results shown by <b>shape and words</b>, never red and green.</p>
+
+<h2>The agreed design</h2>
+<div class="grid">
+  <div>
+    <h3>Home page</h3>
+    <div class="phone">
+      <div class="top"><span class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="4" y="4" width="56" height="56" fill="#0B3C6F"/><rect x="12" y="12" width="40" height="8" fill="#FAFAF7"/><rect x="12.75" y="26.75" width="38.5" height="10.5" fill="none" stroke="#FAFAF7" stroke-width="1.5"/><rect x="15" y="29" width="34" height="6" fill="#FAFAF7" fill-opacity=".45"/><rect x="13" y="43" width="38" height="8" fill="none" stroke="#FAFAF7" stroke-width="2" stroke-dasharray="6 3"/></svg>Bedrock</span><span>Method</span></div>
+      <h4>See what a story stands on.</h4>
+      <div>Paste a link or a forwarded message.</div>
+      <div class="box">Paste a link or a message here</div>
+      <span class="btn">Check the sources</span>
+      <p class="muted" style="font-size:16px">Nothing is stored. No ads. No tracking.</p>
+      <p><u>Try an example →</u></p>
+    </div>
+  </div>
+  <div>
+    <h3>Results page</h3>
+    <div class="phone">
+      <p style="margin-top:0"><b>We checked 3 claims. 2 are in a cited source.</b></p>
+      <p class="muted" style="font-size:16px">Copy link · Send on WhatsApp · Share</p>
+      <div class="claim"><div>The council approved the plan on 4 March.</div><div class="lab"><span class="sq"></span>Found in a cited source</div><div class="quote">“…the committee approved the plan at its 4 March meeting…”</div></div>
+      <div class="claim echo"><div>300 drivers signed the petition.</div><div class="lab"><span class="sq"></span>Only repeated in a copy</div><div class="muted" style="font-size:16px">Same words, not new evidence.</div></div>
+      <div class="claim nf"><div>The road will close for two years.</div><div class="lab"><span class="sq"></span>Not found in the linked sources</div><div class="muted" style="font-size:16px">Not found does not mean false.</div></div>
+    </div>
+  </div>
+  <div>
+    <h3>Progress page</h3>
+    <div class="phone">
+      <div class="bar"></div>
+      <h4 style="font-size:24px">Checking the sources</h4>
+      <ol class="ledger">
+        <li>1 Reading the story · done</li>
+        <li>2 Following its links (4 of 6) · done</li>
+        <li><b>3 Saving sealed copies</b></li>
+        <li class="muted">4 Matching quotes</li>
+      </ol>
+      <p>Found: Council report</p>
+      <p class="muted" style="font-size:16px">Usually 20 to 40 seconds. You can leave this open.</p>
+    </div>
+  </div>
+</div>
+
+<h3>Palette: one hue, no traffic lights</h3>
+<div class="grid">
+  <div class="sw"><i style="background:#FAFAF7"></i>Paper <code>#FAFAF7 / #121519</code></div>
+  <div class="sw"><i style="background:#1B1F24"></i>Ink <code>#1B1F24 / #E8EAEC</code></div>
+  <div class="sw"><i style="background:#0B3C6F"></i>Accent <code>#0B3C6F / #8DB8E8</code></div>
+  <div class="sw"><i style="background:#4A525B"></i>Muted <code>#4A525B / #A9B0B8</code></div>
+  <div class="sw"><i style="background:#EEF2F6"></i>Note tint <code>#EEF2F6 / #202730</code></div>
+  <div class="sw"><i style="background:#8A9099"></i>Card edge <code>#8A9099 / #5A626B</code></div>
+</div>
+
+<h3>Key decisions</h3>
+<ul>
+<li><b>Logo is the legend:</b> its three bars are the three claim markers: solid (found), double-ruled half-filled (repeated in a copy), dashed (not found).</li>
+<li><b>Type:</b> Atkinson Hyperlegible Next, 20px body, 16px minimum everywhere, 56px tap targets. Source Serif 4 for quoted evidence only.</li>
+<li><b>Wording:</b> “See what a story stands on.” / “Check the sources”. Never says verified, debunked, fake, true or score.</li>
+<li><b>Motion:</b> nothing loops. New progress lines slide in (160ms), claim markers “stamp” once (120ms). All of it switches off when the device asks for reduced motion.</li>
+<li><b>Sharing:</b> a share row under the summary, permanent readable links, preview cards that show counts in words, and a share-sheet target and bookmarklet so people can send a page to Bedrock straight from their phone.</li>
+<li><b>Still no client JS needed.</b> One optional script under 1 KB for Copy link. Everything else is CSS and works with JavaScript off.</li>
+</ul>
+
+<h2>How the room got there</h2>
+<ol class="steps">
+<li>Round 1: six pitches</li><li>Round 2: attacks and steals</li><li>Round 3: ranked vote with vetoes</li><li>Draft spec</li><li>Sign-off 1: 3 yes, 2 refuse</li><li>Spec v2</li><li class="yes">Sign-off 2: 6 of 6</li>
+</ol>
+<table>
+<thead><tr><th>Designer</th><th>Opening pitch</th><th>What survived</th></tr></thead>
+<tbody>
+<tr><td>Tomás</td><td>“The Record”: library catalogue, navy</td><td>Concept, logo, palette, results page, wording</td></tr>
+<tr><td>Priya</td><td>“The Receipt”: growth and sharing</td><td>Home layout, sharing</td></tr>
+<tr><td>Mara</td><td>“The Record”: newspaper corrections page</td><td>Progress page, motion</td></tr>
+<tr><td>Ines</td><td>“Big Print”: accessibility first</td><td>Typography, and the 16px minimum everyone enforced</td></tr>
+<tr><td>Dex</td><td>“Strata”: amber rock layers, “The Dig”</td><td>Logo-as-legend idea, honest progress steps</td></tr>
+<tr><td>Kofi</td><td>“Pebble”: a friendly stone mascot</td><td>Shape-plus-words labels, story-order claims. Pebble was vetoed by all five rivals.</td></tr>
+</tbody>
+</table>
+
+<h3>Sharpest lines from the debate</h3>
+<div class="grid">
+<blockquote>“A smiling stone that ‘wiggles’ beside ‘Not found’ turns a serious doubt into a bedtime story.”<footer>Mara on Kofi</footer></blockquote>
+<blockquote>“Boring is a trust strategy, not a growth strategy.”<footer>Priya on Tomás</footer></blockquote>
+<blockquote>“‘Dig down’ is a metaphor the user must decode at the exact moment they are anxious.”<footer>Tomás on Dex</footer></blockquote>
+<blockquote>“Green and amber are a traffic light with extra steps.”<footer>Tomás on Ines</footer></blockquote>
+<blockquote>“A tally of ‘0 not found’ is a scoreboard.”<footer>Kofi on Priya</footer></blockquote>
+<blockquote>“14px capitalised, letter-spaced labels are exactly what low-vision users cannot read, and the labels are the product.”<footer>Ines on Mara</footer></blockquote>
+</div>
+
+<h3>Round 3 vote: top 3 per area (Borda points from rivals; nobody could vote for themselves)</h3>
+<table>
+<thead><tr><th>Area</th><th>Winner</th><th>Runner-up</th><th>Third</th></tr></thead>
+<tbody>
+<tr><td>Concept</td><td>Tomás 22</td><td>Dex 18</td><td>Mara 17</td></tr>
+<tr><td>Logo</td><td>Tomás 21</td><td>Mara 19</td><td>Dex 19</td></tr>
+<tr><td>Palette</td><td>Tomás 21</td><td>Dex 20</td><td>Mara 17</td></tr>
+<tr><td>Typography</td><td>Ines 20</td><td>Priya 20</td><td>Tomás 17</td></tr>
+<tr><td>Home</td><td>Priya 20</td><td>Mara 19</td><td>Tomás 19</td></tr>
+<tr><td>Results page</td><td>Tomás 23</td><td>Mara 20</td><td>Dex 18</td></tr>
+<tr><td>Progress</td><td>Mara 21</td><td>Tomás 18</td><td>Dex 17</td></tr>
+<tr><td>Motion</td><td>Mara 19</td><td>Priya 18</td><td>Tomás 17</td></tr>
+<tr><td>Wording</td><td>Tomás 21</td><td>Ines 20</td><td>Priya 18</td></tr>
+<tr><td>Sharing</td><td>Priya 25</td><td>Mara 18</td><td>Dex 15</td></tr>
+</tbody>
+</table>
+<p class="muted">Ines and Priya tied 20–20 on typography; the tally kept Ines (listed first), and nobody blocked either. The full spec, all pitches, critiques, ballots and sign-offs are in the repo under <code>design-room/</code>.</p>
+</main>
+</body>
+</html>
