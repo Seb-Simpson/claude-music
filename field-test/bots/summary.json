@@ -1,0 +1,26 @@
+{
+ "n": 50,
+ "avg": 2.1,
+ "got_it": {
+  "no": 25,
+  "partly": 21,
+  "yes": 4
+ },
+ "return": {
+  "no": 24,
+  "maybe": 25,
+  "yes": 1
+ },
+ "freq": {
+  "never": 8,
+  "weekly": 13,
+  "rarely": 17,
+  "monthly": 12
+ },
+ "rating": {
+  "1": 14,
+  "2": 21,
+  "3": 11,
+  "4": 4
+ }
+}
