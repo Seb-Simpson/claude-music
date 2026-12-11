@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bedrock: Pebble the friendly stone">
+<rect width="64" height="64" rx="18" fill="#FFB547"/>
+<path d="M32 12c13 0 21 8 21 19 0 12-8 21-21 21S11 43 11 31c0-11 8-19 21-19z" fill="#FFF8EC"/>
+<path d="M17 52h30" stroke="#7A4A1E" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7"/>
+<circle cx="24" cy="30" r="3.2" fill="#3B2412"/>
+<circle cx="40" cy="30" r="3.2" fill="#3B2412"/>
+<circle cx="23.2" cy="29" r="1" fill="#fff"/>
+<circle cx="39.2" cy="29" r="1" fill="#fff"/>
+<circle cx="19" cy="37" r="3" fill="#FF8A6B" opacity=".55"/>
+<circle cx="45" cy="37" r="3" fill="#FF8A6B" opacity=".55"/>
+<path d="M27 38c3 3 7 3 10 0" fill="none" stroke="#3B2412" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
