@@ -1,0 +1,26 @@
+{
+  "id": "C35",
+  "campaign_name": "Claude Wayfinder",
+  "site_name": "Clearway",
+  "tagline": "Know the whole trip is passable before you leave the door.",
+  "focus_area": "Safe, accessible public transport and mobility (disability access, night travel, women's safety)",
+  "pitch": "Clearway plans transit trips you can actually finish. It fuses live lift/escalator status, station pathway data and verified reports into routes scored for step-free access, stranding risk and night safety, explaining every confidence rating. Access profiles stay on your device; Trip Watch shares your journey end-to-end encrypted so even we can't see it. Open-source core, no ads, no location history.",
+  "who_it_helps": "Wheelchair and mobility-aid users, blind, Deaf and neurodivergent riders, older people, parents with prams, and anyone, especially women, travelling late at night.",
+  "mvp_features": [
+    "Access-profile routing with live lift status",
+    "Explained Trip Confidence score per route",
+    "Night mode: last-connection guards, staffed interchanges, Plan B",
+    "End-to-end-encrypted, auto-expiring Trip Watch link",
+    "Screen-reader-first step-free station guides, offline"
+  ],
+  "architecture_summary": "Go feed ingesters (GTFS/GTFS-RT/SIRI/lift APIs) into Redpanda, status fusion in Redis, PostGIS, per-region OpenTripPlanner 2 clusters with custom cost plugin, server-rendered PWA behind CDN/WAF, separate ciphertext-only Trip Watch relay; Kubernetes, regional data planes.",
+  "security_highlights": [
+    "Disability profile never leaves the device",
+    "E2EE Trip Watch, key in URL fragment, TTL",
+    "Reports can't override agency data; anonymous tokens, corroboration",
+    "Signed builds, SBOMs, WebAuthn for partner consoles",
+    "Regional kill-switch falls back to 'status unknown'"
+  ],
+  "biggest_risk": "Incomplete or wrong agency lift data could strand a rider; mitigated by freshness labels, confidence scoring and fallback routes.",
+  "timeline_to_mvp": "4 months"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "C17",
+  "campaign_name": "Claude Keystone",
+  "site_name": "Unlisted",
+  "tagline": "Exercise your data rights without handing your data to one more company.",
+  "focus_area": "Personal data privacy: data brokers, exercising data rights, reducing exposure",
+  "pitch": "Commercial removal services fix data-broker exposure by collecting your full identity, which creates a new honeypot. Unlisted is a free, local-first, end-to-end-encrypted toolkit: a signed, open registry of broker opt-out procedures, an in-browser composer for GDPR/CCPA requests sent from your own email, and an encrypted deadline tracker. Its servers are structurally unable to see your personal data.",
+  "who_it_helps": "Anyone exposed by data brokers, especially stalking and abuse survivors, public servants, journalists, harassment targets and scam-vulnerable older adults.",
+  "mvp_features": [
+    "Signed, open Broker Atlas of opt-out procedures by jurisdiction",
+    "Client-side Request Composer for GDPR/CCPA/state-law letters",
+    "Encrypted local-first Case Tracker with legal deadlines",
+    "Optional E2EE sync and content-free reminders",
+    "Prioritised plan, including a high-risk safety mode"
+  ],
+  "architecture_summary": "Astro static PWA on CDN; all PII encrypted client-side (WebCrypto, passkey PRF or Argon2id). Small Rust sync API stores only padded ciphertext in Postgres/object storage. Registry lives in Git, is CI-validated, two-person reviewed, Sigstore-signed and transparency-logged.",
+  "security_highlights": [
+    "Zero plaintext PII server-side; passkey-derived end-to-end encryption",
+    "Reproducible builds, signed manifests, SRI and strict CSP",
+    "Signed, transparency-logged broker registry resists poisoning",
+    "Quick-exit, auto-lock and panic wipe for at-risk users",
+    "No third-party scripts; padded blobs; minimal logs"
+  ],
+  "biggest_risk": "Keeping broker procedures accurate as brokers change forms constantly; stale steps erode trust and completion.",
+  "timeline_to_mvp": "5 months"
+}

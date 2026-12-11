@@ -1,0 +1,26 @@
+{
+  "id": "C06",
+  "campaign_name": "Claude Tripwire",
+  "site_name": "ScamWeather",
+  "tagline": "Today's scam forecast for your family, in plain words.",
+  "focus_area": "Protecting older adults and their families from scams and fraud",
+  "pitch": "Scams run as campaigns: the same scripts, numbers and domains, reused for weeks. ScamWeather turns campaign intelligence into a daily plain-language forecast delivered by web, SMS, a free voice line and printed sheets, so people are warned before the scam arrives. A deterministic message checker never says 'safe', reports are redacted on the device, and an elder-controlled Family Circle brings in loved ones without surveillance.",
+  "who_it_helps": "Older adults, including those without smartphones, plus the adult children, carers, librarians and bank staff who act as their second pair of eyes.",
+  "mvp_features": [
+    "Daily regional scam forecast (web/email/SMS/voice/print)",
+    "Check This Message: indicator matching, never says 'safe'",
+    "Guided scam report with on-device redaction",
+    "Elder-controlled Family Circle alerts",
+    "'I've been scammed' playbooks per payment rail"
+  ],
+  "architecture_summary": "Server-rendered, no-JS-required pages behind a CDN/WAF; stateless Go/TS services; Postgres with row-level security; Valkey indicator cache; isolated encrypted raw-report vault with 30-day retention; clustering jobs feeding a human-approved analyst console; static fallback for the forecast; dual-region per jurisdiction.",
+  "security_highlights": [
+    "On-device PII redaction with a reproducible, hash-published script",
+    "Anti-poisoning: official allow-list, source-diversity threshold, analyst approval",
+    "Oracle-abuse defences: uninformative 'no match', rate limits, probing detection",
+    "Elder-owned, scoped, pausable sharing to prevent coercive control",
+    "Passkeys/MFA for staff, KMS envelope encryption, SBOM and signed builds"
+  ],
+  "biggest_risk": "People reading 'no match' as 'safe', or poisoned data flagging legitimate numbers, would destroy trust. Mitigated by wording, an allow-list and human review.",
+  "timeline_to_mvp": "5 months"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "C08",
+  "campaign_name": "Claude Ramp",
+  "site_name": "AskOnce",
+  "tagline": "Describe your access needs once. Share exactly what's needed, safely, everywhere.",
+  "focus_area": "People with disabilities navigating daily life, services and the physical world",
+  "pitch": "Disabled people re-explain their needs to every clinic, airline, school and employer, and requests still get lost. AskOnce stores a diagnosis-free, function-based access profile, turns it into scoped, revocable cards (including offline QR) and lawyer-reviewed formal requests, then tracks deadlines and commitments. It is non-profit, encrypted, ad-free, co-designed with disabled people and built to WCAG 2.2 AA or better.",
+  "who_it_helps": "People with physical, sensory, cognitive, psychosocial and chronic disabilities, their carers and advocates, and front-line staff who need clear, timely information to meet their needs.",
+  "mvp_features": [
+    "Function-based Access Profile builder (no diagnosis)",
+    "Shareable Access Cards: expiring links, PDF, offline QR",
+    "Jurisdiction-aware request templates with deadline tracker",
+    "Scoped, revocable Trusted Supporters",
+    "Easy-read and plain-language modes throughout"
+  ],
+  "architecture_summary": "Server-rendered SvelteKit (works without JS) on stateless containers, managed PostgreSQL with row-level security, per-user envelope encryption via regional KMS, Postgres-backed job queue, sandboxed no-egress PDF/QR worker, and separate EU/US data-residency stacks with cross-region encrypted backups.",
+  "security_highlights": [
+    "Passkey-first auth; no SMS-only recovery",
+    "Application-layer per-user encryption; no diagnosis data collected",
+    "256-bit hashed, expiring, revocable share tokens with view logs",
+    "Coercive-control protections: Quick Hide, scoped supporters, silent removal",
+    "Signed builds, SLSA provenance, pen tests, public disclosure policy"
+  ],
+  "biggest_risk": "Organisations may ignore cards and requests, and keeping templates legally accurate across jurisdictions requires ongoing, costly expert review.",
+  "timeline_to_mvp": "5 months"
+}

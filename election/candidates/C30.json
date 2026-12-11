@@ -1,0 +1,26 @@
+{
+  "id": "C30",
+  "campaign_name": "Claude Librarian",
+  "site_name": "ReadTheStudy",
+  "tagline": "Find what the research actually says, and how sure anyone can be.",
+  "focus_area": "Making scientific and medical research understandable and accessible to the general public",
+  "pitch": "A public search engine for research evidence, not a chatbot. Lay questions map to biomedical concepts; results are ranked by strength of evidence (reviews to trials to animal studies) with clear badges. Plain-language Study Cards show who was studied and what a study can't tell you. Headline Check traces news claims to source studies. Retractions are flagged everywhere. Queries are never tied to identity.",
+  "who_it_helps": "Patients, caregivers, students, teachers and journalists who meet health or science claims and want to check the underlying evidence without expert training.",
+  "mvp_features": [
+    "Lay-language search mapped to MeSH concepts",
+    "Evidence Ladder ranking with human/animal, sample size, preprint badges",
+    "Grounded plain-language Study Cards with source-span citations",
+    "Headline Check: news claim vs. source study",
+    "Retraction and correction flags on every surface"
+  ],
+  "architecture_summary": "Server-rendered Go web tier behind CDN/WAF; OpenSearch hybrid BM25+vector retrieval with CPU cross-encoder reranking; Postgres canonical store; isolated offline pipeline ingesting PubMed, OpenAlex, Crossref, Europe PMC and drafting cards in batch with faithfulness checks. Two-region warm standby.",
+  "security_highlights": [
+    "No accounts, no stored IPs, k-anonymous aggregate query logs",
+    "No query-time LLM; sandboxed offline drafting with sentence-level grounding checks",
+    "Two-person review for ranking overrides and retraction-flag removal",
+    "Strict CSP, zero third-party scripts, signed SLSA-aligned builds",
+    "FIDO2 staff SSO, mTLS internally, append-only audit logs"
+  ],
+  "biggest_risk": "A machine-drafted summary misstates a finding and spreads; mitigated by grounding checks, human audits and a public corrections log.",
+  "timeline_to_mvp": "6 months (private beta), public launch month 7"
+}

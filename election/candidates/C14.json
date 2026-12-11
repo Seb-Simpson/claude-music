@@ -1,0 +1,26 @@
+{
+  "id": "C14",
+  "campaign_name": "Claude Keystone",
+  "site_name": "CareKey",
+  "tagline": "The right access, for the right family member, for the right time, with their say-so.",
+  "focus_area": "Unpaid family caregivers looking after aging parents or disabled relatives",
+  "pitch": "Caregivers' hardest moments are about access and authority: proving you're the proxy at the ER, getting into five portals, keeping siblings informed without overexposing Mom. CareKey is a consent-first care authority vault. It keeps legal documents, pulls health records via SMART on FHIR, offers a QR Emergency Card, and lets the care recipient set fine-grained, revocable permissions for each family member, all audited.",
+  "who_it_helps": "Unpaid family caregivers of aging parents and disabled relatives, and the care recipients themselves, whose consent and dignity stay central.",
+  "mvp_features": [
+    "Care Circle with granular, time-limited, revocable consent",
+    "Authority Vault for proxy, HIPAA authorizations, POA, advance directives",
+    "Health Snapshot via SMART on FHIR plus manual entry",
+    "QR/print Emergency Card with scan alerts",
+    "Plain-language Consent & Access Log"
+  ],
+  "architecture_summary": "SSR TypeScript PWA, a Go consent service using ReBAC (OpenFGA/SpiceDB) plus a policy engine, a SMART on FHIR ingestion gateway into a per-Principal FHIR store, Postgres with RLS, a hash-chained audit log, and per-Principal KMS envelope keys on HIPAA-eligible managed cloud.",
+  "security_highlights": [
+    "Deny-by-default authorization on every read",
+    "Per-Principal encryption keys with crypto-shredding",
+    "Passkeys with step-up auth for sensitive actions",
+    "Anti-elder-abuse controls: pending periods, objection freeze, human review",
+    "Signed builds, SBOM, SLSA provenance, bug bounty"
+  ],
+  "biggest_risk": "EHR patient APIs often don't support caregiver proxy access, so record connection rates may be low at launch.",
+  "timeline_to_mvp": "6 months (closed beta), public launch month 7"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "C26",
+  "campaign_name": "Claude Tripwire",
+  "site_name": "Letterwise",
+  "tagline": "Your official letter, explained in your language. Every claim pointed back to the page.",
+  "focus_area": "Understanding official letters, forms and documents (plain-language, multilingual)",
+  "pitch": "Photograph a confusing official letter and get four answers in your language: what it is, what to do, by when, and what happens if you don't. Names are redacted on your phone, nothing is stored, every deadline and amount is deterministically verified against the letter, each sentence links to the highlighted source, and uncertain or high-stakes cases are routed to free human advisors.",
+  "who_it_helps": "Second-language readers, low-literacy adults, carers and caseworkers facing tax, benefits, court, housing, immigration and medical letters with real deadlines.",
+  "mvp_features": [
+    "On-device OCR and PII redaction with user review",
+    "Four Answers card with tappable citations to the original",
+    "Deterministically verified deadlines and amounts; 'check yourself' when unverified",
+    "Plain-language explanation in ~10 languages with original quotes",
+    "Matched free-advice directory and printable advisor summary"
+  ],
+  "architecture_summary": "Preact PWA does OCR and redaction locally; stateless in-region TypeScript API runs classify, schema-locked extraction, deterministic verifier, grounded generation and entailment critic via a zero-retention LLM. Postgres holds only human-reviewed reference cards and help directory; no user documents stored.",
+  "security_highlights": [
+    "Zero server-side retention; images never leave device by default",
+    "Letter treated as untrusted input: no tools, schema-locked output, injection eval suite",
+    "Numbers and dates rendered only from verified spans",
+    "Asymmetric scam check that never certifies authenticity",
+    "Per-letter-type kill switch and eval-gated releases"
+  ],
+  "biggest_risk": "A wrong explanation causes a missed legal deadline, or regulators deem explanations unauthorised legal advice.",
+  "timeline_to_mvp": "5 months"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "C02",
+  "campaign_name": "Claude Failsafe",
+  "site_name": "Bridgeway",
+  "tagline": "Find care that is actually open to you, and stay safe while you wait.",
+  "focus_area": "Access to mental health support (finding care, waitlists, crisis pathways)",
+  "pitch": "Bridgeway is a nonprofit, no-tracking mental health access tool built like safety-critical software. It shows which services are actually taking new clients, with honest freshness labels; helps people wait safely with an on-device tracker and safety plan; and serves crisis options from a cryptographically signed, dual-verified, offline-capable layer that keeps working even if every server fails.",
+  "who_it_helps": "People seeking mental health care for themselves or loved ones, especially those stuck on waitlists or in crisis, plus GPs and school counsellors who refer them.",
+  "mvp_features": [
+    "Signed, offline Crisis Layer with dual-verified numbers",
+    "Care Finder ranked by fit and intake-status freshness",
+    "One-tap provider status confirmation loop",
+    "On-device encrypted waitlist tracker and safety plan",
+    "Deterministic clinician-authored 'getting worse' escalation path"
+  ],
+  "architecture_summary": "Static Ed25519-signed crisis bundles on two CDNs with service-worker offline cache; server-rendered TypeScript web tier; Go read-only directory API with Redis; PostgreSQL/PostGIS multi-AZ; separate-origin provider portal and staff console; no user accounts, Companion data encrypted on device.",
+  "security_highlights": [
+    "Two-person sign-off and HSM signing for crisis data",
+    "No accounts, no trackers, no search-query logging",
+    "Quick Exit, passcode lock and one-tap wipe for device safety",
+    "Registry-verified providers; predatory practices excluded",
+    "Clinical safety case and hazard log with named Clinical Safety Officer"
+  ],
+  "biggest_risk": "Providers failing to keep intake status fresh, which would make the directory as stale as existing ones.",
+  "timeline_to_mvp": "6 months"
+}

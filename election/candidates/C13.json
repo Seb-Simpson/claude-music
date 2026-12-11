@@ -1,0 +1,26 @@
+{
+  "id": "C13",
+  "campaign_name": "Claude Hearth",
+  "site_name": "LoadLens",
+  "tagline": "Your meter already knows how to cut your bill. LoadLens reads it for you, on your own device.",
+  "focus_area": "Household energy costs and practical climate action at home",
+  "pitch": "Smart meters record when you use energy, but almost nobody uses that data. LoadLens analyses your smart-meter or Green Button file inside your browser and replays your real usage against a signed tariff catalogue. It finds your always-on load, screens heat-pump sizing from your heating data, and ranks next steps by money and carbon saved. No commissions, no lead-selling, and raw data never leaves your device.",
+  "who_it_helps": "Households facing high energy bills, especially renters and low-income homes, plus the advice charities and councils that support them.",
+  "mvp_features": [
+    "Private in-browser import of smart-meter CSV, Green Button files and bill totals",
+    "Data health check (gaps, clock changes, units, estimated reads)",
+    "Tariff replay of real interval data against a signed catalogue",
+    "Baseload/shift finder and heating-signature heat-pump screening",
+    "Ranked, printable action plan with ranges and assumptions"
+  ],
+  "architecture_summary": "Static-first SvelteKit PWA. A Rust-to-WASM engine runs in a Web Worker, with data stored locally under encryption. Signed, content-addressed reference bundles (tariffs, degree days, carbon) are served from a CDN. An optional Go vault holds end-to-end-encrypted backups behind passkeys, and a later ingest-and-seal consent broker handles sync.",
+  "security_highlights": [
+    "Local-first: raw interval data never reaches servers by default",
+    "Signed, two-person-reviewed tariff catalogue with a transparency log and kill switch",
+    "Passkey-only accounts with end-to-end-encrypted vault",
+    "No third-party JS, strict CSP and Trusted Types, fuzzed Rust parsers",
+    "Ingest-and-seal sync: provider data encrypted to the user's device immediately"
+  ],
+  "biggest_risk": "Bad tariff or model data could give wrong advice at scale. Mitigated by review, signing, ranges and recall banners.",
+  "timeline_to_mvp": "5 months"
+}

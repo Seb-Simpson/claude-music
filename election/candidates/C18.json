@@ -1,0 +1,26 @@
+{
+  "id": "C18",
+  "campaign_name": "Claude Bulwark",
+  "site_name": "Untangle",
+  "tagline": "Find out who else can see your phone, accounts and location, and decide safely what to do about it.",
+  "focus_area": "Survivors of domestic abuse and intimate partner violence (tech-enabled abuse and stalkerware)",
+  "pitch": "Untangle is a discreet, trace-free tech-safety check-up. It helps survivors find how an abuser may be accessing their phone, accounts and location: shared logins, location sharing, stalkerware and trackers. Every fix carries a safety label ('Will they notice?', 'Destroys evidence?') because changing settings can trigger escalation. Advocates get a vetted portal and end-to-end encrypted hand-off codes. There are no accounts, no tracking and no AI-generated advice.",
+  "who_it_helps": "People controlled by a partner or ex through technology, and the hotline, shelter and legal advocates who support them but lack tech-safety training.",
+  "mvp_features": [
+    "Client-side guided check-up mapping answers to likely access vectors",
+    "Device/version-specific guides with safety labels and document-first steps",
+    "Quick Exit, single-history-entry navigation, zero cookies or third-party requests",
+    "Advocate Mode plus WebAuthn advocate portal",
+    "End-to-end encrypted, 72-hour hand-off codes"
+  ],
+  "architecture_summary": "Signed, reproducible static site (Astro + small TypeScript decision-graph engine) on two CDNs, with no cookies or logs. Minimal Go hand-off API stores only padded ciphertext with TTL. Advocate portal runs on a separate origin and cloud account: SvelteKit + Go, WebAuthn, Postgres, no client PII.",
+  "security_highlights": [
+    "Trace-audit CI forensically diffs browser profiles to prove visits leave no artifacts",
+    "Client-side libsodium E2EE hand-offs; key never reaches server",
+    "Coalition-vetted advocates with WebAuthn-only auth and anomaly alerts",
+    "Two-person-reviewed, Sigstore-signed content releases with 15-minute kill-switch",
+    "No accounts, no IP logs, no service worker, honest 'what we can't hide' page"
+  ],
+  "biggest_risk": "Advice that prompts a survivor to change a setting the abuser notices, causing escalation; mitigated by safety labels, check-first defaults and advocate involvement.",
+  "timeline_to_mvp": "5 months (public check-up); 9 months including advocate portal pilot"
+}

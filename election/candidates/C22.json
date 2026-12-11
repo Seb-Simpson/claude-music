@@ -1,0 +1,26 @@
+{
+  "id": "C22",
+  "campaign_name": "Claude Tally",
+  "site_name": "Zebra Commons",
+  "tagline": "What worked for people like you, counted privately and shared openly.",
+  "focus_area": "People living with chronic illness and rare diseases (self-management, finding expertise, peer knowledge)",
+  "pitch": "Chronic and rare-disease patients each rediscover alone what helps. Zebra Commons pools that knowledge without anyone holding a database of who has what condition. It has a local-first encrypted journal with appointment summaries, 'What Helped' boards computed with secret-shared aggregation plus differential privacy, a privacy-preserving Expertise Map, and moderated patient Tip Cards. There are no ads, no data sales and no chatbot diagnoses.",
+  "who_it_helps": "Adults and caregivers managing chronic illness or rare diseases who need practical self-management knowledge, knowledgeable clinicians, and peer experience without exposing their health data.",
+  "mvp_features": [
+    "Offline encrypted symptom journal with appointment summary PDF",
+    "'What Helped' boards with DP-noised, thresholded aggregates",
+    "Expertise Map of centres with private community signals",
+    "Moderated patient-written Tip Cards",
+    "Privacy Dashboard showing outbound data and privacy budget"
+  ],
+  "architecture_summary": "SvelteKit PWA with client-side encrypted IndexedDB; IETF DAP/Prio3 two-server aggregation (our leader plus independent helper) with Privacy Pass rate limiting; OpenDP release pipeline to static CDN JSON; Go API and Postgres holding no account-to-condition link.",
+  "security_highlights": [
+    "No server-side link between accounts and diagnoses",
+    "Secret-shared contributions with Prio3 validity proofs against poisoning",
+    "Differential privacy, minimum thresholds and condition-family roll-ups",
+    "Passkey-only auth; client-side journal encryption",
+    "Signed reproducible builds with a public transparency log"
+  ],
+  "biggest_risk": "Ultra-rare conditions are too small for useful DP statistics, and users may misread community aggregates as medical advice.",
+  "timeline_to_mvp": "6 months"
+}

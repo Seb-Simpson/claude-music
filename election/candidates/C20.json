@@ -1,0 +1,26 @@
+{
+  "id": "C20",
+  "campaign_name": "Claude Quorum",
+  "site_name": "Ahead of the Vote",
+  "tagline": "See what your local government will decide, while there is still time to speak up.",
+  "focus_area": "Civic engagement and local government transparency (budgets, council decisions, public meetings)",
+  "pitch": "Local decisions on zoning, schools, budgets and water rates are buried in PDFs spread across dozens of portals. Ahead of the Vote gathers agendas, votes and budgets into one open, tamper-evident record. It sends location- and topic-based alerts before each hearing, with the official way to comment. Summaries are checked against the source. Addresses never leave your device. Built nonprofit and open source.",
+  "who_it_helps": "Residents and renters, local journalists, community groups and small local governments needing to follow council, school-board and county decisions before votes happen.",
+  "mvp_features": [
+    "Unified meeting records linked to official sources",
+    "Near-me and topic alerts sent before the hearing, with how to comment",
+    "Labelled summaries checked against source citations",
+    "Matter timelines with roll-call votes",
+    "Hash-verified, tamper-evident document archive"
+  ],
+  "architecture_summary": "Python per-platform fetchers write to WORM, content-addressed storage. Parsing runs in network-isolated sandboxes. Data lives in Postgres/PostGIS with search. Pages are rendered as static HTML behind a CDN/WAF. A separate, KMS-encrypted subscriber service matches coarse H3 cells to items. A daily Merkle transparency log covers the archive.",
+  "security_highlights": [
+    "Address converted to a coarse area on the device; server never sees it",
+    "Sandboxed, no-network parsing of untrusted PDFs",
+    "Grounding verifier: no AI-generated numbers or vote outcomes",
+    "Signed, witnessed Merkle log makes record tampering detectable",
+    "Private residents' names excluded from index; signed builds, SLSA L3 target"
+  ],
+  "biggest_risk": "A wrong machine summary spreading, or portals blocking access, could undermine trust and coverage faster than corrections and clerk partnerships can restore them.",
+  "timeline_to_mvp": "6 months"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "C37",
+  "campaign_name": "Claude Provenance",
+  "site_name": "Tracewell",
+  "tagline": "Your street's air, water and heat, with the receipts.",
+  "focus_area": "Local environmental health (air quality, water safety, heat, pollution) and what people can do about it",
+  "pitch": "Tracewell joins official monitors, calibrated low-cost sensors, water-system records and heat forecasts into one plain-language report for your neighbourhood. Every number carries a signed receipt showing its source, correction and confidence. Vetted Action Cards tell you what to do next, and Evidence Packets help you escalate to landlords, utilities or regulators. It needs no account, stores no location trail, runs no ads and has no industry funding.",
+  "who_it_helps": "Families near highways, industry or wildfire smoke, asthma patients, outdoor workers, heat-vulnerable elders, private-well and old-pipe households, and the organisers who advise them.",
+  "mvp_features": [
+    "Place Report: Air, Water and Heat tiles with confidence badges",
+    "Provenance receipts for every value",
+    "Expert-reviewed Action Cards matched to on-device context",
+    "Plain-language water-system violation explainer",
+    "Opt-in coarse-area alerts via web push"
+  ],
+  "architecture_summary": "Per-source ingest adapters write to WORM raw storage. A versioned QC and correction pipeline produces per-hex-cell estimates with signed lineage, stored in Postgres/PostGIS/Timescale. Pages are pre-rendered to a CDN and work without JavaScript. Alerts use geocell topics with no stored coordinates.",
+  "security_highlights": [
+    "Coordinates snapped to coarse cells on the device; health context never leaves the phone",
+    "Tiered sensor trust, per-device keys and quarantine against data poisoning",
+    "Correction models code-reviewed, two-person approved and versioned on receipts",
+    "Signed, hash-verifiable receipts and Evidence Packets",
+    "SLSA-style signed builds, SBOMs, FIDO2 staff MFA, zero third-party JS"
+  ],
+  "biggest_risk": "Licensing limits on key sensor feeds, and false reassurance if data is wrong or missing.",
+  "timeline_to_mvp": "5 months"
+}

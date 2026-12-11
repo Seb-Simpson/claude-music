@@ -1,0 +1,26 @@
+{
+  "id": "C11",
+  "campaign_name": "Claude Waymark",
+  "site_name": "Threshold",
+  "tagline": "Your next step in a new country, without anyone watching.",
+  "focus_area": "Immigrants and refugees navigating bureaucracy, documents and services in a new country",
+  "pitch": "Threshold turns confusing host-country bureaucracy into verified, step-by-step procedure paths with dependency maps, form-field explainers and a scam check, in newcomers' own languages. It works offline with no account, and keeps identity documents in an on-device, end-to-end encrypted vault. The server is designed to hold nothing readable, so no subpoena, breach or hostile government can turn it into a surveillance tool.",
+  "who_it_helps": "Refugees, asylum seekers, migrant workers and new immigrants facing host-country procedures, plus the caseworkers and legal-aid volunteers who support them.",
+  "mvp_features": [
+    "Verified, source-linked Procedure Paths with prerequisite dependency maps",
+    "On-device encrypted document vault and checklists",
+    "Field-by-field explainers for official forms",
+    "Signed verified-help directory and Scam Check",
+    "Offline country packs, quick exit and disguise mode"
+  ],
+  "architecture_summary": "Astro static site and service-worker offline packs on two CDNs plus a Tor mirror; content in Git with two-person legal review and Sigstore-signed releases; libsodium (Argon2id, XChaCha20) client-side vault; tiny Go API storing only padded ciphertext in EU object storage.",
+  "security_highlights": [
+    "No accounts, no IP logs, no third-party scripts",
+    "Zero-knowledge vault: keys never leave the device",
+    "Signed content releases with public transparency log",
+    "Whole-country pack downloads defeat per-page traffic analysis",
+    "Quick exit, disguise mode and shared-phone safety guidance"
+  ],
+  "biggest_risk": "Outdated or incorrect procedural content could cause real legal harm; requires sustained, funded legal review and 90-day re-verification.",
+  "timeline_to_mvp": "5 months"
+}
