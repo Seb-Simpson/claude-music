@@ -29,12 +29,13 @@ async function fetchNode(store, item, fetchOptions) {
   }
 }
 
-export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS, maxNodes = 12, maxDepth = 2, perNode = 6, concurrency = 4 } = {}) {
+export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS, maxNodes = 12, maxDepth = 2, perNode = 6, concurrency = 4, id, onProgress = () => {} } = {}) {
   const start = checkUrl(inputUrl, { ...FETCH_DEFAULTS, ...fetchOptions }).href; // throws FetchError on bad input
   const nodes = [];
   const seen = new Set([start]);
   const queue = [{ ref: 0, url: start, depth: 0, parent: null }];
   let nextRef = 1;
+  onProgress({ phase: 'fetching', fetched: 0, queued: 1 });
   while (queue.length && nodes.length < maxNodes) {
     const batch = queue.splice(0, Math.min(concurrency, maxNodes - nodes.length));
     const done = await Promise.all(batch.map((it) => fetchNode(store, it, fetchOptions)));
@@ -48,6 +49,9 @@ export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS,
       }
     }
   }
+    onProgress({ phase: 'fetching', fetched: nodes.length, queued: Math.min(queue.length, maxNodes - nodes.length) });
+  }
+  onProgress({ phase: 'checking', fetched: nodes.length, queued: 0 });
   nodes.sort((a, b) => a.ref - b.ref);
   const result = buildResult(nodes);
   result.nodes = nodes.map(({ text, links, ...n }) => n); // text lives in snapshots, not the trace record
