@@ -7,10 +7,10 @@ import { sourceType, selectLinks, buildResult } from './analyze.js';
 
 export const TRACE_TTL_DAYS = 30;
 
-async function fetchNode(store, item, fetchOptions) {
+async function fetchNode(store, item, fetchOptions, fetchImpl) {
   const node = { ref: item.ref, url: item.url, depth: item.depth, parent: item.parent, linkText: item.linkText || null };
   try {
-    const r = await safeFetch(item.url, fetchOptions);
+    const r = await fetchImpl(item.url, fetchOptions);
     node.finalUrl = r.finalUrl;
     node.contentType = r.contentType || null;
     if (r.status >= 400) return { ...node, status: 'failed', error: `HTTP ${r.status}` };
@@ -29,7 +29,7 @@ async function fetchNode(store, item, fetchOptions) {
   }
 }
 
-export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS, maxNodes = 12, maxDepth = 2, perNode = 6, concurrency = 4, id, onProgress = () => {} } = {}) {
+export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS, maxNodes = 12, maxDepth = 2, perNode = 6, concurrency = 4, id, onProgress = () => {}, fetchImpl = safeFetch } = {}) {
   const start = checkUrl(inputUrl, { ...FETCH_DEFAULTS, ...fetchOptions }).href; // throws FetchError on bad input
   const nodes = [];
   const seen = new Set([start]);
@@ -38,7 +38,7 @@ export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS,
   onProgress({ phase: 'fetching', fetched: 0, queued: 1 });
   while (queue.length && nodes.length < maxNodes) {
     const batch = queue.splice(0, Math.min(concurrency, maxNodes - nodes.length));
-    const done = await Promise.all(batch.map((it) => fetchNode(store, it, fetchOptions)));
+    const done = await Promise.all(batch.map((it) => fetchNode(store, it, fetchOptions, fetchImpl)));
     for (const n of done) {
       nodes.push(n);
       if (n.status !== 'ok' || n.depth >= maxDepth) continue;
