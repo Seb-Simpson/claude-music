@@ -1,0 +1,26 @@
+{
+  "id": "C33",
+  "campaign_name": "Claude Keystone",
+  "site_name": "Afterword",
+  "tagline": "Leave a map, not a mess. And if no map was left, we help you draw one.",
+  "focus_area": "End-of-life planning, bereavement and practical admin after a death",
+  "pitch": "Afterword gives grieving families a free, step-by-step estate-admin workspace: a phased timeline, a signed organisation directory, a letter builder, a tracker and E2EE shared documents. For the living, it offers an encrypted 'Leave a Map' plan. Release needs a keyholder threshold plus a protocol-gated service share, a notice period and an owner veto. Inactivity alone never releases anything. No ads, no referral fees.",
+  "who_it_helps": "Executors and next of kin handling admin after a death, and people planning ahead to spare their families; hospices and bereavement charities supporting them.",
+  "mvp_features": [
+    "Guided post-death timeline (48 hours to 1 year)",
+    "Signed organisation directory, letter builder and status tracker",
+    "Family collaboration with roles and E2EE document locker",
+    "E2EE 'Leave a Map' plan with platform legacy-setting walkthroughs",
+    "Keyholder release protocol with veto, notice period and fire drills"
+  ],
+  "architecture_summary": "SvelteKit PWA with client-side crypto in a Web Worker (libsodium/WebCrypto); Go API; Postgres with RLS; object store for encrypted blobs; Temporal workflows for durable check-in and release timers; an isolated HSM-backed Escrow Service holding a mandatory Shamir share; region-pinned cloud hosting.",
+  "security_highlights": [
+    "E2EE plans and documents; server holds only ciphertext",
+    "k-of-n keyholder Shamir shares plus a gated service share; neither side can decrypt alone",
+    "Notice period with multi-channel owner veto; no inactivity-only release",
+    "Passkeys by default, signed reproducible builds, strict CSP/SRI",
+    "Signed organisation directory to resist scams; quiet keyholder removal for coercion"
+  ],
+  "biggest_risk": "A premature or coerced release, or a plan that cannot be opened because keys were lost. Both are mitigated by thresholds, veto, attestations and fire drills.",
+  "timeline_to_mvp": "6 months"
+}

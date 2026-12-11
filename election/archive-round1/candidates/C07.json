@@ -1,0 +1,26 @@
+{
+  "id": "C07",
+  "campaign_name": "Claude Failover",
+  "site_name": "Holdfast",
+  "tagline": "Verified emergency alerts that stay up when everything else goes down.",
+  "focus_area": "Disaster preparedness and trustworthy emergency information during crises",
+  "pitch": "When disasters strike, agency sites crash, networks crawl and fake alerts spread. Holdfast relays official alerts verbatim as tiny, cryptographically signed static pages served from two clouds and two CDNs, mirrorable by anyone and verifiable offline. Location checks run on your phone, never our servers. Pages show their own age, so they stay honest even if we go down. Includes an offline preparedness plan and a screenshot verifier.",
+  "who_it_helps": "People in hazard-exposed areas, travellers, distant caregivers, and newsrooms or libraries relaying information during floods, fires, storms and earthquakes, especially on weak networks and low-end phones.",
+  "mvp_features": [
+    "Verbatim official alert relay (CAP feeds) per region",
+    "On-device 'Am I in it?' location check",
+    "Client-side signed staleness indicator",
+    "Offline local-only preparedness plan (PWA, printable)",
+    "Verify an alert/screenshot against a public signed log"
+  ],
+  "architecture_summary": "Go ingest workers (active-active, two regions) normalize official CAP feeds into Postgres plus an append-only Merkle transparency log. A builder renders static pages, signs bundles with Ed25519 in an HSM, and publishes immutable objects to two clouds behind two CDNs with multi-provider DNS. Clients verify signatures locally.",
+  "security_highlights": [
+    "Ed25519-signed bundles verified client-side, plus public transparency log",
+    "No public accounts, no cookies; location never leaves the device",
+    "Jurisdiction and anomaly quarantine for compromised upstream feeds",
+    "WebAuthn-only editors with two-person rule and one-click signed retraction",
+    "Static-only public surface on dual CDNs; strict CSP, no third-party JS"
+  ],
+  "biggest_risk": "A false, stale or incomplete alert is shown and acted on, or authorities refuse to license their feeds.",
+  "timeline_to_mvp": "5 months"
+}

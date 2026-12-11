@@ -1,0 +1,26 @@
+{
+  "id": "C03",
+  "campaign_name": "Claude Threshold",
+  "site_name": "Keyhold",
+  "tagline": "Know your deadline. Build your defense. Reach a lawyer in time.",
+  "focus_area": "Tenant rights and housing legal aid",
+  "pitch": "Most eviction harm comes from missed deadlines and slow intake, not lost arguments. Keyhold identifies a tenant's legal paper, computes a conservative attorney-verified deadline offline, fills the court form in-browser, timestamps evidence on-device, and sends one end-to-end-encrypted packet to a clinic with capacity. No accounts, no trackers, no AI legal decisions, nothing for landlords, and almost no server data to breach or subpoena.",
+  "who_it_helps": "Renters facing eviction notices, lockouts, shut-offs or ignored repairs, and the overloaded legal aid clinics that serve them, starting with one US pilot state.",
+  "mvp_features": [
+    "Picture-based legal paper identifier",
+    "Attorney-signed rules-as-code deadline engine (works offline)",
+    "In-browser court answer form builder",
+    "On-device encrypted evidence locker with RFC 3161 timestamps",
+    "E2E-encrypted warm referral to clinic inbox"
+  ],
+  "architecture_summary": "Server-rendered TypeScript PWA with one shared rules engine running in browser and server; small Go API relaying ciphertext-only referrals; managed Postgres, ciphertext-only object storage, Redis, CDN/WAF; libsodium sealed boxes to clinic keys; signed, attorney-approved rulesets.",
+  "security_highlights": [
+    "E2E-encrypted referrals operators cannot decrypt",
+    "Signed rulesets with attorney sign-off and kill-switch",
+    "No accounts, trackers or third-party scripts; aggressive auto-deletion",
+    "Mandatory passkeys and audited access for clinic staff",
+    "Quick Exit and shared-device safety for survivors"
+  ],
+  "biggest_risk": "A rule error or unnoticed law change producing a wrong deadline; mitigated by conservative dates, attorney sign-off, golden tests and kill-switch.",
+  "timeline_to_mvp": "5 months (one pilot state)"
+}

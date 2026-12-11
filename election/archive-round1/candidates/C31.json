@@ -1,0 +1,26 @@
+{
+  "id": "C31",
+  "campaign_name": "Claude Tourniquet",
+  "site_name": "TakeBack",
+  "tagline": "Hacked? Stop the damage in 15 minutes, then take your accounts back, step by step.",
+  "focus_area": "Everyday cybersecurity for ordinary people and families: account takeover, phishing, passwords, recovering hacked accounts",
+  "pitch": "A free, no-login incident-response playbook for ordinary people. Triage puts root-of-trust accounts first: email, phone number, then money. Platform runbooks follow Contain, Evict, Recover, Harden, Report, including the persistence sweeps that stop re-hacks (forwarding rules, rogue recovery numbers, connected apps). An on-device Key Ring map shows single points of failure. It never asks for passwords and never contacts users. Every link is monitored and every flow is drilled live.",
+  "who_it_helps": "Anyone whose email, social, Apple/Google or phone account was hijacked or phished, and the family members helping them, especially older adults and teens.",
+  "mvp_features": [
+    "Emergency triage producing an ordered recovery plan",
+    "12 platform runbooks: Contain, Evict, Recover, Harden, Report",
+    "Persistence Sweep checklists to stop re-compromise",
+    "On-device Key Ring dependency map",
+    "Printable offline Recovery Kit"
+  ],
+  "architecture_summary": "Runbooks as signed content-as-code in Git with two-person review, pre-rendered to static HTML and served from two CDNs with DNS failover. Tiny progressive JS keeps all user state in on-device IndexedDB. A minimal edge API holds anonymous counters only. A daily Link Integrity Monitor checks every official URL.",
+  "security_highlights": [
+    "No accounts, cookies, third-party scripts, or credential inputs anywhere",
+    "Signed reproducible builds, two-person content review, instant rollback",
+    "Daily official-link integrity monitoring with auto-hide on drift",
+    "Registry lock, DNSSEC, HSTS preload, strict CSP, typosquat takedowns",
+    "IPV-aware safety path with quick exit and on-device wipe"
+  ],
+  "biggest_risk": "Platforms keep changing their recovery flows, so the guidance goes stale. Countering that needs sustained funding for editorial verification.",
+  "timeline_to_mvp": "4 months"
+}

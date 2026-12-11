@@ -1,0 +1,26 @@
+{
+  "id": "C28",
+  "campaign_name": "Claude Splice",
+  "site_name": "RecallMatch",
+  "tagline": "Every official recall, matched to the things you own — without us ever knowing what you own.",
+  "focus_area": "Consumer protection: product recalls and unsafe products",
+  "pitch": "Recalls are published across siloed agencies in incompatible formats, so people never learn their crib, car seat or heater was recalled. RecallMatch ingests every official source into one audited, versioned dataset, then matches it against your belongings on your own device using a signed index. You get alerts, plain-language remedy steps and official links. Your inventory is never sent to us. No ads, no accounts required.",
+  "who_it_helps": "Households, especially families with infants and older adults, plus secondhand buyers, charity shops and care providers checking whether products are recalled.",
+  "mvp_features": [
+    "Unified search across CPSC, NHTSA, FDA and USDA FSIS recalls",
+    "Barcode/model check with honest confidence tiers",
+    "Local-only 'My Things' inventory with on-device matching",
+    "Privacy-preserving alerts (broadcast push, category email)",
+    "Static, no-JS recall pages with official links and change history"
+  ],
+  "architecture_summary": "Per-source Python adapters write to an immutable raw data lake; Dagster normalises records and resolves identifiers into versioned Postgres records with per-field provenance. A deterministic build publishes static pages and signed index shards to a CDN. The PWA verifies signatures and matches locally. A thin stateless API handles search and push.",
+  "security_highlights": [
+    "Inventory and camera frames never leave the device",
+    "Signed, reproducible recall index; clients reject tampered or rolled-back manifests",
+    "Quarantine and never-delete-on-absence rule guard against silent data loss",
+    "Two-person curator approval, passkey-only admin, public corrections log",
+    "Zero third-party scripts, strict CSP, SLSA L3 build provenance"
+  ],
+  "biggest_risk": "A missed or incorrect match could falsely reassure someone; mitigated by never saying 'safe', confidence tiers and golden-set regression tests.",
+  "timeline_to_mvp": "5 months"
+}

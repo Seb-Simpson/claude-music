@@ -1,0 +1,26 @@
+{
+  "id": "C12",
+  "campaign_name": "Claude Dispatch",
+  "site_name": "ShelfLife Exchange",
+  "tagline": "Surplus food, matched and moved before it spoils.",
+  "focus_area": "Food insecurity: surplus food redistribution and pantry access",
+  "pitch": "A perishability-aware dispatch network: donors post surplus lots with temperature class and must-move-by deadlines; verified pantries claim them against real cold-storage capacity via fair, explainable matching; drivers move them with chain-of-custody. The same live data powers a no-login, no-tracking 'Food Near Me Today' finder showing which pantries are open now and what they have.",
+  "who_it_helps": "People facing food insecurity, small volunteer-run pantries and shelters, grocers/farms/caterers with surplus, and volunteer drivers.",
+  "mvp_features": [
+    "60-second surplus lot posting with temperature class and deadlines",
+    "Capacity-aware, equity-weighted matching with atomic claims",
+    "Offline-capable driver PWA with SMS fallback and handoff codes",
+    "Hash-chained chain-of-custody and donor donation records",
+    "Public no-login 'open now' pantry finder under 50 KB"
+  ],
+  "architecture_summary": "Go modular monolith on PostgreSQL+PostGIS (row locks, partial unique indexes, transactional outbox), Postgres-backed job workers, dual SMS providers, CDN-served precomputed finder snapshots, multi-AZ with PITR; scales to independent regional cells.",
+  "security_highlights": [
+    "Confidential shelter addresses field-encrypted, never published, revealed to driver only after pickup",
+    "Zero data collected about food recipients; no cookies on finder",
+    "Charity-registry verification, volume caps and anomaly detection against diversion",
+    "Passkeys, RBAC plus Postgres row-level security",
+    "Signed images, SBOMs, SLSA provenance target"
+  ],
+  "biggest_risk": "Donor adoption and stale finder data: if posting isn't faster than binning or listings go stale, trust collapses.",
+  "timeline_to_mvp": "5 months"
+}

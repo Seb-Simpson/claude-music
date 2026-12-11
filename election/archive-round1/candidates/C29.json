@@ -1,0 +1,26 @@
+{
+  "id": "C29",
+  "campaign_name": "Claude Sentry",
+  "site_name": "Kitbag",
+  "tagline": "Your service. Your evidence. Your keys.",
+  "focus_area": "Military veterans and their families accessing benefits, healthcare and community",
+  "pitch": "Kitbag is a free, end-to-end encrypted evidence locker for veterans, survivors and caregivers. It turns scattered records into indexed VA claim binders, collects signed buddy statements, and lets users share only with verified accredited representatives. Shares are scoped, expiring, revocable and logged. Kitbag never generates evidence, never charges veterans, and never reads their files, so the claim sharks preying on veterans are cut out.",
+  "who_it_helps": "US veterans, survivors and caregivers gathering evidence for VA disability, DIC and healthcare claims, plus the accredited representatives who help them for free.",
+  "mvp_features": [
+    "Passkey-secured end-to-end encrypted document vault",
+    "Claim binder builder with on-device evidence checklists and PDF export",
+    "Verify-your-helper check against VA accreditation records",
+    "Scoped, expiring, revocable sharing with visible access log",
+    "One-time-link buddy statement requests"
+  ],
+  "architecture_summary": "Static Astro public site and Svelte PWA that does all crypto, checklists and PDFs on the device; Go microservices on a private network with mTLS; Postgres for client-encrypted metadata, object storage for ciphertext, WORM hash-chained audit log; KMS/HSM; NIST 800-53 Moderate-aligned US cloud.",
+  "security_highlights": [
+    "Zero-knowledge E2EE: servers hold only ciphertext and wrapped keys",
+    "Passkey-only auth, capability-based grants, no standing staff access",
+    "Accreditation-verified representatives with automatic access revocation",
+    "Reproducible signed builds, SRI/CSP, transparency log, SBOMs",
+    "Crypto-shredding deletion and minimal data (no SSN or DOB)"
+  ],
+  "biggest_risk": "Users who lose both passkeys and recovery kit lose their data permanently; poor recovery UX could harm the vulnerable users it serves.",
+  "timeline_to_mvp": "6 months"
+}
