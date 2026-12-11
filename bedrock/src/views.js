@@ -34,6 +34,9 @@ export function page(title, body, { head = '', script = false } = {}) {
 <footer><a href="/method">Method</a> · Evidence, not verdicts</footer></body></html>`;
 }
 
+// One shared 1200x630 card (static/og-card.png); the per-trail counts travel in og:title and og:description.
+const ogImage = (origin) => h`<meta property="og:image" content="${origin}/static/og-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Bedrock: see what a story stands on"><meta name="twitter:card" content="summary_large_image">`;
+
 const checkForm = (value = '') => h`
 <form method="post" action="/check" class="check">
   <label for="q">Paste a link or a message</label>
@@ -41,7 +44,7 @@ const checkForm = (value = '') => h`
   <button type="submit">Check the sources</button>
 </form>`;
 
-export const home = (error, value = '') => page('Bedrock: see what a story stands on', h`
+export const home = (error, value = '', origin = '') => page('Bedrock: see what a story stands on', h`
 <section class="hero"><h1>See what a story stands on.</h1>
 <p class="lede">Paste a link or a forwarded message.</p>
 ${error ? h`<p class="error" role="alert">${error}</p>` : ''}
@@ -49,7 +52,8 @@ ${checkForm(value)}
 <p class="small">No accounts. No ads. No tracking.</p></section>
 <section><p class="try"><a href="/example">Try an example →</a></p>
 <h2>How it works</h2>
-<ol class="how"><li>We follow the links it cites.</li><li>We save a sealed copy of each page.</li><li>You read the passages yourself.</li></ol></section>`);
+<ol class="how"><li>We follow the links it cites.</li><li>We save a sealed copy of each page.</li><li>You read the passages yourself.</li></ol></section>`,
+{ head: h`<meta property="og:title" content="Bedrock: see what a story stands on"><meta property="og:description" content="Paste a link or a forwarded message. Bedrock follows what it cites and shows you the passages.">${ogImage(origin)}` });
 
 // ---------- progress ----------
 const STEPS = ['Reading the story', 'Following its links', 'Saving sealed copies', 'Matching quotes'];
@@ -122,7 +126,7 @@ export function trace(t, { origin = '', example = false } = {}) {
 <meta property="og:type" content="article"><meta property="og:site_name" content="Bedrock">
 <meta property="og:title" content="${found} of ${plural(n, 'claim', 'claims')} found in a cited source">
 <meta property="og:description" content="${title}. ${notFound} not found in the linked sources. See the lines yourself.">
-<meta property="og:url" content="${view.url}"><meta name="twitter:card" content="summary">`;
+<meta property="og:url" content="${view.url}">${ogImage(origin)}`;
   const oldest = r.oldest != null ? byRef[r.oldest] : null;
   const timeline = [...r.nodes].sort((a, b) => (a.publishedAt || '9').localeCompare(b.publishedAt || '9'));
   const tags = (x) => [x.ref === 0 && 'This story', x.sourceType === 'primary' && 'Likely primary source', x.relation === 'copy' && 'Shares its text', r.oldest === x.ref && 'Oldest dated'].filter(Boolean);
@@ -172,7 +176,7 @@ export const method = (origin = '') => page('How Bedrock works', h`
 <p class="lede">Bedrock shows you what a story stands on. It does not tell you what to think.</p>
 <h2>What a check does</h2>
 <ol><li>Opens the page you paste, plus up to 11 pages it links to that look like sources, two levels deep.</li>
-<li>Saves a sealed copy of each page: its readable text, the time it was saved and a fingerprint that shows it was not changed.</li>
+<li>Saves a sealed copy of each page: its readable text and the time it was saved. A check code under Technical details shows the copy has not changed.</li>
 <li>Picks out sentences with direct quotes or figures, and looks for each one word for word in the pages it cites.</li>
 <li>Reads the dates pages give for themselves, and notes pages that share most of their text.</li></ol>
 <h2>What the labels mean</h2>

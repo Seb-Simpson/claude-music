@@ -134,7 +134,7 @@ export function createApp({ store, fetchOptions = FETCH_DEFAULTS, traceOptions =
       }
       if (req.method === 'GET' && path === '/') {
         const prefill = (url.searchParams.get('u') || url.searchParams.get('q') || '').slice(0, 4000);
-        return send(res, 200, v.home(null, prefill));
+        return send(res, 200, v.home(null, prefill, originOf(req)));
       }
       if (req.method === 'GET' && path === '/method') return send(res, 200, v.method(originOf(req)));
       if (req.method === 'GET' && STATIC.has(path)) {

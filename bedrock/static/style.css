@@ -74,7 +74,10 @@ blockquote{font:22px/1.5 "Source Serif 4",Georgia,serif;margin:0 0 var(--s2);pad
 .timeline p{margin:0}
 .when{font-size:16px;font-weight:700;color:var(--muted)}
 .nt{font-weight:700;overflow-wrap:anywhere}
-details summary{font-weight:700;cursor:pointer;min-height:56px;display:flex;align-items:center}
+details summary{font-weight:700;cursor:pointer;min-height:56px;display:flex;align-items:center;gap:10px;list-style:none;color:var(--accent)}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid var(--accent);border-radius:4px;text-decoration:none;flex:none}
+details[open] summary::before{content:"\2212"}
 .tech li{font-size:16px;overflow-wrap:anywhere;border-top:1px solid var(--rule);padding-top:var(--s2)}
 .saved p{max-width:34em}
 .legend .claim p:last-child{margin:0}

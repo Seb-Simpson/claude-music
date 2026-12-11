@@ -1,0 +1,20 @@
+{
+  "confirm": true,
+  "likes": [
+    "Home passes the 5-second test: one box, one full-width button, privacy line directly under it.",
+    "Share row (Copy link, Send on WhatsApp) sits directly under the summary sentence, above the fold on a phone, as signed.",
+    "Progress ledger is clear and calm; the live 'Found: Council report' line is reassuring.",
+    "Claim labels are distinct in greyscale: solid, double and dashed marks with bold bordered words.",
+    "Deviation (a) is correct, an untrue privacy line would break trust. (c) and (d) are fine. (e) is acceptable."
+  ],
+  "must_fix": [
+    {
+      "issue": "Spec mismatch (b): no 1200x630 share-card image, so a WhatsApp reply shows a text-only preview. The share loop is the growth mechanism the room voted for.",
+      "fix": "Ship og:image and twitter:card=summary_large_image with a per-trail 1200x630 PNG (paper background, wordmark, serif headline, 'We checked 3 claims. 2 are in a cited source.'), or at minimum one static branded 1200x630 PNG now, with per-trail cards as a follow-up."
+    },
+    {
+      "issue": "'Technical details' on the trail page looks like a plain heading; no marker shows it opens. Older users will not know to tap it.",
+      "fix": "Style the <summary> as a bordered 56px row with a visible chevron or plus marker and the text 'Technical details (hashes, saved times)'; keep it keyboard-focusable with the 3px focus ring."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{"confirm": true,
+"likes": ["Trail follows the spec: one-sentence summary, share row directly under it, claims in story order, labels with solid, double-ruled and dashed shapes that match the logo, no tiles.",
+"Single navy hue in light and dark; no red, green or amber anywhere, and labels are readable in greyscale.",
+"Home has one box, one button, a visible label and no autofocus; the headline is above the keyboard on a phone.",
+"Progress ledger with top bar, real step names and 'Found:' live line is calm and honest.",
+"Method page shows all three labels exactly as the legend; hashes are hidden in Technical details at 16px.",
+"Deviations (a) to (e) are all acceptable: (a) is the right call because the original line would be untrue; (c) is stricter than the spec and welcome; (b) is fine until shares are promoted."],
+"must_fix": [
+{"issue":"Method page step 2 says 'a fingerprint that shows it was not changed', which breaks the agreed voice ('sealed copy', no jargon).","fix":"Reword to 'Saves a sealed copy of each page: its readable text, the time it was saved, and a check code that shows it was not changed.' Keep 'SHA-256' only inside Technical details."},
+{"issue":"On the trail page 'Technical details' looks like a plain heading between two rules; nothing shows it can be opened, so older users will miss it.","fix":"Style the details summary as a 56px tap target with a visible chevron or plus marker and the words 'Technical details (hashes and saved times)', in link colour with an underline."}
+]}
