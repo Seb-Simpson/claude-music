@@ -48,7 +48,6 @@ export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS,
         queue.push({ ref: nextRef++, url: l.url, depth: n.depth + 1, parent: n.ref, linkText: l.text });
       }
     }
-  }
     onProgress({ phase: 'fetching', fetched: nodes.length, queued: Math.min(queue.length, maxNodes - nodes.length) });
   }
   onProgress({ phase: 'checking', fetched: nodes.length, queued: 0 });
@@ -57,7 +56,7 @@ export async function runTrace(store, inputUrl, { fetchOptions = FETCH_DEFAULTS,
   result.nodes = nodes.map(({ text, links, ...n }) => n); // text lives in snapshots, not the trace record
   const createdAt = new Date();
   const trace = {
-    id: randomBytes(9).toString('base64url'),
+    id: id || randomBytes(9).toString('base64url'),
     inputUrl: start,
     createdAt: createdAt.toISOString(),
     expiresAt: new Date(createdAt.getTime() + TRACE_TTL_DAYS * 86_400_000).toISOString(),
