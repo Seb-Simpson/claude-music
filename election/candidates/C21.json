@@ -1,0 +1,10 @@
+{"id":"C21","campaign_name":"Claude Local","site_name":"Doorlist","tagline":"Every real thing happening near you, with the true price, and a plan your friends can join.","territory":"Events, local going-out and social life",
+"pitch":"Doorlist is a trustworthy, deduplicated local events feed with all-in prices and verified listings, plus guest-friendly group plans. Venues publish once for free and appear everywhere, replacing scattered flyers, stale listings and messy group chats.",
+"the_gap":"Local events are scattered across platforms, often stale, with hidden fees and scams, and no easy way to turn a listing into a group plan.",
+"audience":"Anyone going out locally: young adults, newcomers, parents, older adults and small venues in every city.",
+"mvp_features":["Deduplicated verified event feed with last-verified time","All-in price shown up front, official sellers only","Guest-friendly group plans with RSVP and cost split","Free venue portal: publish once, syndicate everywhere","Accessibility, free, kid-friendly and sober filters"],
+"architecture_summary":"Next.js SSR on CDN, TypeScript APIs, Postgres/PostGIS, OpenSearch geo search, Redis queues, containerised ingestion workers with dedup and provenance scoring, sharded per city.",
+"security_highlights":["Passkeys and verified venue claims","Coarse location only, no history stored","Price checked against official seller","Plans auto-deleted 30 days after event","Sandboxed, sanitised ingestion feeds"],
+"business_model":"Free for consumers, no personal-data ads. Venue Pro tier, capped-fee ticketing, disclosed affiliate from official sellers, B2B city and tourism dashboards.",
+"biggest_risk":"Cold start per city and data access if incumbents block feeds.",
+"timeline_to_mvp":"About 20 weeks to a one-city closed beta; public launch around month 5-9."}

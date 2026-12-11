@@ -1,0 +1,10 @@
+{"id":"C29","campaign_name":"Claude Kerbside","site_name":"Kerbside","tagline":"Everything official happening on your street, in one calm place.","territory":"Local neighbourhood information (what's happening on your street, local services, planning, safety)",
+"pitch":"Enter your address and see every official change near you: planning applications, roadworks, utility outages, licences and notices, summarised in plain language with source links and deadline countdowns. Opt-in alerts, no social feed, no ads, no location-data sales. Free for residents; paid reports and B2B data fund it.",
+"the_gap":"Public local information is scattered across council portals and utility pages, jargon-heavy, and rarely alertable; social neighbourhood apps fill the void with rumour and outrage. People learn about changes after objection deadlines pass.",
+"audience":"Renters, homeowners, parents, older people, small landlords and local businesses in any city.",
+"mvp_features":["Address-based Street Brief map and timeline","Plain-language summaries linked to official sources","Deadline countdowns and opt-in alerts","How-to-respond guides (object, report, appeal)","Planning, roadworks and utilities in 20 councils"],
+"architecture_summary":"Next.js web; PostgreSQL/PostGIS; sandboxed per-source ingestion workers via queues; LLM summaries gated by source-citation checker; geohash alert matcher; CDN-cached area tiles; multi-region failover.",
+"security_highlights":["Coarse location grid; encrypted contact data; no trackers","Passkey/magic-link auth; council SSO with hardware keys","Every summary must cite source text; snapshot and diff sources","Rate limits, SMS-pumping and scraper protection","GDPR/CCPA, DPIA, WCAG 2.2 AA, pen tests"],
+"business_model":"Free for residents. Revenue from home-buyer Street Reports, B2B aggregated API, council engagement dashboards and an optional Plus tier. No ads or data sales.",
+"biggest_risk":"Fragile council data sources and inaccurate summaries causing missed deadlines.",
+"timeline_to_mvp":"About 7 months to closed beta, 12 months to public launch"}

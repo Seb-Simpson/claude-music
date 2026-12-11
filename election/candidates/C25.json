@@ -1,0 +1,10 @@
+{"id":"C25","campaign_name":"Claude Provenance","site_name":"Bedrock","tagline":"See what a story stands on.","territory":"News, information overload and knowing what is true",
+"pitch":"Paste a link, headline, screenshot or viral post and Bedrock shows its trail: where it first appeared, the primary source, who copied whom, and which claims are supported, disputed or unknown. Every statement links to stored evidence. No verdict stamps, no feed, no ads.",
+"the_gap":"People get shaky claims daily; search returns reposts citing each other, fact-checks are slow and sparse, chatbots lack checkable trails. Nobody shows the provenance trail.",
+"audience":"Anyone who reads news or receives forwarded messages: students, parents, voters, small businesses, newsrooms, schools.",
+"mvp_features":["Trace any URL, text or image to its earliest source","Claim cards with quote-checked evidence","Event briefs: agreed vs contested facts","Shareable trail links","Unknown as a first-class state"],
+"architecture_summary":"Next.js front end behind CDN/WAF; queue-based trace pipeline with sandboxed fetcher, immutable hashed snapshots, Postgres+pgvector, evidence index, LLMs limited to quoting stored evidence and verified by a second check.",
+"security_highlights":["Sandboxed SSRF-safe fetcher with egress allowlist","Prompt-injection defence: fetched content is untrusted, outputs quote-verified","Optional accounts with passkeys; pasted text discarded by default","Content-hashed snapshots and public corrections log","Rate limiting and bot defence; takedown path for private individuals"],
+"business_model":"Free viewing and limited traces; Plus subscription; B2B/API for newsrooms, schools, platforms and comms teams. No ads or sponsored rankings.",
+"biggest_risk":"Overconfident or wrong output eroding trust, or perceived bias.",
+"timeline_to_mvp":"About 6 months to closed beta, 9 months to public launch"}
