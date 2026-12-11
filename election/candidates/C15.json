@@ -1,0 +1,10 @@
+{"id":"C15","campaign_name":"Claude Relocator","site_name":"Moveshift","tagline":"Tell everyone once. Move without the 200 to-dos.","territory":"Moving house and relocating to a new city or country",
+"pitch":"Moveshift is the single trusted home for any move: a jurisdiction-aware dated plan, an address-change hub for banks, tax, insurers and utilities, a verified mover directory with anonymous quotes, and a scam checker, all on a privacy-first, end-to-end encrypted vault.",
+"the_gap":"Moves involve hundreds of tasks across institutions, yet sites offer generic checklists, lead-selling mover marketplaces and single-country address forms, with no trusted, jurisdiction-aware, scam-safe whole-move tool.",
+"audience":"Anyone moving house, city or country, plus movers, landlords and employers running relocations.",
+"mvp_features":["Jurisdiction-specific move plan generator","Address change hub with official links","Verified mover directory with anonymous quotes","Rental and mover scam checker","Encrypted household vault"],
+"architecture_summary":"Next.js PWA behind CDN/WAF, TypeScript modular-monolith API, Postgres with row-level security and regional sharding, queue-driven reminders, versioned rules engine, ciphertext object storage, KMS field encryption.",
+"security_highlights":["Passkey auth with step-up for sensitive actions","End-to-end encrypted vault","Address revealed to providers only per accepted quote","Domestic-abuse safety mode","Verified providers and booking-only reviews"],
+"business_model":"Free for individuals; providers pay verification and booking fees (no lead selling); premium international modules; B2B employer relocation. No ads.",
+"biggest_risk":"Keeping jurisdiction rules accurate and current across countries.",
+"timeline_to_mvp":"About 5 months to closed beta, 9 months to public launch"}

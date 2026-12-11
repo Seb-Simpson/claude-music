@@ -1,0 +1,10 @@
+{"id":"C17","campaign_name":"Claude Doorplate","site_name":"Doorplate","tagline":"Update once. Be right everywhere.","territory":"Small businesses (shops, restaurants, local services) and their online needs",
+"pitch":"Doorplate gives every small business one verified profile that powers a free hosted page and keeps Google, Apple, Bing and Facebook listings correct. It warns about unset holidays, catches outdated listings, and never sells ads or data. Simple enough for a busy owner on a phone.",
+"the_gap":"Small businesses have wrong hours, phones and menus scattered across many directories. Builders do not sync listings, enterprise tools target chains, and scammers exploit confusion.",
+"audience":"Owners of local shops, restaurants and service businesses, plus the customers who rely on correct listings.",
+"mvp_features":["Guided phone-first business profile","Ownership verification","Free hosted page with QR code","Publish to Google, Bing and other official APIs","Holiday planner and drift monitor"],
+"architecture_summary":"Next.js front end, TypeScript API, Postgres with row-level security, queue-driven per-directory connector workers, static pages on CDN, read-only drift monitor with diff engine, KMS-encrypted tokens.",
+"security_highlights":["Passkeys plus step-up verification","24h delay and alerts on phone or address changes","Field-encrypted OAuth tokens, least-privilege connectors","Ownership proof before any publish","Signed audit log and abuse reporting"],
+"business_model":"Free page and check; paid per-location subscription (about 8-15 USD/month, estimate) for auto-publishing and monitoring; agency plans. No ads or data sales.",
+"biggest_risk":"Directories may restrict or change their APIs, limiting automatic publishing.",
+"timeline_to_mvp":"About 4 months to a private MVP; 12 months to public launch"}

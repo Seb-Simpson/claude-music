@@ -1,0 +1,10 @@
+{"id":"C19","campaign_name":"Claude Workbench","site_name":"Benchmark","tagline":"Know before you build: the honest plan for any project, with a clear line between DIY and call a pro.","territory":"Hobbies, making things and DIY projects",
+"pitch":"Benchmark turns any repair or making project into a reviewed plan: real scope, tools, local cost ranges, steps, and clear Safe, Caution or Pro Only gates. It tells beginners honestly what to do themselves and where to stop and hire someone.",
+"the_gap":"People rely on unvetted videos and forums that ignore local rules, true costs and danger. No trusted place gives a calibrated plan with an honest line between DIY and hiring a pro.",
+"audience":"Homeowners, renters, beginners and hobbyists doing repairs and builds; also retailers, insurers and landlords.",
+"mvp_features":["Project brief from text or photo with cost range","Safe/Caution/Pro Only stop gates","Regional code and permit notes with sources","Trade-reviewed step guide and shopping list","Tool borrow and rent finder"],
+"architecture_summary":"Next.js PWA, TypeScript API, Postgres/PostGIS, object storage. An LLM drafts plans; a deterministic, reviewer-maintained gate checker decides safety and cannot be overridden. Cached templates keep cost and latency low.",
+"security_highlights":["Deterministic safety gates; no Pro Only instructions","Passkey auth, EXIF stripped, photos auto-deleted","Verified pros, reviews only from completed referrals","Prompt-injection defences and rate limits","GDPR/CCPA export and delete"],
+"business_model":"Free tier with full safety gates; paid subscription for unlimited projects; B2B white-label planner; flat-fee disclosed pro referrals. No ads or data sales.",
+"biggest_risk":"Harm or liability from wrong DIY advice, mitigated by deterministic gates and trade reviewers.",
+"timeline_to_mvp":"About 20 weeks: 6 weeks groundwork, then 14 weeks to a closed beta in one country."}

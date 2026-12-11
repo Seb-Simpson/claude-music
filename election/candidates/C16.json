@@ -1,0 +1,10 @@
+{"id":"C16","campaign_name":"Claude Ledger","site_name":"SoloProof","tagline":"Prove what you earn. Get paid on time. Keep your own records.","territory":"Freelancers, creators and solo businesses",
+"pitch":"Self-employed people earn real money that landlords and lenders won't believe. SoloProof connects income sources read-only, produces a signed, tamper-evident income proof shared by expiring link, and adds invoicing with late-payment reminders. Verifiers pay; earners stay in control of their data.",
+"the_gap":"Payslip-based systems reject people paid across many platforms; accounting tools don't produce trusted proof; PDFs and screenshots are forgeable, so freelancers face deposits, delays and refusals.",
+"audience":"Freelancers, creators, gig workers and solo owners, plus landlords, lenders and brokers who verify them.",
+"mvp_features":["Read-only bank, Stripe and PayPal income connections","Automatic income classification with user correction","Signed Income Proof with expiring, revocable share links","Verifier page showing signature and data freshness","Invoicing with automatic late-payment reminders"],
+"architecture_summary":"Next.js PWA, typed API behind gateway, Postgres with row-level security, queue-driven sync workers, KMS-backed envelope encryption and proof signing, separate read-only verifier service served via CDN.",
+"security_highlights":["Passkeys and step-up auth before sharing","Read-only connections; no payment initiation exists","Per-user envelope encryption, tokens never reach browser","Signed proofs with freshness stamp and revocation","Circular-transfer and income-inflation fraud detection"],
+"business_model":"Freemium earner Pro plan (about $8-12/month, estimate) plus per-verification fees or API subscriptions from landlords, lenders and brokers. No data sales or ads.",
+"biggest_risk":"Two-sided adoption: verifiers must trust and accept proofs.",
+"timeline_to_mvp":"About 5 months to private beta in one country; public launch around month 9."}

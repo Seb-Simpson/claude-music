@@ -1,0 +1,10 @@
+{"id":"C11","campaign_name":"Claude Settle","site_name":"Dialed","tagline":"The right settings for your kid's age, on every device, kept current.","territory":"parenting (from babies to teenagers)",
+"pitch":"Parents face dozens of buried, constantly changing parental-control menus across phones, consoles, games and social apps. Dialed turns your child's age and devices into a verified, dated, click-by-click checklist plus a family tech agreement, with no child data, no ads and no surveillance.",
+"the_gap":"No neutral, current, cross-platform click-path guide exists; parents get affiliate listicles, stale screenshots, siloed vendor pages, or surveillance apps.",
+"audience":"Parents of children aged 0-17 with phones, tablets, consoles or school laptops, in the US, UK, EU and similar markets.",
+"mvp_features":["Age and device wizard stored on-device","Dated, human-verified checklists for 40 platforms","Age-staged defaults with plain-language reasons","Family tech agreement builder","No-account mode"],
+"architecture_summary":"Next.js on CDN with Git-backed reviewed content, Postgres for accounts, queue worker for change alerts, Stripe billing; wizard state in browser IndexedDB; static fallback site for resilience.",
+"security_highlights":["No child data; works without account","Passkey auth, optional end-to-end encrypted sync","Two-person signed review of all guide changes","Stalkerware-misuse refusal policy","COPPA/GDPR/AADC by design"],
+"business_model":"Free core guides with no ads or affiliates; Plus subscription for alerts and sync; licences for schools, paediatric practices and employer benefits.",
+"biggest_risk":"Platforms change constantly, so guides go stale and trust erodes.",
+"timeline_to_mvp":"About 4 months (after 1 month of groundwork)"}

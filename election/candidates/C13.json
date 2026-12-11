@@ -1,0 +1,10 @@
+{"id":"C13","campaign_name":"Claude Pantry","site_name":"Tablemate","tagline":"One dinner, everyone at your table, the cheapest safe basket.","territory":"Cooking, groceries and what to eat",
+"pitch":"Tablemate plans a week of dinners for mixed households: it adapts one meal into safe per-person variants, tracks the pantry, and prices the grocery basket across local stores. Allergen checks are deterministic and fail closed, never an AI guess.",
+"the_gap":"No tool combines mixed-diet households, verified ingredient-level allergen safety, pantry awareness and local basket pricing; recipe sites, meal-plan apps and store apps each cover one slice.",
+"audience":"Households cooking for several people with different diets, allergies and a fixed grocery budget.",
+"mvp_features":["Household profiles with hard exclusions","Per-person meal variants with safe/unsure/unsafe status","Pantry-aware merged grocery list","Basket price comparison across chosen stores","Recipe import to canonical ingredients"],
+"architecture_summary":"Next.js PWA, Node or Go services, PostgreSQL, Redis, queue workers, a food graph that derives allergens from canonical ingredients; LLMs only parse, deterministic rules decide safety.",
+"security_highlights":["Passkey auth with household roles","Field-level encryption of health attributes","Fail-closed allergen logic with provenance","Sandboxed URL import against SSRF","GDPR special-category consent, export and delete"],
+"business_model":"Freemium: safety free forever; paid plan for price comparison and multi-household; clearly labelled retailer partnerships; no ads or data sales.",
+"biggest_risk":"A wrong 'safe' allergen label harming a user, plus limited access to retailer price data.",
+"timeline_to_mvp":"About 16 weeks to closed beta MVP; public launch with pricing around month 8"}

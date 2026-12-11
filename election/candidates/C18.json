@@ -1,0 +1,10 @@
+{"id":"C18","campaign_name":"Claude Handoff","site_name":"Handoff","tagline":"Check it before you buy it. Prove it when you sell it.","territory":"Buying and selling second-hand goods safely",
+"pitch":"A neutral, free safety layer for any second-hand marketplace. Paste a listing or chat and get evidence-based risk signals, check phones, bikes and recalls, verify you really got paid, and plan a safe meet-up with a check-in timer.",
+"the_gap":"Marketplaces guard their own walls but give little help with scam chats, fake payments and unsafe meetings; people improvise with reverse image searches and guesswork across platforms.",
+"audience":"Anyone buying or selling used items on Facebook Marketplace, Craigslist, eBay, Vinted, OfferUp and similar sites.",
+"mvp_features":["Deal Check for listings and chats","Item Check: IMEI, serials, recalls","Payment Guard for sellers","Safe Handover meet plan with check-in","Browser extension and share target"],
+"architecture_summary":"Next.js PWA, Go services, Postgres with row-level security, queue-based analysis; perceptual image hashes, deterministic rules engine plus schema-constrained LLM; short-lived redacted uploads; multi-region Kubernetes.",
+"security_highlights":["On-device redaction and 24h upload deletion","Passwordless auth with anonymous basic use","Deterministic rules with LLM treated as untrusted","No person badges or public scammer lists","Tiered output against scam-script probing"],
+"business_model":"Free core checks; Pro subscription for power sellers; B2B fraud-signal API for marketplaces and insurers; disclosed escrow referral fees.",
+"biggest_risk":"False positives harming honest sellers, or scammers adapting to the checks.",
+"timeline_to_mvp":"About 16 weeks (US and UK launch)"}

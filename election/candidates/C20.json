@@ -1,0 +1,10 @@
+{"id":"C20","campaign_name":"Claude Ramp","site_name":"Ramp","tagline":"Start where you actually are. Get stronger without getting hurt.","territory":"Fitness, sport and physical training for ordinary people",
+"pitch":"Ramp is a clinician-reviewed, privacy-first adaptive training coach for beginners, over-40s, new parents and people returning from injury. It screens for red flags, builds deterministic plans, adjusts to pain and missed weeks, and never uses streak shaming or sells health data.",
+"the_gap":"Ordinary adults get influencer programs, streak-and-upsell apps, or unaffordable physios; none safely adapt to pain, age and real life while protecting health data.",
+"audience":"Beginners, over-40s, desk workers, new parents and people returning from injury or illness.",
+"mvp_features":["Safety-screened 5-minute intake","Rule-based adaptive plans from a clinician-reviewed library","Weekly pain-aware check-in with auto-adjustment","Offline workout log with form cues","Forgiving restart after missed weeks"],
+"architecture_summary":"Offline-first TypeScript PWA with client-side encrypted logs, Node/Postgres modular monolith with row-level security, separately versioned and signed rules engine, CDN video, isolated clinic tenant portal.",
+"security_highlights":["Passkeys plus anonymous local-only mode","Client-side encryption of pain and workout notes","No ad SDKs, minimal data, hard delete","Signed rule versions with fast rollback","Verified clinician licences and hardware-key access"],
+"business_model":"Free safe starter plan; Plus subscription for pathways and wearables; per-seat clinic tools; consented aggregate employer/insurer programs. No ads or data sales.",
+"biggest_risk":"An unsafe plan harming a user, mitigated by deterministic signed rules and red-flag routing.",
+"timeline_to_mvp":"About 20 weeks to closed beta, public launch around month 9"}

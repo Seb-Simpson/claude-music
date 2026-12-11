@@ -1,0 +1,28 @@
+{
+  "id": "C12",
+  "campaign_name": "Claude Paws",
+  "site_name": "PawFolio",
+  "tagline": "Your pet's records, a fair-price check and clear next steps, all in one place you own.",
+  "territory": "pet ownership",
+  "pitch": "PawFolio gives every pet owner a portable, owner-controlled health record, a Quote Check that compares vet estimates to anonymised regional price ranges, and safe rule-based triage. Share records with boarders and emergency vets through expiring links. Free for owners; clinics pay for verified-record tools.",
+  "the_gap": "Pet records are trapped in separate clinics, vet prices are opaque, and 'should I worry?' answers are unsafe or paywalled. No owner-controlled, verifiable record plus honest price context exists.",
+  "audience": "Dog and cat owners, plus the boarders, groomers and vets who need their records.",
+  "mvp_features": [
+    "Owner-controlled record timeline with photo/PDF/email import",
+    "Vaccine and medication reminders",
+    "Quote Check against regional price ranges",
+    "Expiring, revocable Share Pass with access log",
+    "Rule-based triage with emergency escalation"
+  ],
+  "architecture_summary": "TypeScript Next.js PWA and NestJS API on Postgres with row-level security, encrypted object storage, queue-based OCR workers, k-anonymous benchmark pipeline, and git-versioned triage rules. Multi-AZ, CDN-cached share views.",
+  "security_highlights": [
+    "Passkey auth with step-up for export and delete",
+    "Per-owner envelope encryption; expiring share tokens with access logs",
+    "Benchmarks published only above sample thresholds with outlier trimming",
+    "Record trust labels: owner-entered, document-backed, clinic-signed",
+    "Vet-reviewed deterministic triage, no AI diagnosis or dosing"
+  ],
+  "business_model": "Free for owners; Plus subscription (about $4/month, estimate) for households and travel tools; clinic and boarder B2B subscriptions. No ads, no sale of individual data.",
+  "biggest_risk": "Cold-start price data and clinic backlash against price comparison.",
+  "timeline_to_mvp": "About 20 weeks after a 6-week discovery phase; closed beta at about 8 months."
+}

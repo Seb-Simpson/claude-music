@@ -1,0 +1,28 @@
+{
+  "id": "C08",
+  "campaign_name": "Claude Quotewise",
+  "site_name": "FairQuote",
+  "tagline": "Know what a fair price looks like before you say yes.",
+  "territory": "Hiring local tradespeople and services (plumbers, builders, cleaners) and getting fair quotes",
+  "pitch": "Upload any tradesperson's quote and FairQuote itemises it, flags missing scope, shows a regional price range with confidence, and compares quotes like-for-like. No lead selling, no pay-to-rank. Tradespeople pay for quoting and verification tools; homeowners use it free.",
+  "the_gap": "People cannot tell whether a plumber's or builder's quote is fair or complete. Lead-gen marketplaces sell rankings and leads, and reviews are unverified, so quotes stay incomparable.",
+  "audience": "Homeowners, renters, landlords and vulnerable people hiring local trades, plus sole-trader tradespeople who need clear quoting tools.",
+  "mvp_features": [
+    "Guided job brief builder producing a standard scope sheet",
+    "Quote Check: upload a quote, flag missing items, show price range with confidence",
+    "Side-by-side like-for-like quote comparison",
+    "Licence and insurance check guidance with dated records",
+    "Trade quote templates and verified profiles"
+  ],
+  "architecture_summary": "Next.js PWA, TypeScript API, Postgres, encrypted object storage, async OCR-parse-normalise queue, transparent rules-based price benchmarks from consented anonymised data; modular monolith scaling to regional shards.",
+  "security_highlights": [
+    "Passkey auth and human-verified trade credentials",
+    "Addresses and photos field-encrypted, metadata stripped, shown only after acceptance",
+    "Reviews only from platform-confirmed jobs with right of reply",
+    "Benchmark poisoning defenses: outlier trimming, minimum sample size, audit trail",
+    "GDPR rights, auto-deletion of documents, annual pen test"
+  ],
+  "business_model": "Flat monthly subscription for tradespeople (quote, invoice, verification tools), small optional milestone-payment fee via regulated partner, B2B aggregated price indices. Free for consumers, no ads.",
+  "biggest_risk": "Thin price data at launch makes ranges unreliable and could mislead users or anger tradespeople.",
+  "timeline_to_mvp": "About 6 months to a closed city beta; public launch around month 12."
+}
